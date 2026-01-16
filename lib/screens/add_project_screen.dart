@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:omnimise_app/widgets/documents_upload.dart';
 import 'package:uuid/uuid.dart';
 import '../providers/project_provider.dart';
 import '../providers/user_provider.dart';
@@ -9,6 +10,9 @@ import '../widgets/common/custom_text_field.dart';
 import '../widgets/common/custom_button.dart';
 import '../models/project_model.dart';
 import '../providers/portfolio_provider.dart';
+import '../widgets/month_year_picker.dart';
+import '../widgets/verification_section.dart';
+import '../widgets/verification_tabs.dart';
 
 class AddProjectScreen extends ConsumerStatefulWidget {
   const AddProjectScreen({super.key});
@@ -205,7 +209,7 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
                     children: [
                       Text('Start Date', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
-                      _MonthYearPicker(
+                      MonthYearPicker(
                         month: _startMonth,
                         year: _startYear,
                         onMonthChanged: (val) => setState(() => _startMonth = val),
@@ -222,7 +226,7 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
                       children: [
                         Text('End Date', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
                         const SizedBox(height: 8),
-                        _MonthYearPicker(
+                        MonthYearPicker(
                           month: _endMonth,
                           year: _endYear,
                           onMonthChanged: (val) => setState(() => _endMonth = val),
@@ -234,40 +238,6 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
               ],
             ),
             const SizedBox(height: 16),
-
-            // Portfolio Highlights Toggle
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.star_outline, color: AppColors.primary, size: 24),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Portfolio Highlights', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Feature on your profile',
-                          style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Switch(
-                    value: _portfolioHighlight,
-                    onChanged: (val) => setState(() => _portfolioHighlight = val),
-                    activeColor: AppColors.primary,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
 
             // Verify Project Section
             Text('Verify this Project', style: AppTextStyles.h3),
@@ -308,24 +278,17 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: _VerificationTab(
+                        child: VerificationTab(
                           label: 'Manager',
                           isSelected: _selectedVerificationTab == 0,
                           onTap: () => setState(() => _selectedVerificationTab = 0),
                         ),
                       ),
                       Expanded(
-                        child: _VerificationTab(
+                        child: VerificationTab(
                           label: 'Organization',
                           isSelected: _selectedVerificationTab == 1,
                           onTap: () => setState(() => _selectedVerificationTab = 1),
-                        ),
-                      ),
-                      Expanded(
-                        child: _VerificationTab(
-                          label: 'Document',
-                          isSelected: _selectedVerificationTab == 2,
-                          onTap: () => setState(() => _selectedVerificationTab = 2),
                         ),
                       ),
                     ],
@@ -335,10 +298,13 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
                     padding: const EdgeInsets.all(16),
                     child: _buildVerificationContent(),
                   ),
+
                 ],
               ),
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 10),
+            DocumentUpload(),
+            const SizedBox(height: 20),
           ],
         ),
       ),
@@ -348,14 +314,17 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
   Widget _buildVerificationContent() {
     switch (_selectedVerificationTab) {
       case 0:
-        return _ManagerVerification(
+        return VerificationSection(
+          type: VerificationType.manager,
           nameController: _managerNameController,
           emailController: _managerEmailController,
         );
+
       case 1:
-        return _OrganizationVerification(emailController: _orgEmailController);
-      case 2:
-        return _DocumentVerification();
+        return VerificationSection(
+          type: VerificationType.organization,
+          emailController: _orgEmailController,
+        );
       default:
         return const SizedBox.shrink();
     }
@@ -392,200 +361,57 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
   }
 }
 
-class _MonthYearPicker extends StatelessWidget {
-  final int? month;
-  final int? year;
-  final ValueChanged<int?>? onMonthChanged;
-  final ValueChanged<int?>? onYearChanged;
 
-  const _MonthYearPicker({
-    this.month,
-    this.year,
-    this.onMonthChanged,
-    this.onYearChanged,
-  });
 
-  @override
-  Widget build(BuildContext context) {
-    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    final currentYear = DateTime.now().year;
-    final years = List.generate(80, (index) => currentYear + 10 - index);
-
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: AppColors.border),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<int>(
-                value: month,
-                hint: Text('Month', style: AppTextStyles.bodySmall),
-                isExpanded: true,
-                items: List.generate(12, (index) {
-                  return DropdownMenuItem(
-                    value: index + 1,
-                    child: Text(months[index]),
-                  );
-                }),
-                onChanged: onMonthChanged,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: AppColors.border),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<int>(
-                value: year,
-                hint: Text('Year', style: AppTextStyles.bodySmall),
-                isExpanded: true,
-                items: years.map((y) {
-                  return DropdownMenuItem(value: y, child: Text(y.toString()));
-                }).toList(),
-                onChanged: onYearChanged,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _VerificationTab extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _VerificationTab({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: isSelected ? AppColors.primary : Colors.transparent,
-              width: 2,
-            ),
-          ),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: AppTextStyles.bodyMedium.copyWith(
-            color: isSelected ? AppColors.primary : AppColors.textSecondary,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ManagerVerification extends StatelessWidget {
-  final TextEditingController nameController;
-  final TextEditingController emailController;
-
-  const _ManagerVerification({
-    required this.nameController,
-    required this.emailController,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('MANAGER/LEAD NAME', style: AppTextStyles.label),
-        const SizedBox(height: 8),
-        CustomTextField(hint: 'Enter full name', controller: nameController),
-        const SizedBox(height: 16),
-        Text('WORK EMAIL ADDRESS', style: AppTextStyles.label),
-        const SizedBox(height: 8),
-        CustomTextField(
-          hint: 'email@company.com',
-          controller: emailController,
-          keyboardType: TextInputType.emailAddress,
-        ),
-      ],
-    );
-  }
-}
-
-class _OrganizationVerification extends StatelessWidget {
-  final TextEditingController emailController;
-
-  const _OrganizationVerification({required this.emailController});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('LINK HR EMAIL', style: AppTextStyles.label),
-        const SizedBox(height: 8),
-        CustomTextField(
-          hint: 'Official company/institution',
-          controller: emailController,
-          keyboardType: TextInputType.emailAddress,
-        ),
-      ],
-    );
-  }
-}
-
-class _DocumentVerification extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.lightGreen,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.primary.withOpacity(0.2)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.cloud_upload, color: AppColors.primary, size: 40),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Upload Documentation',
-                  style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Screenshots, PDF, or Zip files',
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+//
+// class _ManagerVerification extends StatelessWidget {
+//   final TextEditingController nameController;
+//   final TextEditingController emailController;
+//
+//   const _ManagerVerification({
+//     required this.nameController,
+//     required this.emailController,
+//   });
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Column(
+//       crossAxisAlignment: CrossAxisAlignment.start,
+//       children: [
+//         Text('MANAGER/LEAD NAME', style: AppTextStyles.label),
+//         const SizedBox(height: 8),
+//         CustomTextField(hint: 'Enter full name', controller: nameController),
+//         const SizedBox(height: 16),
+//         Text('WORK EMAIL ADDRESS', style: AppTextStyles.label),
+//         const SizedBox(height: 8),
+//         CustomTextField(
+//           hint: 'email@company.com',
+//           controller: emailController,
+//           keyboardType: TextInputType.emailAddress,
+//         ),
+//       ],
+//     );
+//   }
+// }
+//
+// class _OrganizationVerification extends StatelessWidget {
+//   final TextEditingController emailController;
+//
+//   const _OrganizationVerification({required this.emailController});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Column(
+//       crossAxisAlignment: CrossAxisAlignment.start,
+//       children: [
+//         Text('LINK HR EMAIL', style: AppTextStyles.label),
+//         const SizedBox(height: 8),
+//         CustomTextField(
+//           hint: 'Official company/institution',
+//           controller: emailController,
+//           keyboardType: TextInputType.emailAddress,
+//         ),
+//       ],
+//     );
+//   }
+// }

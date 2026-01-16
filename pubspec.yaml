@@ -10,9 +10,9 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # State Management (Riverpod 3.x)
+  # State Management
   flutter_riverpod: ^2.5.1
-  #riverpod_annotation: ^4.0.0
+  dotted_border: ^3.1.0
 
   # UI
   cupertino_icons:
@@ -23,7 +23,7 @@ dependencies:
   intl:
 
   # File handling
-  file_picker:
+  file_picker: ^10.3.8
   path_provider:
 
 dev_dependencies:
@@ -31,7 +31,5 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^3.0.0
 
-  # Riverpod codegen & lint (3.x compatible)
-  #riverpod_generator: ^4.0.0+1
-  #riverpod_lint: ^3.1.0
-  #build_runner:
+flutter:
+  uses-material-design: true

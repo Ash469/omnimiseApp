@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/project_model.dart';
+import '../../screens/edit_project_screen.dart';
 import '../../utils/colors.dart';
 import '../../utils/text_styles.dart';
 
@@ -18,24 +19,34 @@ class ProjectCard extends StatelessWidget {
 
     final startYear = project.startYear.toString();
     if (project.isCurrentlyWorking) {
-      return '$startYear – Present';
+      return '$startYear — Present';
     }
     final endYear = project.endYear?.toString() ?? '';
-    return endYear.isNotEmpty ? '$startYear – $endYear' : startYear;
+    return endYear.isNotEmpty ? '$startYear — $endYear' : startYear;
   }
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: onTap ?? () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => EditProjectScreen(project: project),
+          ),
+        );
+      },
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: project.portfolioHighlight
-              ? Border.all(color: AppColors.primary.withOpacity(0.3), width: 2)
-              : null,
+          border: Border.all(
+            color: project.portfolioHighlight
+                ? AppColors.primary.withOpacity(0.3)
+                : AppColors.border.withOpacity(0.5),
+            width: project.portfolioHighlight ? 2 : 1,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,14 +56,19 @@ class ProjectCard extends StatelessWidget {
               children: [
                 // Project Icon
                 Container(
-                  width: 50,
-                  height: 50,
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
                     color: AppColors.lightGreen,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.folder_open, color: AppColors.primary, size: 24),
+                  child: const Icon(
+                    Icons.work_outline,
+                    color: AppColors.primary,
+                    size: 22,
+                  ),
                 ),
+
                 const SizedBox(width: 12),
                 // Project Details
                 Expanded(
@@ -64,7 +80,10 @@ class ProjectCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               project.name,
-                              style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+                              style: AppTextStyles.bodyMedium.copyWith(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
                           if (project.portfolioHighlight)
@@ -75,7 +94,10 @@ class ProjectCard extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           _formatDateRange(),
-                          style: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.textTertiary,
+                            fontSize: 11,
+                          ),
                         ),
                       ],
                     ],
@@ -83,7 +105,14 @@ class ProjectCard extends StatelessWidget {
                 ),
                 // Edit Icon
                 IconButton(
-                  onPressed: onTap,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => EditProjectScreen(project: project),
+                      ),
+                    );
+                  },
                   icon: const Icon(Icons.edit_outlined, color: AppColors.iconGray, size: 20),
                 ),
               ],
@@ -92,7 +121,10 @@ class ProjectCard extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 project.description!,
-                style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -114,6 +146,7 @@ class ProjectCard extends StatelessWidget {
                       style: AppTextStyles.caption.copyWith(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w600,
+                        fontSize: 10,
                       ),
                     ),
                   );
@@ -132,6 +165,7 @@ class ProjectCard extends StatelessWidget {
                       style: AppTextStyles.bodySmall.copyWith(
                         color: AppColors.primary,
                         decoration: TextDecoration.underline,
+                        fontSize: 12,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

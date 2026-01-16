@@ -15,7 +15,11 @@ class DummyData {
     avatarUrl: 'https://ui-avatars.com/api/?name=Alex+Rivera&background=00D9A5&color=fff',
     publicPortfolioId: 'p2',
     createdAt: DateTime(2024, 1, 15),
+    title: 'Senior Product Designer',
+    bio: 'Passionate about creating intuitive user experiences and building meaningful digital products. 5+ years of experience in UI/UX design.',
+    portfolioUrl: 'alexrivera.design',
   );
+
 
   static final List<PortfolioModel> portfolios = [
     PortfolioModel(

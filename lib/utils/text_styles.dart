@@ -3,65 +3,67 @@ import 'package:google_fonts/google_fonts.dart';
 import 'colors.dart';
 
 class AppTextStyles {
-  // Headers
-  static TextStyle h1 = GoogleFonts.inter(
-    fontSize: 24,
-    fontWeight: FontWeight.w700,
+  // ===== HEADERS =====
+  static final TextStyle h1 = GoogleFonts.inter(
+    fontSize: 26,
+    fontWeight: FontWeight.w700, // Bold
     color: AppColors.textPrimary,
   );
 
-  static TextStyle h2 = GoogleFonts.inter(
-    fontSize: 20,
-    fontWeight: FontWeight.w600,
+  static final TextStyle h2 = GoogleFonts.inter(
+    fontSize: 22,
+    fontWeight: FontWeight.w600, // Semi-bold
     color: AppColors.textPrimary,
   );
 
-  static TextStyle h3 = GoogleFonts.inter(
+  static final TextStyle h3 = GoogleFonts.inter(
     fontSize: 18,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
 
-  // Body Text
-  static TextStyle bodyLarge = GoogleFonts.inter(
+  // ===== BODY TEXT =====
+  static final TextStyle bodyLarge = GoogleFonts.inter(
     fontSize: 16,
-    fontWeight: FontWeight.w400,
+    fontWeight: FontWeight.w400, // Regular
     color: AppColors.textPrimary,
   );
 
-  static TextStyle bodyMedium = GoogleFonts.inter(
+  static final TextStyle bodyMedium = GoogleFonts.inter(
     fontSize: 14,
     fontWeight: FontWeight.w400,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle bodySmall = GoogleFonts.inter(
+  static final TextStyle bodySmall = GoogleFonts.inter(
     fontSize: 12,
     fontWeight: FontWeight.w400,
     color: AppColors.textSecondary,
   );
 
-  // Special Styles
-  static TextStyle caption = GoogleFonts.inter(
+  // ===== CAPTION & LABEL =====
+  static final TextStyle caption = GoogleFonts.inter(
     fontSize: 11,
     fontWeight: FontWeight.w400,
     color: AppColors.textTertiary,
   );
 
-  static TextStyle label = GoogleFonts.inter(
+  static final TextStyle label = GoogleFonts.inter(
     fontSize: 12,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w500, // Medium
     color: AppColors.textSecondary,
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
   );
 
-  static TextStyle button = GoogleFonts.inter(
+  // ===== BUTTON =====
+  static final TextStyle button = GoogleFonts.inter(
     fontSize: 14,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w600, // Semi-bold
     color: Colors.white,
   );
 
-  static TextStyle link = GoogleFonts.inter(
+  // ===== LINK =====
+  static final TextStyle link = GoogleFonts.inter(
     fontSize: 14,
     fontWeight: FontWeight.w500,
     color: AppColors.primary,

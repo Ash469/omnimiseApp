@@ -15,48 +15,17 @@ class ProjectListNotifier extends StateNotifier<List<ProjectModel>> {
     state = [...state, project];
   }
 
-  void updateProject(ProjectModel project) {
+  // project_provider.dart - Add to ProjectNotifier class
+  void updateProject(ProjectModel updatedProject) {
     state = [
-      for (final p in state)
-        if (p.id == project.id) project else p,
+      for (final proj in state)
+        if (proj.id == updatedProject.id) updatedProject else proj
     ];
   }
 
-  void deleteProject(String id) {
-    state = state.where((p) => p.id != id).toList();
+  void deleteProject(String projectId) {
+    state = state.where((proj) => proj.id != projectId).toList();
   }
 }
 
 
-//
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import '../data/dummy_data.dart';
-// import '../models/project_model.dart';
-//
-// final projectListProvider =
-// NotifierProvider<ProjectListNotifier, List<ProjectModel>>(
-//   ProjectListNotifier.new,
-// );
-//
-// class ProjectListNotifier extends Notifier<List<ProjectModel>> {
-//   @override
-//   List<ProjectModel> build() {
-//     return DummyData.projects;
-//   }
-//
-//   void addProject(ProjectModel project) {
-//     state = [...state, project];
-//   }
-//
-//   void updateProject(ProjectModel project) {
-//     state = [
-//       for (final p in state)
-//         if (p.id == project.id) project else p,
-//     ];
-//   }
-//
-//   void deleteProject(String id) {
-//     state = state.where((p) => p.id != id).toList();
-//   }
-// }
-//

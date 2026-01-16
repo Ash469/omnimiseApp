@@ -9,6 +9,10 @@ import '../widgets/common/custom_text_field.dart';
 import '../widgets/common/custom_button.dart';
 import '../models/education_model.dart';
 import '../providers/portfolio_provider.dart';
+import '../widgets/documents_upload.dart';
+import '../widgets/month_year_picker.dart';
+import '../widgets/verification_section.dart';
+import '../widgets/verification_tabs.dart';
 
 class AddEducationScreen extends ConsumerStatefulWidget {
   const AddEducationScreen({super.key});
@@ -26,6 +30,7 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
   final _descriptionController = TextEditingController();
   final _peerNameController = TextEditingController();
   final _peerEmailController = TextEditingController();
+  final _instituteEmailController = TextEditingController();
 
   int? _startMonth;
   int? _startYear;
@@ -201,7 +206,7 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
                           style: AppTextStyles.bodyMedium
                               .copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
-                      _YearDropdown(
+                      YearDropdown(
                         value: _startYear,
                         onChanged: (val) => setState(() => _startYear = val),
                       ),
@@ -217,7 +222,7 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
                           style: AppTextStyles.bodyMedium
                               .copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
-                      _YearDropdown(
+                      YearDropdown(
                         value: _endYear,
                         onChanged: (val) => setState(() => _endYear = val),
                       ),
@@ -263,7 +268,7 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: _VerificationTab(
+                        child: VerificationTab(
                           label: 'Admin/Peer',
                           isSelected: _selectedVerificationTab == 0,
                           onTap: () =>
@@ -271,8 +276,8 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
                         ),
                       ),
                       Expanded(
-                        child: _VerificationTab(
-                          label: 'Edu Email',
+                        child: VerificationTab(
+                          label: 'Institution',
                           isSelected: _selectedVerificationTab == 1,
                           onTap: () =>
                               setState(() => _selectedVerificationTab = 1),
@@ -284,16 +289,23 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: _selectedVerificationTab == 0
-                        ? _AdminPeerVerification(
+                        ? VerificationSection(
+                      type: VerificationType.adminPeer,
                       nameController: _peerNameController,
                       emailController: _peerEmailController,
                     )
-                        : _InstituteEmailVerification(),
+
+                    : VerificationSection(
+                      type: VerificationType.institute,
+                      emailController: _instituteEmailController,
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 20),
+            DocumentUpload(),
+            const SizedBox(height: 20),
           ],
         ),
       ),
@@ -301,158 +313,4 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
   }
 }
 
-class _YearDropdown extends StatelessWidget {
-  final int? value;
-  final ValueChanged<int?>? onChanged;
 
-  const _YearDropdown({this.value, this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    final currentYear = DateTime.now().year;
-    final years = List.generate(80, (index) => currentYear + 10 - index);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<int>(
-          value: value,
-          hint: Text('YYYY',
-              style: AppTextStyles.bodyMedium
-                  .copyWith(color: AppColors.textTertiary)),
-          isExpanded: true,
-          items: years.map((year) {
-            return DropdownMenuItem(value: year, child: Text(year.toString()));
-          }).toList(),
-          onChanged: onChanged,
-        ),
-      ),
-    );
-  }
-}
-
-class _VerificationTab extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _VerificationTab({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: isSelected ? AppColors.primary : Colors.transparent,
-              width: 2,
-            ),
-          ),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: AppTextStyles.bodyMedium.copyWith(
-            color: isSelected ? AppColors.primary : AppColors.textSecondary,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AdminPeerVerification extends StatelessWidget {
-  final TextEditingController nameController;
-  final TextEditingController emailController;
-
-  const _AdminPeerVerification({
-    required this.nameController,
-    required this.emailController,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('PEER/ADMIN NAME', style: AppTextStyles.label),
-        const SizedBox(height: 8),
-        CustomTextField(
-          hint: 'Enter full name',
-          controller: nameController,
-        ),
-        const SizedBox(height: 16),
-        Text('PEER/ADMIN EMAIL', style: AppTextStyles.label),
-        const SizedBox(height: 8),
-        CustomTextField(
-          hint: 'email@university.edu',
-          controller: emailController,
-          keyboardType: TextInputType.emailAddress,
-        ),
-        const SizedBox(height: 12),
-        Text(
-          'We will send a verification link to your peer or university administrator.',
-          style: AppTextStyles.bodySmall.copyWith(
-            color: AppColors.textSecondary,
-            fontStyle: FontStyle.italic,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _InstituteEmailVerification extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.lightGreen,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-                color: AppColors.primary.withOpacity(0.2),
-                style: BorderStyle.solid),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.cloud_upload,
-                  color: AppColors.primary, size: 40),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Upload Degree/Transcript',
-                        style: AppTextStyles.bodyMedium
-                            .copyWith(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 4),
-                    Text('PDF, JPG or PNG (max. 5MB)',
-                        style: AppTextStyles.bodySmall
-                            .copyWith(color: AppColors.textSecondary)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}

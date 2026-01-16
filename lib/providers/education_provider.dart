@@ -15,47 +15,16 @@ class EducationListNotifier extends StateNotifier<List<EducationModel>> {
     state = [...state, education];
   }
 
-  void updateEducation(EducationModel education) {
+  // education_provider.dart - Add to EducationNotifier class
+  void updateEducation(EducationModel updatedEducation) {
     state = [
-      for (final e in state)
-        if (e.id == education.id) education else e,
+      for (final edu in state)
+        if (edu.id == updatedEducation.id) updatedEducation else edu
     ];
   }
 
-  void deleteEducation(String id) {
-    state = state.where((e) => e.id != id).toList();
+  void deleteEducation(String educationId) {
+    state = state.where((edu) => edu.id != educationId).toList();
   }
 }
 
-//
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import '../models/education_model.dart';
-// import '../data/dummy_data.dart';
-//
-// final educationListProvider =
-// NotifierProvider<EducationListNotifier, List<EducationModel>>(
-//   EducationListNotifier.new,
-// );
-//
-// class EducationListNotifier extends Notifier<List<EducationModel>> {
-//   @override
-//   List<EducationModel> build() {
-//     return DummyData.educations;
-//   }
-//
-//   void addEducation(EducationModel education) {
-//     state = [...state, education];
-//   }
-//
-//   void updateEducation(EducationModel education) {
-//     state = [
-//       for (final e in state)
-//         if (e.id == education.id) education else e,
-//     ];
-//   }
-//
-//   void deleteEducation(String id) {
-//     state = state.where((e) => e.id != id).toList();
-//   }
-// }
-//

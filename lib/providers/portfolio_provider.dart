@@ -18,47 +18,22 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
     state = [...state, portfolio];
   }
 
-  void updatePortfolio(PortfolioModel portfolio) {
+  void setDefaultPortfolio(String portfolioId) {
     state = [
-      for (final p in state)
-        if (p.id == portfolio.id) portfolio else p,
+      for (final portfolio in state)
+        portfolio.copyWith(isDefault: portfolio.id == portfolioId)
     ];
   }
 
-  void deletePortfolio(String id) {
-    state = state.where((p) => p.id != id).toList();
+  void updatePortfolio(PortfolioModel updatedPortfolio) {
+    state = [
+      for (final portfolio in state)
+        if (portfolio.id == updatedPortfolio.id) updatedPortfolio else portfolio
+    ];
+  }
+
+  void deletePortfolio(String portfolioId) {
+    state = state.where((portfolio) => portfolio.id != portfolioId).toList();
   }
 }
 
-
-//
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import '../models/portfolio_model.dart';
-// import '../data/dummy_data.dart';
-//
-// final portfolioListProvider =
-// NotifierProvider<PortfolioListNotifier, List<PortfolioModel>>(
-//   PortfolioListNotifier.new,
-// );
-//
-// class PortfolioListNotifier extends Notifier<List<PortfolioModel>> {
-//   @override
-//   List<PortfolioModel> build() {
-//     return DummyData.portfolios;
-//   }
-//
-//   void addPortfolio(PortfolioModel portfolio) {
-//     state = [...state, portfolio];
-//   }
-//
-//   void updatePortfolio(PortfolioModel portfolio) {
-//     state = [
-//       for (final p in state)
-//         if (p.id == portfolio.id) portfolio else p,
-//     ];
-//   }
-//
-//   void deletePortfolio(String id) {
-//     state = state.where((p) => p.id != id).toList();
-//   }
-// }

@@ -21,14 +21,14 @@ class RolePortfolioCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 150,
+        width: 130,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primary : Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isSelected ? AppColors.primary : AppColors.border,
-            width: 1.5,
+            width: 0.9,
           ),
           boxShadow: isSelected
               ? [

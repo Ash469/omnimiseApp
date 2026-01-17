@@ -9,7 +9,8 @@ class AppColors {
   // ===== BACKGROUND COLORS =====
   static const Color background = Color(0xFFF8FAFC);       // Light neutral
   static const Color cardBackground = Color(0xFFFFFFFF);
-  static const Color lightGreen = Color(0xFFF0FDFA);       // Subtle teal tint
+  static const Color lightGreen = Color(0xFFF0FDFA);
+  static const Color Green = Color(0xFF9FF3D9);  // Subtle teal tint
 
   // ===== TEXT COLORS =====
   static const Color textPrimary = Color(0xFF0F172A);     // Dark slate
@@ -24,7 +25,7 @@ class AppColors {
 
   // ===== UI ELEMENT COLORS =====
   static const Color divider = Color(0xFFE5E7EB);
-  static const Color border = Color(0xFFE5E7EB);
+  static const Color border = Color(0xFF14B8A6);
   static const Color shadow = Color(0x14000000);          // Softer shadow
 
   // ===== ICON COLORS =====

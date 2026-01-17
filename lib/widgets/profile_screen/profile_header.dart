@@ -25,7 +25,7 @@ class ProfileHeader extends StatelessWidget {
               CircleAvatar(
                 radius: 30,
                 backgroundImage: user.avatarUrl != null
-                    ? NetworkImage(user.avatarUrl!)
+                    ? NetworkImage('https://i.pravatar.cc/50?img=5')
                     : null,
                 backgroundColor: AppColors.primary,
                 child: user.avatarUrl == null

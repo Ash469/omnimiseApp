@@ -2,13 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:omnimise_app/screens/profile_screen.dart';
-
+import 'package:omnimise_app/screens/search_screen.dart';
+import 'package:omnimise_app/widgets/profile_screen/project_card.dart';
 import '../models/user_model.dart';
+import '../models/post_model.dart';
+import '../models/experience_model.dart';
+import '../models/education_model.dart';
+import '../models/project_model.dart';
 import '../providers/user_provider.dart';
+import '../data/dummy_data.dart';
 import '../utils/colors.dart';
+import '../widgets/chat_screen.dart';
 import '../widgets/custom_bottom_nav_bar.dart';
+import '../widgets/highlights/highlights_screen.dart';
+import '../widgets/month_year_picker.dart';
+import '../widgets/posts/full_screen_image_viewer.dart';
+import '../widgets/posts/post_detail_screen.dart';
+import '../widgets/public_profile/view_toggle.dart';
 
-// ==================== PROFILE SCREEN ====================
 class PublicProfileViewScreen extends ConsumerStatefulWidget {
   const PublicProfileViewScreen({Key? key}) : super(key: key);
 
@@ -19,14 +30,27 @@ class PublicProfileViewScreen extends ConsumerStatefulWidget {
 
 class _PublicProfileViewScreenState
     extends ConsumerState<PublicProfileViewScreen> {
-
   int _currentIndex = 0;
+  int _selectedTab = 0; // 0=POSTS, 1=EXPERIENCE, 2=PROJECTS, 3=EDUCATION
+  late TabController _tabController;
+
+
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   _tabController = TabController(length: 4, vsync: this);
+  // }
+  //
+  // @override
+  // void dispose() {
+  //   _tabController.dispose();
+  //   super.dispose();
+  // }
 
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
     final isSocialViewSelected = ref.watch(viewModeProvider);
-
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -38,19 +62,20 @@ class _PublicProfileViewScreenState
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 2),
                     _buildProfileCard(context, user, isSocialViewSelected),
-                    const SizedBox(height: 20),
-                    if (!isSocialViewSelected) _buildViewToggle(ref),
-                    if (!isSocialViewSelected) const SizedBox(height: 24),
+                    const SizedBox(height: 8),
+                    if (!isSocialViewSelected) ViewToggle(),
+                    if (!isSocialViewSelected) const SizedBox(height: 10),
                     if (!isSocialViewSelected) _buildCategoryIcons(),
-                    if (isSocialViewSelected) const SizedBox(height: 20),
-                    if (isSocialViewSelected) _buildCircularCategories(),
-                    const SizedBox(height: 20),
+                    if (isSocialViewSelected) const SizedBox(height: 5),
+                    if (isSocialViewSelected) _buildCategoryIcons(),
+                    Divider(color: Color(0x71ACA8A8)),
+                    const SizedBox(height: 5),
                     _buildTabBar(),
                     const SizedBox(height: 16),
-                    _buildPortfolioGrid(),
-                    const SizedBox(height: 100),
+                    _buildTabContent(),
+                    const SizedBox(height: 60),
                   ],
                 ),
               ),
@@ -79,7 +104,7 @@ class _PublicProfileViewScreenState
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const PublicProfileViewScreen(),
+                  builder: (_) => const SearchScreen(),
                 ),
               );
               break;
@@ -115,29 +140,26 @@ class _PublicProfileViewScreenState
         children: [
           Row(
             children: [
-              Text(
-                username,
-                style: GoogleFonts.inter(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(width: 6),
-              const Icon(Icons.check_circle, color: AppColors.primary, size: 20),
+              Text(username,
+                  style: GoogleFonts.inter(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary)),
+              const SizedBox(width: 1),
+              const Icon(Icons.check_circle,
+                  color: AppColors.primary, size: 20),
             ],
           ),
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: AppColors.textPrimary,
-                  borderRadius: BorderRadius.circular(8),
-                ),
+                    color: AppColors.textPrimary,
+                    borderRadius: BorderRadius.circular(5)),
                 child: const Icon(Icons.add, color: Colors.white, size: 20),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               const Icon(Icons.menu, color: AppColors.textPrimary, size: 28),
             ],
           ),
@@ -146,19 +168,22 @@ class _PublicProfileViewScreenState
     );
   }
 
-  Widget _buildProfileCard(BuildContext context, UserModel user, bool showMessage) {
+  Widget _buildProfileCard(
+      BuildContext context, UserModel user, bool showMessage) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: Colors.grey.withOpacity(0.5),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2))
         ],
       ),
       child: Column(
@@ -166,15 +191,18 @@ class _PublicProfileViewScreenState
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.primary, width: 3),
-                  image: DecorationImage(
-                    image: NetworkImage('https://i.pravatar.cc/50?img=5'),
-                    fit: BoxFit.cover,
+              GestureDetector(
+                onTap: () => _showFullScreenImage(
+                    context, 'https://i.pravatar.cc/300?img=5'),
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.primary, width: 3),
+                    image: const DecorationImage(
+                        image: NetworkImage('https://i.pravatar.cc/300?img=5'),
+                        fit: BoxFit.cover),
                   ),
                 ),
               ),
@@ -184,10 +212,12 @@ class _PublicProfileViewScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Expanded(
+                        Flexible(
                           child: Text(
                             user.fullName,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.inter(
                               fontSize: 22,
                               fontWeight: FontWeight.w700,
@@ -195,172 +225,189 @@ class _PublicProfileViewScreenState
                             ),
                           ),
                         ),
-                        const Icon(Icons.check_circle, color: AppColors.primary, size: 20),
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Icons.check_circle,
+                          color: AppColors.primary,
+                          size: 22,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      user.title ?? 'no title',
-                      style: GoogleFonts.inter(
-                        fontSize: 14,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
+                    Text(user.title ?? 'no title',
+                        style: GoogleFonts.inter(
+                            fontSize: 14, color: AppColors.textSecondary)),
                   ],
                 ),
               ),
               if (!showMessage)
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.lightGreen,
-                    borderRadius: BorderRadius.circular(8),
+                GestureDetector(
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const SimpleChatScreen())),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                        color: AppColors.lightGreen,
+                        borderRadius: BorderRadius.circular(8)),
+                    child: const Icon(Icons.chat,
+                        color: AppColors.primary, size: 20),
                   ),
-                  child: const Icon(Icons.chat_bubble_outline, color: AppColors.primary, size: 20),
                 ),
             ],
           ),
-          const SizedBox(height: 16),
-          Text(
-            user.bio ?? 'No bio',
-            style: GoogleFonts.inter(fontSize: 14, color: AppColors.textPrimary, height: 1.5),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
+          Text(user.bio ?? 'No bio',
+              style: GoogleFonts.inter(
+                  fontSize: 14, color: AppColors.textPrimary, height: 1.5)),
+          const SizedBox(height: 6),
           Align(
             alignment: Alignment.centerLeft,
-            child: Text(
-              user.portfolioUrl ?? 'No portfolioUrl',
-              style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.primary),
-            ),
+            child: Text(user.portfolioUrl ?? 'No portfolioUrl',
+                style: GoogleFonts.inter(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.primary)),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildViewToggle(WidgetRef ref) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.lightGreen,
-        borderRadius: BorderRadius.circular(50),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () => ref.read(viewModeProvider.notifier).state = true,
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryDark,
-                  borderRadius: BorderRadius.circular(50),
-                ),
-                child: Text(
-                  'Social View',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Text(
-                'Company View',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryDark,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  // Widget _buildViewToggle(BuildContext context, WidgetRef ref) {
+  //   final isSocialView = ref.watch(viewModeProvider);
+  //
+  //   return Container(
+  //     margin: const EdgeInsets.symmetric(horizontal: 16),
+  //     padding: const EdgeInsets.all(4),
+  //     decoration: BoxDecoration(
+  //       color: AppColors.lightGreen,
+  //       borderRadius: BorderRadius.circular(50),
+  //     ),
+  //     child: Row(
+  //       children: [
+  //         /// SOCIAL VIEW
+  //         Expanded(
+  //           child: GestureDetector(
+  //             onTap: () {
+  //               ref.read(viewModeProvider.notifier).state = true;
+  //             },
+  //             child: Container(
+  //               padding: const EdgeInsets.symmetric(vertical: 14),
+  //               decoration: BoxDecoration(
+  //                 color: isSocialView
+  //                     ? AppColors.primaryDark
+  //                     : Colors.transparent,
+  //                 borderRadius: BorderRadius.circular(50),
+  //               ),
+  //               child: Text(
+  //                 'Social View',
+  //                 textAlign: TextAlign.center,
+  //                 style: GoogleFonts.inter(
+  //                   fontSize: 14,
+  //                   fontWeight: FontWeight.w600,
+  //                   color: isSocialView
+  //                       ? Colors.white
+  //                       : AppColors.primaryDark,
+  //                 ),
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+  //
+  //         /// COMPANY VIEW
+  //         Expanded(
+  //           child: GestureDetector(
+  //             onTap: () {
+  //               ScaffoldMessenger.of(context).showSnackBar(
+  //                 const SnackBar(
+  //                   content: Text('Company View coming soon 🚀'),
+  //                   duration: Duration(seconds: 2),
+  //                 ),
+  //               );
+  //             },
+  //             child: Container(
+  //               padding: const EdgeInsets.symmetric(vertical: 14),
+  //               decoration: BoxDecoration(
+  //                 color: !isSocialView
+  //                     ? AppColors.primaryDark
+  //                     : Colors.transparent,
+  //                 borderRadius: BorderRadius.circular(50),
+  //               ),
+  //               child: Text(
+  //                 'Company View',
+  //                 textAlign: TextAlign.center,
+  //                 style: GoogleFonts.inter(
+  //                   fontSize: 14,
+  //                   fontWeight: FontWeight.w600,
+  //                   color: !isSocialView
+  //                       ? Colors.white
+  //                       : AppColors.primaryDark,
+  //                 ),
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   Widget _buildCategoryIcons() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildCategoryIcon(Icons.school, 'Education'),
-          _buildCategoryIcon(Icons.work_outline, 'Experience'),
-          _buildCategoryIcon(Icons.star_border, 'Skills'),
-          _buildCategoryIcon(Icons.workspace_premium_outlined, 'Certs'),
-          _buildCategoryIcon(Icons.public, 'Pub'),
-        ],
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _buildCategoryIcon(Icons.school, 'Education',
+                    () => _showHighlights(context, 'Education')),
+            _buildCategoryIcon(Icons.work_outline, 'Experience',
+                    () => _showHighlights(context, 'Experience')),
+            _buildCategoryIcon(Icons.person_pin_outlined, 'Projects',
+                    () => _showHighlights(context, 'Projects')),
+            _buildCategoryIcon(Icons.star_border, 'Skills',
+                    () => _showHighlights(context, 'Skills')),
+            _buildCategoryIcon(Icons.workspace_premium_outlined, 'Certs',
+                    () => _showHighlights(context, 'Certs')),
+            _buildCategoryIcon(Icons.public, 'Pub',
+                    () => _showHighlights(context, 'Publications')),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildCategoryIcon(IconData icon, String label) {
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppColors.lightGreen,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: AppColors.primary, size: 24),
+  Widget _buildCategoryIcon(IconData icon, String label, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 8), // 👈 spacing added
+        child: Column(
+          children: [
+            Container(
+              width: 70,
+              height: 70,
+              decoration: BoxDecoration(
+                color: AppColors.lightGreen,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.border, width: 3),
+              ),
+              child: Icon(icon, color: AppColors.primary, size: 24),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: GoogleFonts.inter(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCircularCategories() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          _buildCircularCategory(Icons.school, 'Education'),
-          const SizedBox(width: 16),
-          _buildCircularCategory(Icons.work_outline, 'Experience'),
-          const SizedBox(width: 16),
-          _buildCircularCategory(Icons.star_border, 'Skills'),
-          const SizedBox(width: 16),
-          _buildCircularCategory(Icons.workspace_premium_outlined, 'Certs'),
-        ],
       ),
-    );
-  }
-
-  Widget _buildCircularCategory(IconData icon, String label) {
-    return Column(
-      children: [
-        Container(
-          width: 70,
-          height: 70,
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.primary, width: 3),
-          ),
-          child: Icon(icon, color: Colors.white, size: 28),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
-        ),
-      ],
     );
   }
 
@@ -370,103 +417,620 @@ class _PublicProfileViewScreenState
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildTab(Icons.grid_view, 'POSTS', true),
-          _buildTab(Icons.work_outline, 'PROJECTS', false),
-          _buildTab(Icons.code, 'CODING', false),
-          _buildTab(Icons.emoji_events_outlined, 'AWARDS', false),
+          _buildTab(Icons.grid_view, 'POSTS', 0),
+          _buildTab(Icons.work_outline, 'EXPERIENCE', 1),
+          _buildTab(Icons.perm_contact_cal_sharp, 'PROJECTS', 2),
+          _buildTab(Icons.school, 'EDUCATION', 3),
         ],
       ),
     );
   }
 
-  Widget _buildTab(IconData icon, String label, bool isActive) {
-    return Column(
-      children: [
-        Icon(icon, color: isActive ? AppColors.primary : AppColors.textSecondary, size: 24),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: GoogleFonts.inter(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: isActive ? AppColors.primary : AppColors.textSecondary,
-          ),
-        ),
-        if (isActive)
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            height: 2,
-            width: 40,
-            color: AppColors.primary,
-          ),
-      ],
+  Widget _buildTab(IconData icon, String label, int index) {
+    final isActive = _selectedTab == index;
+    return GestureDetector(
+      onTap: () => setState(() => _selectedTab = index),
+      child: Column(
+        children: [
+          Icon(icon,
+              color: isActive ? AppColors.primary : AppColors.textSecondary,
+              size: 24),
+          const SizedBox(height: 4),
+          Text(label,
+              style: GoogleFonts.inter(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color:
+                  isActive ? AppColors.primary : AppColors.textSecondary)),
+          if (isActive)
+            Container(
+                margin: const EdgeInsets.only(top: 4),
+                height: 2,
+                width: 40,
+                color: AppColors.primary),
+        ],
+      ),
     );
+  }
+
+  Widget _buildTabContent() {
+    switch (_selectedTab) {
+      case 0:
+        return _buildPortfolioGrid();
+      case 1:
+        return _buildExperienceTab();
+      case 2:
+        return _buildProjectsTab();
+      case 3:
+        return _buildEducationTab();
+      default:
+        return _buildPortfolioGrid();
+    }
   }
 
   Widget _buildPortfolioGrid() {
+    final posts = DummyData().dummyPosts;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3, crossAxisSpacing: 8, mainAxisSpacing: 8),
+        itemCount: posts.length,
+        itemBuilder: (context, index) {
+          final post = posts[index];
+          return GestureDetector(
+            onTap: () => _showPostDetail(context, index),
+            child: Container(
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.cardBackground),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.network(post.imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) =>
+                            Container(color: AppColors.lightGreen)),
+                    if (index % 3 == 2)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: const BoxDecoration(
+                              color: Colors.white, shape: BoxShape.circle),
+                          child: const Icon(Icons.check_circle,
+                              color: AppColors.primary, size: 16),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildExperienceTab() {
+    final experiences = DummyData.experiences;
+
+    if (experiences.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            'No experience added yet',
+            style: GoogleFonts.inter(
+              fontSize: 16,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
+        children: experiences.map((exp) => _buildExperienceCard(exp)).toList(),
+      ),
+    );
+  }
+
+  Widget _buildExperienceCard(ExperienceModel exp) {
+    final duration = '${getMonthName(exp.startMonth)} ${exp.startYear} -'
+        ' ${exp.isCurrentRole ? 'Present' : '${getMonthName(exp.endMonth)} ${exp.endYear}'}';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.withOpacity(0.2)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(child: _buildGridItem(const Color(0xFF1E3A3A), false)),
-              const SizedBox(width: 8),
-              Expanded(child: _buildGridItem(const Color(0xFF5B9B92), false)),
-              const SizedBox(width: 8),
-              Expanded(child: _buildGridItem(AppColors.lightGreen, true)),
-            ],
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppColors.lightGreen,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(
+              Icons.work_outline,
+              color: AppColors.primary,
+              size: 24,
+            ),
           ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(child: _buildGridItem(const Color(0xFF6B9B92), false)),
-              const SizedBox(width: 8),
-              Expanded(child: _buildGridItem(AppColors.cardBackground, true)),
-              const SizedBox(width: 8),
-              Expanded(child: _buildGridItem(const Color(0xFF1E4A4A), false)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(child: _buildGridItem(const Color(0xFF1E3A3A), false)),
-              const SizedBox(width: 8),
-              Expanded(child: _buildGridItem(const Color(0xFF5B9B92), false)),
-              const SizedBox(width: 8),
-              Expanded(child: _buildGridItem(AppColors.lightGreen, true)),
-            ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  exp.title,
+                  style: GoogleFonts.inter(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  exp.company,
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(width: 2),
+                Text(
+                  duration,
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                if (exp.location != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    '${exp.location} • ${exp.locationType.toString().split('.').last}',
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+                if (exp.description != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    exp.description!,
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      color: AppColors.textPrimary,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+                if (exp.skills.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: exp.skills.map((skill) {
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.lightGreen,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          skill,
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.primaryDark,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildGridItem(Color color, bool showIcon) {
-    return Container(
-      height: 120,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(12),
+  Widget _buildProjectsTab() {
+    final projects = DummyData.projects;
+
+    if (projects.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            'No projects added yet',
+            style: GoogleFonts.inter(
+              fontSize: 16,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: projects.map((project) => _buildProjectCard(project)).toList(),
       ),
-      child: Stack(
+    );
+  }
+
+  Widget _buildProjectCard(ProjectModel project) {
+    final duration = project.startYear != null
+        ? '${getMonthName(project.startMonth)} ${project.startYear} - ${project.isCurrentlyWorking ? 'Present' : '${getMonthName(project.endMonth)} ${project.endYear}'}'
+        : 'Ongoing';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.withOpacity(0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (showIcon)
-            Positioned(
-              top: 8,
-              right: 8,
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.lightGreen,
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.check_circle, color: AppColors.primary, size: 16),
+                child: const Icon(
+                  Icons.code,
+                  color: AppColors.primary,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      project.name,
+                      style: GoogleFonts.inter(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      duration,
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (project.description != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              project.description!,
+              style: GoogleFonts.inter(
+                fontSize: 13,
+                color: AppColors.textPrimary,
+                height: 1.4,
               ),
             ),
+          ],
+          if (project.techStack.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: project.techStack.map((tech) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightGreen,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    tech,
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.primaryDark,
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+          if (project.projectUrl != null) ...[
+            const SizedBox(height: 12),
+            GestureDetector(
+              onTap: () {
+                // Open URL
+              },
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.link,
+                    size: 16,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    project.projectUrl!,
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 
+  Widget _buildEducationTab() {
+    final educations = DummyData.educations;
+
+    if (educations.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            'No education added yet',
+            style: GoogleFonts.inter(
+              fontSize: 16,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: educations.map((edu) => _buildEducationCard(edu)).toList(),
+      ),
+    );
+  }
+
+  Widget _buildEducationCard(EducationModel edu) {
+    final duration = '${getMonthName(edu.startMonth)} ${edu.startYear} - ${edu.endMonth != null ? '${getMonthName(edu.endMonth)} ${edu.endYear}' : 'Present'}';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.withOpacity(0.2)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppColors.lightGreen,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(
+              Icons.school,
+              color: AppColors.primary,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  edu.school,
+                  style: GoogleFonts.inter(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                if (edu.degree != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    edu.degree!,
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ],
+                if (edu.fieldOfStudy != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    edu.fieldOfStudy!,
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 2),
+                Text(
+                  duration,
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                if (edu.grade != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Grade: ${edu.grade}',
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+                if (edu.description != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    edu.description!,
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      color: AppColors.textPrimary,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+                if (edu.skills.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: edu.skills.map((skill) {
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.lightGreen,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          skill,
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.primaryDark,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+
+  void _showHighlights(BuildContext context, String category) {
+    List<dynamic> items = [];
+    IconData categoryIcon = Icons.school;
+
+    switch (category) {
+      case 'Education':
+        items = DummyData.educations;
+        categoryIcon = Icons.school;
+        break;
+      case 'Experience':
+        items = DummyData.experiences;
+        categoryIcon = Icons.work_outline;
+        break;
+      case 'Skills':
+        items = DummyData.skills;
+        DummyData.currentUser.bio != null ? [DummyData.currentUser] : [];
+        categoryIcon = Icons.star_border;
+        break;
+      case 'Projects':
+        items = DummyData.projects;
+        categoryIcon = Icons.code;
+        break;
+      case 'Certs':
+        items = DummyData.certifications;
+        categoryIcon = Icons.workspace_premium_outlined;
+        break;
+      case 'Publications':
+      case 'Pub':
+        items = DummyData.publications;
+        categoryIcon = Icons.public;
+        break;
+    }
+
+    if (items.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('No $category data available'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HighlightsScreen(
+          category: category,
+          items: items,
+          categoryIcon: categoryIcon,
+        ),
+      ),
+    );
+  }
+
+  void _showPostDetail(BuildContext context, int index) {
+    Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) => PostDetailScreen(
+                initialIndex: index, posts: DummyData().dummyPosts)));
+  }
+
+  void _showFullScreenImage(BuildContext context, String imageUrl) {
+    Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) => FullScreenImageViewer(imageUrl: imageUrl)));
+  }
 }

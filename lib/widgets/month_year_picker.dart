@@ -76,6 +76,13 @@ class MonthYearPicker extends StatelessWidget {
   }
 }
 
+
+String getMonthName(int? month) {
+  if (month == null) return '';
+  const months = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return months[month];
+}
+
 class YearDropdown extends StatelessWidget {
   final int? value;
   final ValueChanged<int?>? onChanged;

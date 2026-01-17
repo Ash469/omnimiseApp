@@ -38,7 +38,7 @@ class _ExperienceCardState extends State<ExperienceCard> {
         );
       },
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
           color: AppColors.background,
           borderRadius: BorderRadius.circular(12),
@@ -47,7 +47,7 @@ class _ExperienceCardState extends State<ExperienceCard> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// Left Icon
+            /// Left Business Icon
             Container(
               width: 36,
               height: 36,
@@ -56,8 +56,11 @@ class _ExperienceCardState extends State<ExperienceCard> {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.grey.withOpacity(0.5)),
               ),
-              child: const Icon(Icons.business,
-                  size: 22, color: Colors.black87),
+              child: const Icon(
+                Icons.business,
+                size: 22,
+                color: Colors.black87,
+              ),
             ),
             const SizedBox(width: 12),
 
@@ -71,7 +74,7 @@ class _ExperienceCardState extends State<ExperienceCard> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       /// Title
-                      Expanded(
+                      Flexible(
                         child: Text(
                           widget.experience.title,
                           style: AppTextStyles.bodyMedium.copyWith(
@@ -81,10 +84,12 @@ class _ExperienceCardState extends State<ExperienceCard> {
                         ),
                       ),
 
+                      const SizedBox(width: 6),
+
                       /// VERIFIED
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 7, vertical: 4),
+                            horizontal: 6, vertical: 3),
                         decoration: BoxDecoration(
                           color: AppColors.lightGreen,
                           borderRadius: BorderRadius.circular(4),
@@ -98,6 +103,8 @@ class _ExperienceCardState extends State<ExperienceCard> {
                           ),
                         ),
                       ),
+
+                      const SizedBox(width: 1),
 
                       /// Eye
                       IconButton(
@@ -150,18 +157,13 @@ class _ExperienceCardState extends State<ExperienceCard> {
                     ),
                   ),
 
-                  const SizedBox(width: 2),
-
                   /// Date
                   Text(
                     _formatDateRange(),
-                    style: AppTextStyles.caption.copyWith(
-                      color: AppColors.textTertiary,
-                      fontSize: 11,
-                    ),
+                    style: AppTextStyles.bodySmall.copyWith(fontSize: 11),
                   ),
 
-                  /// Description (full width)
+                  /// Description
                   if (widget.experience.description != null) ...[
                     const SizedBox(height: 6),
                     Text(

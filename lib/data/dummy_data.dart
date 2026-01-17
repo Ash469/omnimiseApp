@@ -1,3 +1,5 @@
+import '../models/post_model.dart';
+import '../models/skill_cert_publica_model.dart';
 import '../models/user_model.dart';
 import '../models/portfolio_model.dart';
 import '../models/education_model.dart';
@@ -20,6 +22,49 @@ class DummyData {
     portfolioUrl: 'alexrivera.design',
   );
 
+  final dummyPosts = [
+    PostModel(id: '1', imageUrl: 'https://picsum.photos/400/400?random=1', caption: 'Design showcase', likes: 234),
+    PostModel(id: '2', imageUrl: 'https://picsum.photos/400/400?random=2', caption: 'UI work', likes: 189),
+    PostModel(id: '3', imageUrl: 'https://picsum.photos/400/400?random=3', caption: 'New project', likes: 456),
+    PostModel(id: '4', imageUrl: 'https://picsum.photos/400/400?random=4', caption: 'Case study', likes: 321),
+    PostModel(id: '5', imageUrl: 'https://picsum.photos/400/400?random=5', caption: 'Portfolio piece', likes: 278),
+    PostModel(id: '6', imageUrl: 'https://picsum.photos/400/400?random=6', caption: 'Branding work', likes: 412),
+    PostModel(id: '7', imageUrl: 'https://picsum.photos/400/400?random=7', caption: 'Case study', likes: 321),
+    PostModel(id: '8', imageUrl: 'https://picsum.photos/400/400?random=8', caption: 'Portfolio piece', likes: 278),
+    PostModel(id: '9', imageUrl: 'https://picsum.photos/400/400?random=9', caption: 'Branding work', likes: 412),
+  ];
+
+  /// SKILLS
+  static List<SkillModel> skills = [
+    SkillModel(name: 'Flutter'),
+    SkillModel(name: 'Dart'),
+    SkillModel(name: 'Firebase'),
+    SkillModel(name: 'REST API'),
+  ];
+
+  /// CERTIFICATIONS
+  static List<CertificationModel> certifications = [
+    CertificationModel(
+      title: 'Flutter Developer',
+      issuer: 'Google',
+    ),
+    CertificationModel(
+      title: 'Firebase Basics',
+      issuer: 'Udemy',
+    ),
+  ];
+
+  /// PUBLICATIONS
+  static List<PublicationModel> publications = [
+    PublicationModel(
+      title: 'Mobile App Architecture',
+      description: 'Best practices for scalable apps',
+    ),
+    PublicationModel(
+      title: 'State Management in Flutter',
+      description: 'Riverpod vs Bloc',
+    ),
+  ];
 
   static final List<PortfolioModel> portfolios = [
     PortfolioModel(
@@ -64,6 +109,22 @@ class DummyData {
       endYear: 2020,
       description: 'Focus on digital design and user experience',
       skills: ['UI Design', 'Typography', 'Adobe Creative Suite'],
+      createdAt: DateTime(2026, 1, 13, 10, 5),
+      updatedAt: DateTime(2026, 1, 13, 10, 5),
+    ),
+    EducationModel(
+      id: 'e2',
+      userId: 'u456',
+      school: 'Mumbai University',
+      degree: 'Bachelor of Science',
+      fieldOfStudy: 'Information Technology',
+      grade: '9.4/10',
+      startMonth: 6,
+      startYear: 2022,
+      endMonth: 4,
+      endYear: 2025,
+      description: 'Focus on Coding',
+      skills: ['Flutter', 'React-Native', 'Node.js'],
       createdAt: DateTime(2026, 1, 13, 10, 5),
       updatedAt: DateTime(2026, 1, 13, 10, 5),
     ),

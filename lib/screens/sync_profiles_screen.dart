@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import '../providers/integration_provider.dart';
 import '../utils/colors.dart';
 import '../utils/text_styles.dart';
-import '../widgets/integration/integration_card.dart';
+import '../widgets/integration/integration_detailed_card.dart';
 import '../screens/integration_detail_screen.dart';
 
 class SyncProfilesScreen extends ConsumerWidget {

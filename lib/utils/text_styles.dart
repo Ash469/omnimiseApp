@@ -16,6 +16,12 @@ class AppTextStyles {
     color: AppColors.textPrimary,
   );
 
+  static final TextStyle headers = GoogleFonts.inter(
+      fontWeight: FontWeight.bold,
+      fontSize: 13,
+      color: Colors.black
+  );
+
   static final TextStyle h3 = GoogleFonts.inter(
     fontSize: 18,
     fontWeight: FontWeight.w600,

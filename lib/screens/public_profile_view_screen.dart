@@ -1,19 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:omnimise_app/screens/profile_screen.dart';
 
 import '../models/user_model.dart';
 import '../providers/user_provider.dart';
 import '../utils/colors.dart';
+import '../widgets/custom_bottom_nav_bar.dart';
 
 // ==================== PROFILE SCREEN ====================
-class PublicProfileViewScreen extends ConsumerWidget {
+class PublicProfileViewScreen extends ConsumerStatefulWidget {
   const PublicProfileViewScreen({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PublicProfileViewScreen> createState() =>
+      _PublicProfileViewScreenState();
+}
+
+class _PublicProfileViewScreenState
+    extends ConsumerState<PublicProfileViewScreen> {
+
+  int _currentIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
     final isSocialViewSelected = ref.watch(viewModeProvider);
+
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -45,7 +58,52 @@ class PublicProfileViewScreen extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: _buildBottomNav(),
+      bottomNavigationBar: CustomBottomNavBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          if (index == _currentIndex) return;
+
+          setState(() => _currentIndex = index);
+
+          switch (index) {
+            case 0:
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const PublicProfileViewScreen(),
+                ),
+              );
+              break;
+
+            case 1:
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const PublicProfileViewScreen(),
+                ),
+              );
+              break;
+
+            case 2:
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ProfileScreen(),
+                ),
+              );
+              break;
+
+            case 3:
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ProfileScreen(),
+                ),
+              );
+              break;
+          }
+        },
+      ),
     );
   }
 
@@ -411,144 +469,4 @@ class PublicProfileViewScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildBottomNav() {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, -2)),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          const Icon(Icons.home, color: AppColors.textPrimary, size: 28),
-          const Icon(Icons.search, color: AppColors.textSecondary, size: 28),
-          const Icon(Icons.edit_note, color: AppColors.textSecondary, size: 28),
-          const Icon(Icons.favorite_border, color: AppColors.textSecondary, size: 28),
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.textPrimary,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.person, color: Colors.white, size: 20),
-          ),
-        ],
-      ),
-    );
-  }
 }
-
-// import 'package:flutter/material.dart';
-// import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import '../models/user_model.dart';
-// import '../providers/education_provider.dart';
-// import '../providers/experience_provider.dart';
-// import '../providers/project_provider.dart';
-// import '../utils/colors.dart';
-// import '../utils/text_styles.dart';
-// import '../widgets/profile/education_card.dart';
-// import '../widgets/profile/experience_card.dart';
-// import '../widgets/profile/project_card.dart';
-//
-// class PublicProfileViewScreen extends ConsumerWidget {
-//   final UserModel user;
-//
-//   const PublicProfileViewScreen({super.key, required this.user});
-//
-//   @override
-//   Widget build(BuildContext context, WidgetRef ref) {
-//     final experiences = ref.watch(experienceListProvider);
-//     final projects = ref.watch(projectListProvider);
-//     final education = ref.watch(educationListProvider);
-//
-//     return Scaffold(
-//       backgroundColor: AppColors.background,
-//       appBar: AppBar(
-//         backgroundColor: AppColors.background,
-//         elevation: 0,
-//         leading: IconButton(
-//           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-//           onPressed: () => Navigator.pop(context),
-//         ),
-//         title: Text('Public View', style: AppTextStyles.h2),
-//         centerTitle: true,
-//       ),
-//       body: SingleChildScrollView(
-//         padding: const EdgeInsets.all(20),
-//         child: Column(
-//           crossAxisAlignment: CrossAxisAlignment.start,
-//           children: [
-//             // Public Profile Header
-//             Center(
-//               child: Column(
-//                 children: [
-//                   CircleAvatar(
-//                     radius: 50,
-//                     backgroundImage: user.avatarUrl != null
-//                         ? NetworkImage(user.avatarUrl!)
-//                         : null,
-//                     backgroundColor: AppColors.primary,
-//                     child: user.avatarUrl == null
-//                         ? Text(
-//                       user.fullName.substring(0, 1).toUpperCase(),
-//                       style: AppTextStyles.h1.copyWith(color: Colors.white, fontSize: 32),
-//                     )
-//                         : null,
-//                   ),
-//                   const SizedBox(height: 16),
-//                   Row(
-//                     mainAxisAlignment: MainAxisAlignment.center,
-//                     children: [
-//                       Text(user.username, style: AppTextStyles.h1),
-//                       const SizedBox(width: 8),
-//                       const Icon(Icons.verified, color: AppColors.primary, size: 24),
-//                     ],
-//                   ),
-//                   const SizedBox(height: 8),
-//                   Text(
-//                     'Product Designer',
-//                     style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
-//                   ),
-//                   Text(
-//                     'Senior Designer • NYC',
-//                     style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
-//                   ),
-//                 ],
-//               ),
-//             ),
-//             const SizedBox(height: 32),
-//
-//             // Experience Section
-//             Text('EXPERIENCE', style: AppTextStyles.label),
-//             const SizedBox(height: 12),
-//             ...experiences.map((exp) => Padding(
-//               padding: const EdgeInsets.only(bottom: 12),
-//               child: ExperienceCard(experience: exp),
-//             )),
-//             const SizedBox(height: 24),
-//
-//             // Projects Section
-//             Text('SELECTED PROJECTS', style: AppTextStyles.label),
-//             const SizedBox(height: 12),
-//             ...projects.map((proj) => Padding(
-//               padding: const EdgeInsets.only(bottom: 12),
-//               child: ProjectCard(project: proj),
-//             )),
-//             const SizedBox(height: 24),
-//
-//             // Education Section
-//             Text('EDUCATION', style: AppTextStyles.label),
-//             const SizedBox(height: 12),
-//             ...education.map((edu) => Padding(
-//               padding: const EdgeInsets.only(bottom: 12),
-//               child: EducationCard(education: edu),
-//             )),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }

@@ -7,9 +7,7 @@ import '../providers/user_provider.dart';
 import '../utils/colors.dart';
 import '../utils/text_styles.dart';
 import '../widgets/common/custom_text_field.dart';
-import '../widgets/common/custom_button.dart';
 import '../models/project_model.dart';
-import '../providers/portfolio_provider.dart';
 import '../widgets/month_year_picker.dart';
 import '../widgets/verification_section.dart';
 import '../widgets/verification_tabs.dart';
@@ -22,26 +20,24 @@ class AddProjectScreen extends ConsumerStatefulWidget {
 }
 
 class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
-  final _nameController = TextEditingController();
+  final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _urlController = TextEditingController();
   final _managerNameController = TextEditingController();
   final _managerEmailController = TextEditingController();
   final _orgEmailController = TextEditingController();
 
-  int? _startMonth;
-  int? _startYear;
-  int? _endMonth;
-  int? _endYear;
-  bool _isCurrentlyWorking = false;
-  bool _portfolioHighlight = false;
+  String? _startMonth;
+  String? _startYear;
+  String? _endMonth;
+  String? _endYear;
+  bool _currentlyWorking = false;
   int _selectedVerificationTab = 0;
-  List<String> _techStack = [];
-  List<String> _skills = [];
+  final List<String> _techStack = [];
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _titleController.dispose();
     _descriptionController.dispose();
     _urlController.dispose();
     _managerNameController.dispose();
@@ -51,7 +47,10 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
   }
 
   void _saveProject() {
-    if (_nameController.text.isEmpty) {
+    final user = ref.read(currentUserProvider);
+    if (user == null) return;
+
+    if (_titleController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter project name')),
       );
@@ -60,18 +59,20 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
 
     final project = ProjectModel(
       id: const Uuid().v4(),
-      userId: ref.read(currentUserProvider).id,
-      name: _nameController.text,
-      description: _descriptionController.text.isNotEmpty ? _descriptionController.text : null,
-      projectUrl: _urlController.text.isNotEmpty ? _urlController.text : null,
-      techStack: _techStack,
-      isCurrentlyWorking: _isCurrentlyWorking,
+      userId: user.id,
+      title: _titleController.text,
+      description: _descriptionController.text.isNotEmpty
+          ? _descriptionController.text
+          : null,
+      url: _urlController.text.isNotEmpty ? _urlController.text : null,
+      currentlyWorking: _currentlyWorking,
       startMonth: _startMonth,
       startYear: _startYear,
       endMonth: _endMonth,
       endYear: _endYear,
-      skills: _skills,
-      portfolioHighlight: _portfolioHighlight,
+      skills: _techStack,
+      image: null,
+      media: [],
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
@@ -99,7 +100,9 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
         elevation: 0,
         leading: TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text('Cancel', style: AppTextStyles.bodyMedium.copyWith(color: AppColors.primary)),
+          child: Text('Cancel',
+              style:
+                  AppTextStyles.bodyMedium.copyWith(color: AppColors.primary)),
         ),
         leadingWidth: 80,
         title: Text('Add Project', style: AppTextStyles.h2),
@@ -112,8 +115,10 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
               style: TextButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20)),
               ),
               child: Text('Post', style: AppTextStyles.button),
             ),
@@ -129,7 +134,7 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
             CustomTextField(
               label: 'Project Title',
               hint: 'e.g. Mobile Banking App',
-              controller: _nameController,
+              controller: _titleController,
               required: true,
             ),
             const SizedBox(height: 16),
@@ -154,25 +159,29 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
             const SizedBox(height: 16),
 
             // Tech Stack
-            Text('Tech Stack', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
+            Text('Tech Stack',
+                style: AppTextStyles.bodyMedium
+                    .copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 ..._techStack.map((tech) => Chip(
-                  label: Text(tech, style: AppTextStyles.bodySmall),
-                  deleteIcon: const Icon(Icons.close, size: 18),
-                  onDeleted: () => _removeTechStack(tech),
-                  backgroundColor: AppColors.lightGreen,
-                )),
+                      label: Text(tech, style: AppTextStyles.bodySmall),
+                      deleteIcon: const Icon(Icons.close, size: 18),
+                      onDeleted: () => _removeTechStack(tech),
+                      backgroundColor: AppColors.lightGreen,
+                    )),
                 ActionChip(
                   label: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.add, size: 18, color: AppColors.primary),
                       const SizedBox(width: 4),
-                      Text('Add', style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary)),
+                      Text('Add',
+                          style: AppTextStyles.bodySmall
+                              .copyWith(color: AppColors.primary)),
                     ],
                   ),
                   onPressed: () => _showTechStackDialog(),
@@ -185,15 +194,16 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
 
             // Currently Working Checkbox
             CheckboxListTile(
-              value: _isCurrentlyWorking,
+              value: _currentlyWorking,
               onChanged: (val) => setState(() {
-                _isCurrentlyWorking = val!;
-                if (_isCurrentlyWorking) {
+                _currentlyWorking = val!;
+                if (_currentlyWorking) {
                   _endMonth = null;
                   _endYear = null;
                 }
               }),
-              title: Text('I am currently working on this project', style: AppTextStyles.bodyMedium),
+              title: Text('I am currently working on this project',
+                  style: AppTextStyles.bodyMedium),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
               activeColor: AppColors.primary,
@@ -207,30 +217,38 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Start Date', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
+                      Text('Start Date',
+                          style: AppTextStyles.bodyMedium
+                              .copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
                       MonthYearPicker(
                         month: _startMonth,
                         year: _startYear,
-                        onMonthChanged: (val) => setState(() => _startMonth = val),
-                        onYearChanged: (val) => setState(() => _startYear = val),
+                        onMonthChanged: (val) =>
+                            setState(() => _startMonth = val),
+                        onYearChanged: (val) =>
+                            setState(() => _startYear = val),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 12),
-                if (!_isCurrentlyWorking)
+                if (!_currentlyWorking)
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('End Date', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
+                        Text('End Date',
+                            style: AppTextStyles.bodyMedium
+                                .copyWith(fontWeight: FontWeight.w600)),
                         const SizedBox(height: 8),
                         MonthYearPicker(
                           month: _endMonth,
                           year: _endYear,
-                          onMonthChanged: (val) => setState(() => _endMonth = val),
-                          onYearChanged: (val) => setState(() => _endYear = val),
+                          onMonthChanged: (val) =>
+                              setState(() => _endMonth = val),
+                          onYearChanged: (val) =>
+                              setState(() => _endYear = val),
                         ),
                       ],
                     ),
@@ -246,12 +264,13 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.lightGreen.withOpacity(0.5),
+                color: AppColors.lightGreen.withAlpha(128),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.verified, color: AppColors.primary, size: 20),
+                  const Icon(Icons.verified,
+                      color: AppColors.primary, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -281,14 +300,16 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
                         child: VerificationTab(
                           label: 'Manager',
                           isSelected: _selectedVerificationTab == 0,
-                          onTap: () => setState(() => _selectedVerificationTab = 0),
+                          onTap: () =>
+                              setState(() => _selectedVerificationTab = 0),
                         ),
                       ),
                       Expanded(
                         child: VerificationTab(
                           label: 'Organization',
                           isSelected: _selectedVerificationTab == 1,
-                          onTap: () => setState(() => _selectedVerificationTab = 1),
+                          onTap: () =>
+                              setState(() => _selectedVerificationTab = 1),
                         ),
                       ),
                     ],
@@ -298,12 +319,11 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
                     padding: const EdgeInsets.all(16),
                     child: _buildVerificationContent(),
                   ),
-
                 ],
               ),
             ),
             const SizedBox(height: 10),
-            DocumentUpload(),
+            const DocumentUpload(),
             const SizedBox(height: 20),
           ],
         ),
@@ -360,8 +380,6 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
     );
   }
 }
-
-
 
 //
 // class _ManagerVerification extends StatelessWidget {

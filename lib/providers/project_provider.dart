@@ -1,31 +1,61 @@
-
 // Project Provider
-import '../data/dummy_data.dart';
 import '../models/project_model.dart';
+import '../services/api_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'auth_provider.dart';
 
-final projectListProvider = StateNotifierProvider<ProjectListNotifier, List<ProjectModel>>((ref) {
-  return ProjectListNotifier();
+final projectListProvider =
+    StateNotifierProvider<ProjectListNotifier, List<ProjectModel>>((ref) {
+  final user = ref.watch(authProvider);
+  final notifier = ProjectListNotifier();
+  if (user != null) {
+    notifier.fetchProjects();
+  }
+  return notifier;
 });
 
 class ProjectListNotifier extends StateNotifier<List<ProjectModel>> {
-  ProjectListNotifier() : super(DummyData.projects);
+  final ApiService _api = ApiService();
 
-  void addProject(ProjectModel project) {
-    state = [...state, project];
+  ProjectListNotifier() : super([]);
+
+  Future<void> fetchProjects() async {
+    try {
+      final list = await _api.getProjects();
+      state = list;
+    } catch (e) {
+      print('Error fetching projects: $e');
+    }
   }
 
-  // project_provider.dart - Add to ProjectNotifier class
-  void updateProject(ProjectModel updatedProject) {
-    state = [
-      for (final proj in state)
-        if (proj.id == updatedProject.id) updatedProject else proj
-    ];
+  Future<void> addProject(ProjectModel project) async {
+    try {
+      final newProv = await _api.addProject(project.toJson());
+      state = [...state, newProv];
+    } catch (e) {
+      rethrow;
+    }
   }
 
-  void deleteProject(String projectId) {
-    state = state.where((proj) => proj.id != projectId).toList();
+  Future<void> updateProject(ProjectModel updatedProject) async {
+    try {
+      final newProj =
+          await _api.updateProject(updatedProject.id, updatedProject.toJson());
+      state = [
+        for (final proj in state)
+          if (proj.id == newProj.id) newProj else proj
+      ];
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> deleteProject(String projectId) async {
+    try {
+      await _api.deleteProject(projectId);
+      state = state.where((proj) => proj.id != projectId).toList();
+    } catch (e) {
+      rethrow;
+    }
   }
 }
-
-

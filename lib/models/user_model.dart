@@ -1,43 +1,82 @@
+class SocialLinks {
+  final String? github;
+  final String? linkedin;
+  final String? twitter;
+  final String? website;
+
+  SocialLinks({
+    this.github,
+    this.linkedin,
+    this.twitter,
+    this.website,
+  });
+
+  factory SocialLinks.fromJson(Map<String, dynamic> json) {
+    return SocialLinks(
+      github: json['github'],
+      linkedin: json['linkedin'],
+      twitter: json['twitter'],
+      website: json['website'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'github': github,
+      'linkedin': linkedin,
+      'twitter': twitter,
+      'website': website,
+    };
+  }
+}
+
 class UserModel {
   final String id;
   final String email;
-  final String passwordHash;
+  final String? firebaseUid;
   final String username;
-  final String fullName;
+  final String name;
   final String? avatarUrl;
-  final String? bio;
-  final String? title;
-  final String? portfolioUrl;
   final String? publicPortfolioId;
+  final String? defaultRoleId;
+  final List<String> portfolioRoles;
+  final SocialLinks? socialLinks;
   final DateTime createdAt;
 
   UserModel({
     required this.id,
     required this.email,
-    required this.passwordHash,
+    this.firebaseUid,
     required this.username,
-    required this.fullName,
+    required this.name,
     this.avatarUrl,
-    this.title,  // No longer required
-    this.bio,    // No longer required
-    this.portfolioUrl,
     this.publicPortfolioId,
+    this.defaultRoleId,
+    this.portfolioRoles = const ['General'],
+    this.socialLinks,
     required this.createdAt,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
-      id: json['_id'],
-      email: json['email'],
-      passwordHash: json['passwordHash'],
-      username: json['username'],
-      title: json['title'],
-      fullName: json['fullName'],
-      bio: json['bio'],
+      id: json['_id'] ?? '',
+      email: json['email'] ?? '',
+      firebaseUid: json['firebaseUid'],
+      username: json['username'] ?? '',
+      name:
+          json['name'] ?? json['fullName'] ?? '', // Fallback for compatibility
       avatarUrl: json['avatarUrl'],
-      portfolioUrl: json['portfolioUrl'],
       publicPortfolioId: json['publicPortfolioId'],
-      createdAt: DateTime.parse(json['createdAt']),
+      defaultRoleId: json['defaultRoleId'],
+      portfolioRoles: json['portfolioRoles'] != null
+          ? List<String>.from(json['portfolioRoles'])
+          : ['General'],
+      socialLinks: json['socialLinks'] != null
+          ? SocialLinks.fromJson(json['socialLinks'])
+          : null,
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'])
+          : DateTime.now(),
     );
   }
 
@@ -45,14 +84,14 @@ class UserModel {
     return {
       '_id': id,
       'email': email,
-      'passwordHash': passwordHash,
+      'firebaseUid': firebaseUid,
       'username': username,
-      'bio': bio,
-      'title': title,
-      'fullName': fullName,
+      'name': name,
       'avatarUrl': avatarUrl,
-      'portfolioUrl': portfolioUrl,
       'publicPortfolioId': publicPortfolioId,
+      'defaultRoleId': defaultRoleId,
+      'portfolioRoles': portfolioRoles,
+      'socialLinks': socialLinks?.toJson(),
       'createdAt': createdAt.toIso8601String(),
     };
   }
@@ -60,27 +99,27 @@ class UserModel {
   UserModel copyWith({
     String? id,
     String? email,
-    String? passwordHash,
+    String? firebaseUid,
     String? username,
-    String? fullName,
-    String? bio,
-    String? title,
+    String? name,
     String? avatarUrl,
-    String? portfolioUrl,
     String? publicPortfolioId,
+    String? defaultRoleId,
+    List<String>? portfolioRoles,
+    SocialLinks? socialLinks,
     DateTime? createdAt,
   }) {
     return UserModel(
       id: id ?? this.id,
       email: email ?? this.email,
-      passwordHash: passwordHash ?? this.passwordHash,
+      firebaseUid: firebaseUid ?? this.firebaseUid,
       username: username ?? this.username,
-      bio: bio ?? this.bio,
-      title: title ?? this.title,
-      fullName: fullName ?? this.fullName,
+      name: name ?? this.name,
       avatarUrl: avatarUrl ?? this.avatarUrl,
-      portfolioUrl: portfolioUrl ?? this.portfolioUrl,
       publicPortfolioId: publicPortfolioId ?? this.publicPortfolioId,
+      defaultRoleId: defaultRoleId ?? this.defaultRoleId,
+      portfolioRoles: portfolioRoles ?? this.portfolioRoles,
+      socialLinks: socialLinks ?? this.socialLinks,
       createdAt: createdAt ?? this.createdAt,
     );
   }

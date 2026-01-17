@@ -9,27 +9,22 @@ enum ClaimType {
   education,
   experience,
   project,
-}
-
-enum VerificationMethod {
-  adminPeer,
-  instituteEmail,
-  document,
-  colleague,
-  hrEmail,
+  skill,
+  certification,
 }
 
 class VerificationRequestModel {
   final String id;
-  final String subjectId; // userId who wants verification
-  final String predicateId; // organization or user id to whom request is going
+  final String subjectId;
+  final String predicateId;
   final VerificationStatus status;
   final ClaimType claimType;
-  final String claimRefId; // education/project/experience object id
-  final Map<String, dynamic> submittedFormDetails;
+  final String claimRefId;
+  final Map<String, dynamic>? submittedFormDetails;
   final Map<String, dynamic>? supportingDocs;
-  final VerificationMethod method;
   final DateTime requestedAt;
+  final DateTime? verifiedAt;
+  final String? verifiedBy;
 
   VerificationRequestModel({
     required this.id,
@@ -38,97 +33,61 @@ class VerificationRequestModel {
     required this.status,
     required this.claimType,
     required this.claimRefId,
-    required this.submittedFormDetails,
+    this.submittedFormDetails,
     this.supportingDocs,
-    required this.method,
     required this.requestedAt,
+    this.verifiedAt,
+    this.verifiedBy,
   });
 
   factory VerificationRequestModel.fromJson(Map<String, dynamic> json) {
     return VerificationRequestModel(
-      id: json['_id'],
-      subjectId: json['subjectId'],
-      predicateId: json['predicateId'],
-      status: VerificationStatus.values.firstWhere(
-            (e) => e.toString() == 'VerificationStatus.${json['status']}',
-      ),
-      claimType: ClaimType.values.firstWhere(
-            (e) => e.toString() == 'ClaimType.${json['claimType']}',
-      ),
-      claimRefId: json['claimRef_id'],
+      id: json['_id'] ?? '',
+      subjectId: json['subjetId'] ??
+          '', // Match typical typo in provided schema or fix if backend fixed
+      predicateId: json['predicateId'] ?? '',
+      status: json['status'] != null
+          ? VerificationStatus.values.firstWhere(
+              (e) =>
+                  e.toString().split('.').last ==
+                  json['status'].toString().toLowerCase(),
+              orElse: () => VerificationStatus.pending,
+            )
+          : VerificationStatus.pending,
+      claimType: json['claimType'] != null
+          ? ClaimType.values.firstWhere(
+              (e) =>
+                  e.toString().split('.').last ==
+                  json['claimType'].toString().toLowerCase(),
+              orElse: () => ClaimType.education, // Default or handle error
+            )
+          : ClaimType.education,
+      claimRefId: json['clamRef_id'] ?? '',
       submittedFormDetails: json['submittedFormDetails'],
       supportingDocs: json['supportingDocs'],
-      method: VerificationMethod.values.firstWhere(
-            (e) => e.toString() == 'VerificationMethod.${json['method']}',
-      ),
-      requestedAt: DateTime.parse(json['requestedAt']),
+      requestedAt: json['requestedAt'] != null
+          ? DateTime.parse(json['requestedAt'])
+          : DateTime.now(),
+      verifiedAt: json['verifiedAt'] != null
+          ? DateTime.parse(json['verifiedAt'])
+          : null,
+      verifiedBy: json['verifiedBy'],
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       '_id': id,
-      'subjectId': subjectId,
+      'subjetId': subjectId,
       'predicateId': predicateId,
       'status': status.toString().split('.').last,
       'claimType': claimType.toString().split('.').last,
-      'claimRef_id': claimRefId,
+      'clamRef_id': claimRefId,
       'submittedFormDetails': submittedFormDetails,
       'supportingDocs': supportingDocs,
-      'method': method.toString().split('.').last,
       'requestedAt': requestedAt.toIso8601String(),
-    };
-  }
-}
-
-class VerificationRecordModel {
-  final String id;
-  final String subjectId;
-  final String predicateId;
-  final VerificationStatus verifiedStatus;
-  final ClaimType claimType;
-  final String claimRefId;
-  final String? verifiedBy; // member id if verified by org member
-  final DateTime verifiedAt;
-
-  VerificationRecordModel({
-    required this.id,
-    required this.subjectId,
-    required this.predicateId,
-    required this.verifiedStatus,
-    required this.claimType,
-    required this.claimRefId,
-    this.verifiedBy,
-    required this.verifiedAt,
-  });
-
-  factory VerificationRecordModel.fromJson(Map<String, dynamic> json) {
-    return VerificationRecordModel(
-      id: json['_id'],
-      subjectId: json['subjectId'],
-      predicateId: json['predicateId'],
-      verifiedStatus: VerificationStatus.values.firstWhere(
-            (e) => e.toString() == 'VerificationStatus.${json['verified_status']}',
-      ),
-      claimType: ClaimType.values.firstWhere(
-            (e) => e.toString() == 'ClaimType.${json['claimType']}',
-      ),
-      claimRefId: json['claimRef_id'],
-      verifiedBy: json['verified_by'],
-      verifiedAt: DateTime.parse(json['verified_at']),
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      '_id': id,
-      'subjectId': subjectId,
-      'predicateId': predicateId,
-      'verified_status': verifiedStatus.toString().split('.').last,
-      'claimType': claimType.toString().split('.').last,
-      'claimRef_id': claimRefId,
-      'verified_by': verifiedBy,
-      'verified_at': verifiedAt.toIso8601String(),
+      'verifiedAt': verifiedAt?.toIso8601String(),
+      'verifiedBy': verifiedBy,
     };
   }
 }

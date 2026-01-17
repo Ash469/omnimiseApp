@@ -70,7 +70,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '476569798336',
     projectId: 'xzayogn-2e9da',
     storageBucket: 'xzayogn-2e9da.firebasestorage.app',
-    androidClientId: '476569798336-t990asiimopkelai2flbe6jvbmibc7ar.apps.googleusercontent.com',
+    androidClientId: '476569798336-a7ocp98uca9nb79bb2qp6mvanvkk5r5k.apps.googleusercontent.com',
     iosClientId: '476569798336-81vhvsq13g4219pj40ae978frugnkpoe.apps.googleusercontent.com',
     iosBundleId: 'com.example.omnimiseApp',
   );

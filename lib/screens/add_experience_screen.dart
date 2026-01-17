@@ -30,14 +30,13 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
   final _colleagueEmailController = TextEditingController();
   final _hrEmailController = TextEditingController();
 
-  EmploymentType _employmentType = EmploymentType.fullTime;
-  LocationType _locationType = LocationType.onSite;
-  int? _startMonth;
-  int? _startYear;
-  int? _endMonth;
-  int? _endYear;
+  String _employmentType = 'Full-time';
+  String _locationType = 'On-site';
+  String? _startMonth;
+  String? _startYear;
+  String? _endMonth;
+  String? _endYear;
   bool _isCurrentRole = false;
-  bool _notifyNetwork = false;
   int _selectedVerificationTab = 0; // 0: Colleague, 1: HR Email, 2: Document
   List<String> _skills = [];
 
@@ -55,6 +54,9 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
   }
 
   void _saveExperience() {
+    final user = ref.read(currentUserProvider);
+    if (user == null) return;
+
     if (_titleController.text.isEmpty || _companyController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please fill required fields')),
@@ -64,23 +66,21 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
 
     final experience = ExperienceModel(
       id: const Uuid().v4(),
-      userId: ref.read(currentUserProvider).id,
+      userId: user.id,
       title: _titleController.text,
       employmentType: _employmentType,
       company: _companyController.text,
       location:
           _locationController.text.isNotEmpty ? _locationController.text : null,
       locationType: _locationType,
-      isCurrentRole: _isCurrentRole,
+      currentlyWorking: _isCurrentRole,
       startMonth: _startMonth,
-      startYear: _startYear ?? DateTime.now().year,
+      startYear: _startYear ?? DateTime.now().year.toString(),
       endMonth: _endMonth,
       endYear: _endYear,
       description: _descriptionController.text.isNotEmpty
           ? _descriptionController.text
           : null,
-      profileHeadline:
-          _headlineController.text.isNotEmpty ? _headlineController.text : null,
       skills: _skills,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
@@ -151,13 +151,22 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: DropdownButtonHideUnderline(
-                child: DropdownButton<EmploymentType>(
+                child: DropdownButton<String>(
                   value: _employmentType,
                   isExpanded: true,
-                  items: EmploymentType.values.map((type) {
+                  items: [
+                    'Full-time',
+                    'Part-time',
+                    'Self-employed',
+                    'Freelance',
+                    'Contract',
+                    'Internship',
+                    'Apprenticeship',
+                    'Seasonal'
+                  ].map((type) {
                     return DropdownMenuItem(
                       value: type,
-                      child: Text(_employmentTypeLabel(type)),
+                      child: Text(type),
                     );
                   }).toList(),
                   onChanged: (val) => setState(() => _employmentType = val!),
@@ -261,13 +270,13 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: DropdownButtonHideUnderline(
-                child: DropdownButton<LocationType>(
+                child: DropdownButton<String>(
                   value: _locationType,
                   isExpanded: true,
-                  items: LocationType.values.map((type) {
+                  items: ['On-site', 'Hybrid', 'Remote'].map((type) {
                     return DropdownMenuItem(
                       value: type,
-                      child: Text(_locationTypeLabel(type)),
+                      child: Text(type),
                     );
                   }).toList(),
                   onChanged: (val) => setState(() => _locationType = val!),
@@ -286,13 +295,15 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
             ),
             const SizedBox(height: 16),
 
-            // Profile Headline
+            // Profile Headline removed
+            /*
             CustomTextField(
               label: 'Profile Headline',
               hint: 'Appears below your name',
               controller: _headlineController,
             ),
             const SizedBox(height: 24),
+            */
 
             // Verify Experience Section
             Text('Request Verification', style: AppTextStyles.h3),
@@ -324,7 +335,6 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
                               setState(() => _selectedVerificationTab = 1),
                         ),
                       ),
-
                     ],
                   ),
                   const Divider(height: 1),
@@ -363,33 +373,5 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
     }
   }
 
-  String _employmentTypeLabel(EmploymentType type) {
-    switch (type) {
-      case EmploymentType.fullTime:
-        return 'Full-time';
-      case EmploymentType.partTime:
-        return 'Part-time';
-      case EmploymentType.selfEmployed:
-        return 'Self-employed';
-      case EmploymentType.freelance:
-        return 'Freelance';
-      case EmploymentType.internship:
-        return 'Internship';
-      case EmploymentType.trainee:
-        return 'Trainee';
-    }
-  }
-
-  String _locationTypeLabel(LocationType type) {
-    switch (type) {
-      case LocationType.onSite:
-        return 'On-site';
-      case LocationType.hybrid:
-        return 'Hybrid';
-      case LocationType.remote:
-        return 'Remote';
-    }
-  }
+  // Helpers removed
 }
-
-

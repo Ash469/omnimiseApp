@@ -5,7 +5,6 @@ import '../providers/integration_provider.dart';
 import '../utils/colors.dart';
 import '../utils/text_styles.dart';
 import '../models/integration_model.dart';
-import '../providers/portfolio_provider.dart';
 
 class IntegrationDetailScreen extends ConsumerWidget {
   final IntegrationModel integration;

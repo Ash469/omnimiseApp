@@ -17,37 +17,36 @@ class EditProjectScreen extends ConsumerStatefulWidget {
 }
 
 class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
-  late TextEditingController _nameController;
+  late TextEditingController _titleController;
   late TextEditingController _descriptionController;
   late TextEditingController _urlController;
 
-  late int? _startMonth;
-  late int? _startYear;
-  late int? _endMonth;
-  late int? _endYear;
-  late bool _isCurrentlyWorking;
-  late bool _portfolioHighlight;
-  late List<String> _techStack;
+  late String? _startMonth;
+  late String? _startYear;
+  late String? _endMonth;
+  late String? _endYear;
+  late bool _currentlyWorking;
+  late List<String> _skills;
 
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.project.name);
-    _descriptionController = TextEditingController(text: widget.project.description ?? '');
-    _urlController = TextEditingController(text: widget.project.projectUrl ?? '');
+    _titleController = TextEditingController(text: widget.project.title);
+    _descriptionController =
+        TextEditingController(text: widget.project.description ?? '');
+    _urlController = TextEditingController(text: widget.project.url ?? '');
 
     _startMonth = widget.project.startMonth;
     _startYear = widget.project.startYear;
     _endMonth = widget.project.endMonth;
     _endYear = widget.project.endYear;
-    _isCurrentlyWorking = widget.project.isCurrentlyWorking;
-    _portfolioHighlight = widget.project.portfolioHighlight;
-    _techStack = List.from(widget.project.techStack);
+    _currentlyWorking = widget.project.currentlyWorking;
+    _skills = List.from(widget.project.skills);
   }
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _titleController.dispose();
     _descriptionController.dispose();
     _urlController.dispose();
     super.dispose();
@@ -57,17 +56,19 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
     final updatedProject = ProjectModel(
       id: widget.project.id,
       userId: widget.project.userId,
-      name: _nameController.text,
-      description: _descriptionController.text.isNotEmpty ? _descriptionController.text : null,
-      projectUrl: _urlController.text.isNotEmpty ? _urlController.text : null,
-      techStack: _techStack,
-      isCurrentlyWorking: _isCurrentlyWorking,
+      title: _titleController.text,
+      description: _descriptionController.text.isNotEmpty
+          ? _descriptionController.text
+          : null,
+      url: _urlController.text.isNotEmpty ? _urlController.text : null,
+      skills: _skills,
+      currentlyWorking: _currentlyWorking,
       startMonth: _startMonth,
       startYear: _startYear,
       endMonth: _endMonth,
       endYear: _endYear,
-      skills: widget.project.skills,
-      portfolioHighlight: _portfolioHighlight,
+      image: widget.project.image,
+      media: widget.project.media,
       createdAt: widget.project.createdAt,
       updatedAt: DateTime.now(),
     );
@@ -88,7 +89,8 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Delete Project?', style: AppTextStyles.h3),
-        content: Text('This action cannot be undone.', style: AppTextStyles.bodyMedium),
+        content: Text('This action cannot be undone.',
+            style: AppTextStyles.bodyMedium),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -96,7 +98,9 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
           ),
           TextButton(
             onPressed: () {
-              ref.read(projectListProvider.notifier).deleteProject(widget.project.id);
+              ref
+                  .read(projectListProvider.notifier)
+                  .deleteProject(widget.project.id);
               Navigator.pop(context);
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
@@ -139,8 +143,10 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
               style: TextButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20)),
               ),
               child: Text('Save', style: AppTextStyles.button),
             ),
@@ -154,7 +160,7 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
           children: [
             CustomTextField(
               label: 'Project Title',
-              controller: _nameController,
+              controller: _titleController,
               required: true,
             ),
             const SizedBox(height: 16),
@@ -173,18 +179,20 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
             ),
             const SizedBox(height: 16),
 
-            Text('Tech Stack', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
+            Text('Tech Stack',
+                style: AppTextStyles.bodyMedium
+                    .copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                ..._techStack.map((tech) => Chip(
-                  label: Text(tech, style: AppTextStyles.bodySmall),
-                  deleteIcon: const Icon(Icons.close, size: 18),
-                  onDeleted: () => setState(() => _techStack.remove(tech)),
-                  backgroundColor: AppColors.lightGreen,
-                )),
+                ..._skills.map((tech) => Chip(
+                      label: Text(tech, style: AppTextStyles.bodySmall),
+                      deleteIcon: const Icon(Icons.close, size: 18),
+                      onDeleted: () => setState(() => _skills.remove(tech)),
+                      backgroundColor: AppColors.lightGreen,
+                    )),
                 ActionChip(
                   label: const Row(
                     mainAxisSize: MainAxisSize.min,
@@ -203,12 +211,65 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
             const SizedBox(height: 16),
 
             CheckboxListTile(
-              value: _portfolioHighlight,
-              onChanged: (val) => setState(() => _portfolioHighlight = val!),
-              title: Text('Portfolio Highlight', style: AppTextStyles.bodyMedium),
+              value: _currentlyWorking,
+              onChanged: (val) => setState(() {
+                _currentlyWorking = val!;
+                if (_currentlyWorking) {
+                  _endMonth = null;
+                  _endYear = null;
+                }
+              }),
+              title: Text('I am currently working on this project',
+                  style: AppTextStyles.bodyMedium),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
               activeColor: AppColors.primary,
+            ),
+            const SizedBox(height: 16),
+            // Start and End Date
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Start Date',
+                          style: AppTextStyles.bodyMedium
+                              .copyWith(fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 8),
+                      MonthYearPicker(
+                        month: _startMonth,
+                        year: _startYear,
+                        onMonthChanged: (val) =>
+                            setState(() => _startMonth = val),
+                        onYearChanged: (val) =>
+                            setState(() => _startYear = val),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                if (!_currentlyWorking)
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('End Date',
+                            style: AppTextStyles.bodyMedium
+                                .copyWith(fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 8),
+                        MonthYearPicker(
+                          month: _endMonth,
+                          year: _endYear,
+                          onMonthChanged: (val) =>
+                              setState(() => _endMonth = val),
+                          onYearChanged: (val) =>
+                              setState(() => _endYear = val),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             ),
           ],
         ),
@@ -236,8 +297,9 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
           ),
           TextButton(
             onPressed: () {
-              if (controller.text.isNotEmpty && !_techStack.contains(controller.text)) {
-                setState(() => _techStack.add(controller.text));
+              if (controller.text.isNotEmpty &&
+                  !_skills.contains(controller.text)) {
+                setState(() => _skills.add(controller.text));
               }
               Navigator.pop(context);
             },

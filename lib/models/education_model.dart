@@ -5,15 +5,18 @@ class EducationModel {
   final String? degree;
   final String? fieldOfStudy;
   final String? grade;
-  final int? startMonth;
-  final int startYear;
-  final int? endMonth;
-  final int? endYear;
+  final String? startMonth;
+  final String? startYear;
+  final String? endMonth;
+  final String? endYear;
   final String? activities;
   final String? description;
   final List<String> skills;
-  final List<String>? mediaUrls;
-  final bool notifyNetwork;
+  final List<String> media;
+  final String roleTag;
+  final String verificationStatus;
+  final bool isVisible;
+  final String? logo;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -25,23 +28,26 @@ class EducationModel {
     this.fieldOfStudy,
     this.grade,
     this.startMonth,
-    required this.startYear,
+    this.startYear,
     this.endMonth,
     this.endYear,
     this.activities,
     this.description,
     this.skills = const [],
-    this.mediaUrls,
-    this.notifyNetwork = false,
+    this.media = const [],
+    this.roleTag = 'General',
+    this.verificationStatus = 'unverified',
+    this.isVisible = true,
+    this.logo,
     required this.createdAt,
     required this.updatedAt,
   });
 
   factory EducationModel.fromJson(Map<String, dynamic> json) {
     return EducationModel(
-      id: json['educationId'],
-      userId: json['userId'],
-      school: json['institution'],
+      id: json['_id'] ?? '',
+      userId: json['userId'] ?? '',
+      school: json['school'] ?? '',
       degree: json['degree'],
       fieldOfStudy: json['fieldOfStudy'],
       grade: json['grade'],
@@ -52,18 +58,25 @@ class EducationModel {
       activities: json['activities'],
       description: json['description'],
       skills: json['skills'] != null ? List<String>.from(json['skills']) : [],
-      mediaUrls: json['mediaUrls'] != null ? List<String>.from(json['mediaUrls']) : null,
-      notifyNetwork: json['notifyNetwork'] ?? false,
-      createdAt: DateTime.parse(json['createdAt']),
-      updatedAt: DateTime.parse(json['updatedAt']),
+      media: json['media'] != null ? List<String>.from(json['media']) : [],
+      roleTag: json['roleTag'] ?? 'General',
+      verificationStatus: json['verificationStatus'] ?? 'unverified',
+      isVisible: json['isVisible'] ?? true,
+      logo: json['logo'],
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'])
+          : DateTime.now(),
+      updatedAt: json['updatedAt'] != null
+          ? DateTime.parse(json['updatedAt'])
+          : DateTime.now(),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'educationId': id,
+      '_id': id,
       'userId': userId,
-      'institution': school,
+      'school': school,
       'degree': degree,
       'fieldOfStudy': fieldOfStudy,
       'grade': grade,
@@ -74,8 +87,11 @@ class EducationModel {
       'activities': activities,
       'description': description,
       'skills': skills,
-      'mediaUrls': mediaUrls,
-      'notifyNetwork': notifyNetwork,
+      'media': media,
+      'roleTag': roleTag,
+      'verificationStatus': verificationStatus,
+      'isVisible': isVisible,
+      'logo': logo,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
@@ -88,15 +104,18 @@ class EducationModel {
     String? degree,
     String? fieldOfStudy,
     String? grade,
-    int? startMonth,
-    int? startYear,
-    int? endMonth,
-    int? endYear,
+    String? startMonth,
+    String? startYear,
+    String? endMonth,
+    String? endYear,
     String? activities,
     String? description,
     List<String>? skills,
-    List<String>? mediaUrls,
-    bool? notifyNetwork,
+    List<String>? media,
+    String? roleTag,
+    String? verificationStatus,
+    bool? isVisible,
+    String? logo,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -114,8 +133,11 @@ class EducationModel {
       activities: activities ?? this.activities,
       description: description ?? this.description,
       skills: skills ?? this.skills,
-      mediaUrls: mediaUrls ?? this.mediaUrls,
-      notifyNetwork: notifyNetwork ?? this.notifyNetwork,
+      media: media ?? this.media,
+      roleTag: roleTag ?? this.roleTag,
+      verificationStatus: verificationStatus ?? this.verificationStatus,
+      isVisible: isVisible ?? this.isVisible,
+      logo: logo ?? this.logo,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../providers/auth_provider.dart';
 import '../utils/colors.dart';
 import '../utils/text_styles.dart';
@@ -21,11 +22,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _fullNameController = TextEditingController();
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _fullNameController.dispose();
     super.dispose();
   }
 
@@ -37,6 +40,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
+    final fullName = _fullNameController.text.trim();
 
     if (email.isEmpty || password.isEmpty) {
       setState(() {
@@ -46,12 +50,26 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       return;
     }
 
+    if (!_isLogin && fullName.isEmpty) {
+      setState(() {
+        _errorMessage = 'Please enter your full name';
+        _isLoading = false;
+      });
+      return;
+    }
+
     try {
       if (_isLogin) {
         await ref.read(authProvider.notifier).signIn(email, password);
       } else {
-        await ref.read(authProvider.notifier).signUp(email, password);
+        await ref.read(authProvider.notifier).signUp(email, password, {
+          'fullName': fullName,
+        });
       }
+    } on FirebaseAuthException catch (e) {
+      setState(() {
+        _errorMessage = _getFirebaseErrorMessage(e);
+      });
     } catch (e) {
       setState(() {
         _errorMessage = e.toString();
@@ -62,6 +80,23 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           _isLoading = false;
         });
       }
+    }
+  }
+
+  String _getFirebaseErrorMessage(FirebaseAuthException e) {
+    switch (e.code) {
+      case 'user-not-found':
+        return 'No user found with this email';
+      case 'wrong-password':
+        return 'Incorrect password';
+      case 'email-already-in-use':
+        return 'An account already exists with this email';
+      case 'weak-password':
+        return 'Password is too weak';
+      case 'invalid-email':
+        return 'Invalid email address';
+      default:
+        return 'Authentication failed: ${e.message}';
     }
   }
 
@@ -99,7 +134,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Logo or Title
-                Icon(
+                const Icon(
                   Icons.lock_person_outlined,
                   size: 80,
                   color: AppColors.primary,
@@ -143,7 +178,47 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   const SizedBox(height: 16),
                 ],
 
+                // Google Sign In (Primary)
+                CustomButton(
+                  label: 'Continue with Google',
+                  onPressed: _googleSignIn,
+                  isFullWidth: true,
+                  icon: Icons.g_mobiledata,
+                ),
+
+                const SizedBox(height: 24),
+
+                // Divider
+                Row(
+                  children: [
+                    const Expanded(child: Divider(color: AppColors.divider)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        'OR',
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                    ),
+                    const Expanded(child: Divider(color: AppColors.divider)),
+                  ],
+                ),
+
+                const SizedBox(height: 24),
+
                 // Form Fields
+                if (!_isLogin) ...[
+                  CustomTextField(
+                    label: 'Full Name',
+                    hint: 'John Doe',
+                    controller: _fullNameController,
+                    prefix: const Icon(Icons.badge_outlined,
+                        color: AppColors.iconGray),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+
                 CustomTextField(
                   label: 'Email Address',
                   hint: 'hello@example.com',
@@ -182,39 +257,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   onPressed: _submit,
                   isLoading: _isLoading,
                   isFullWidth: true,
-                ),
-
-                const SizedBox(height: 16),
-
-                // Divider
-                Row(
-                  children: [
-                    Expanded(child: Divider(color: AppColors.divider)),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        'OR',
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.textTertiary,
-                        ),
-                      ),
-                    ),
-                    Expanded(child: Divider(color: AppColors.divider)),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // Google Sign In
-                CustomButton(
-                  label: 'Continue with Google',
-                  onPressed: _googleSignIn,
                   type: ButtonType.outline,
-                  isFullWidth: true,
-                  // Assuming you might want to add a Google icon asset later,
-                  // for now utilizing a standard icon or text.
-                  // If 'assets/google_logo.png' existed, we would use it.
-                  icon: Icons.g_mobiledata, // Fallback icon
                 ),
 
                 const SizedBox(height: 24),

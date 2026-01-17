@@ -13,7 +13,8 @@ class EditExperienceScreen extends ConsumerStatefulWidget {
   const EditExperienceScreen({super.key, required this.experience});
 
   @override
-  ConsumerState<EditExperienceScreen> createState() => _EditExperienceScreenState();
+  ConsumerState<EditExperienceScreen> createState() =>
+      _EditExperienceScreenState();
 }
 
 class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
@@ -22,32 +23,33 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
   late TextEditingController _locationController;
   late TextEditingController _descriptionController;
 
-  late EmploymentType _employmentType;
-  late LocationType _locationType;
-  late int? _startMonth;
-  late int? _startYear;
-  late int? _endMonth;
-  late int? _endYear;
-  late bool _isCurrentRole;
+  late String? _employmentType;
+  late String? _locationType;
+  late String? _startMonth;
+  late String? _startYear;
+  late String? _endMonth;
+  late String? _endYear;
+  late bool _currentlyWorking;
+  late List<String> _skills;
 
   @override
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.experience.title);
     _companyController = TextEditingController(text: widget.experience.company);
-    _locationController = TextEditingController(text: widget.experience.location ?? '');
-    _descriptionController = TextEditingController(text: widget.experience.description ?? '');
+    _locationController =
+        TextEditingController(text: widget.experience.location ?? '');
+    _descriptionController =
+        TextEditingController(text: widget.experience.description ?? '');
 
-    _employmentType =
-        widget.experience.employmentType ?? EmploymentType.fullTime;
-
-    _locationType =
-        widget.experience.locationType ?? LocationType.onSite;
+    _employmentType = widget.experience.employmentType;
+    _locationType = widget.experience.locationType;
     _startMonth = widget.experience.startMonth;
     _startYear = widget.experience.startYear;
     _endMonth = widget.experience.endMonth;
     _endYear = widget.experience.endYear;
-    _isCurrentRole = widget.experience.isCurrentRole;
+    _currentlyWorking = widget.experience.currentlyWorking;
+    _skills = List.from(widget.experience.skills);
   }
 
   @override
@@ -66,21 +68,28 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
       title: _titleController.text,
       employmentType: _employmentType,
       company: _companyController.text,
-      location: _locationController.text.isNotEmpty ? _locationController.text : null,
+      location:
+          _locationController.text.isNotEmpty ? _locationController.text : null,
       locationType: _locationType,
-      isCurrentRole: _isCurrentRole,
+      currentlyWorking: _currentlyWorking,
       startMonth: _startMonth,
-      startYear: _startYear ?? DateTime.now().year,
+      startYear: _startYear,
       endMonth: _endMonth,
       endYear: _endYear,
-      description: _descriptionController.text.isNotEmpty ? _descriptionController.text : null,
-      profileHeadline: widget.experience.profileHeadline,
-      skills: widget.experience.skills,
+      description: _descriptionController.text.isNotEmpty
+          ? _descriptionController.text
+          : null,
+      skills: _skills,
+      media: widget.experience.media,
+      verificationStatus: widget.experience.verificationStatus,
+      isVisible: widget.experience.isVisible,
       createdAt: widget.experience.createdAt,
       updatedAt: DateTime.now(),
     );
 
-    ref.read(experienceListProvider.notifier).updateExperience(updatedExperience);
+    ref
+        .read(experienceListProvider.notifier)
+        .updateExperience(updatedExperience);
     Navigator.pop(context);
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -107,7 +116,9 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
           ),
           TextButton(
             onPressed: () {
-              ref.read(experienceListProvider.notifier).deleteExperience(widget.experience.id);
+              ref
+                  .read(experienceListProvider.notifier)
+                  .deleteExperience(widget.experience.id);
               Navigator.pop(context); // Close dialog
               Navigator.pop(context); // Go back to profile
               ScaffoldMessenger.of(context).showSnackBar(
@@ -150,8 +161,10 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
               style: TextButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20)),
               ),
               child: Text('Save', style: AppTextStyles.button),
             ),
@@ -169,60 +182,110 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
               required: true,
             ),
             const SizedBox(height: 16),
-
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: AppColors.border),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: _employmentType,
+                  isExpanded: true,
+                  items: [
+                    'Full-time',
+                    'Part-time',
+                    'Self-employed',
+                    'Freelance',
+                    'Contract',
+                    'Internship',
+                    'Apprenticeship',
+                    'Seasonal'
+                  ].map((type) {
+                    return DropdownMenuItem(
+                      value: type,
+                      child: Text(type),
+                    );
+                  }).toList(),
+                  onChanged: (val) => setState(() => _employmentType = val!),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             CustomTextField(
               label: 'Company',
               controller: _companyController,
               required: true,
             ),
             const SizedBox(height: 16),
-
+            CustomTextField(
+              label: 'Location',
+              controller: _locationController,
+            ),
+            const SizedBox(height: 16),
+            CustomTextField(
+              label: 'Description',
+              hint: 'Describe your responsibilities and achievements',
+              controller: _descriptionController,
+              maxLines: 5,
+              maxLength: 2000,
+            ),
+            const SizedBox(height: 16),
             CheckboxListTile(
-              value: _isCurrentRole,
+              value: _currentlyWorking,
               onChanged: (val) => setState(() {
-                _isCurrentRole = val!;
-                if (_isCurrentRole) {
+                _currentlyWorking = val!;
+                if (_currentlyWorking) {
                   _endMonth = null;
                   _endYear = null;
                 }
               }),
-              title: Text('Currently working here', style: AppTextStyles.bodyMedium),
+              title: Text('Currently working here',
+                  style: AppTextStyles.bodyMedium),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
               activeColor: AppColors.primary,
             ),
             const SizedBox(height: 16),
-
             Row(
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Start Date', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
+                      Text('Start Date',
+                          style: AppTextStyles.bodyMedium
+                              .copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
                       MonthYearPicker(
                         month: _startMonth,
                         year: _startYear,
-                        onMonthChanged: (val) => setState(() => _startMonth = val),
-                        onYearChanged: (val) => setState(() => _startYear = val),
+                        onMonthChanged: (val) =>
+                            setState(() => _startMonth = val),
+                        onYearChanged: (val) =>
+                            setState(() => _startYear = val),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 12),
-                if (!_isCurrentRole)
+                if (!_currentlyWorking)
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('End Date', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
+                        Text('End Date',
+                            style: AppTextStyles.bodyMedium
+                                .copyWith(fontWeight: FontWeight.w600)),
                         const SizedBox(height: 8),
                         MonthYearPicker(
                           month: _endMonth,
                           year: _endYear,
-                          onMonthChanged: (val) => setState(() => _endMonth = val),
-                          onYearChanged: (val) => setState(() => _endYear = val),
+                          onMonthChanged: (val) =>
+                              setState(() => _endMonth = val),
+                          onYearChanged: (val) =>
+                              setState(() => _endYear = val),
                         ),
                       ],
                     ),
@@ -230,13 +293,11 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
               ],
             ),
             const SizedBox(height: 16),
-
             CustomTextField(
               label: 'Location',
               controller: _locationController,
             ),
             const SizedBox(height: 16),
-
             CustomTextField(
               label: 'Description',
               controller: _descriptionController,

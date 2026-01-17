@@ -1,106 +1,126 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_sign_in/google_sign_in.dart' as gsi;
+import 'package:firebase_auth/firebase_auth.dart';
+import '../models/user_model.dart';
+import '../services/api_service.dart';
+import '../services/firebase_auth_service.dart';
 
-final authProvider = StateNotifierProvider<AuthNotifier, User?>((ref) {
+final authProvider = StateNotifierProvider<AuthNotifier, UserModel?>((ref) {
   return AuthNotifier();
 });
 
-class AuthNotifier extends StateNotifier<User?> {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  AuthNotifier() : super(FirebaseAuth.instance.currentUser) {
-    FirebaseAuth.instance.authStateChanges().listen((user) {
-      state = user;
+class AuthNotifier extends StateNotifier<UserModel?> {
+  final ApiService _api = ApiService();
+  final FirebaseAuthService _firebaseAuth = FirebaseAuthService();
+
+  AuthNotifier() : super(null) {
+    _checkAuth();
+    _listenToAuthChanges();
+  }
+
+  // Listen to Firebase auth state changes
+  void _listenToAuthChanges() {
+    _firebaseAuth.authStateChanges.listen((User? user) async {
+      if (user != null) {
+        // User is signed in, fetch user data from backend
+        try {
+          final userData = await _api.getMe();
+          state = userData;
+        } catch (e) {
+          print('Error fetching user data: $e');
+          // If user doesn't exist in backend, sync from Firebase
+          await _syncUserToBackend(user);
+        }
+      } else {
+        // User is signed out
+        state = null;
+      }
     });
   }
 
-  // Sign Up with Email & Password
-  Future<void> signUp(String email, String password) async {
+  Future<void> _checkAuth() async {
     try {
-      await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-    } on FirebaseAuthException catch (e) {
-      throw _handleAuthError(e);
+      if (_firebaseAuth.isSignedIn()) {
+        final user = await _api.getMe();
+        state = user;
+      }
+    } catch (e) {
+      // If Firebase user exists but backend user doesn't, sync
+      final firebaseUser = _firebaseAuth.currentUser;
+      if (firebaseUser != null) {
+        await _syncUserToBackend(firebaseUser);
+      } else {
+        state = null;
+      }
     }
   }
 
-  // Sign In with Email & Password
+  Future<void> refreshUser() async {
+    await _checkAuth();
+  }
+
+  // Sync Firebase user to backend
+  Future<void> _syncUserToBackend(User firebaseUser) async {
+    try {
+      // Call backend endpoint to sync user
+      await _api.syncFirebaseUser({
+        'firebaseUid': firebaseUser.uid,
+        'email': firebaseUser.email,
+        'name': firebaseUser.displayName,
+        'avatarUrl': firebaseUser.photoURL,
+      });
+
+      final userData = await _api.getMe();
+      state = userData;
+    } catch (e) {
+      print('Error syncing user to backend: $e');
+      throw e.toString();
+    }
+  }
+
+  // Sign Up with Email/Password
+  Future<void> signUp(
+      String email, String password, Map<String, dynamic> details) async {
+    try {
+      // Create user in Firebase
+      final userCredential =
+          await _firebaseAuth.signUpWithEmailPassword(email, password);
+
+      // Update display name
+      await userCredential.user?.updateDisplayName(details['fullName']);
+
+      // Sync to backend
+      await _syncUserToBackend(userCredential.user!);
+    } catch (e) {
+      throw e.toString();
+    }
+  }
+
+  // Sign In with Email/Password
   Future<void> signIn(String email, String password) async {
     try {
-      await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-    } on FirebaseAuthException catch (e) {
-      throw _handleAuthError(e);
+      await _firebaseAuth.signInWithEmailPassword(email, password);
+      // Auth state listener will handle fetching user data
+    } catch (e) {
+      throw e.toString();
     }
   }
 
-  // Sign In with Google
+  // Google Sign-In
   Future<void> signInWithGoogle() async {
     try {
-      // 0. Initialize (Required for v7 to set serverClientId)
-      await gsi.GoogleSignIn.instance.initialize(
-        serverClientId:
-            '476569798336-mo8iejl7l7qm33ajedsid1i9e5fv2ft5.apps.googleusercontent.com',
-      );
-
-      // 1. Authenticate (Interactive flow)
-      final gsi.GoogleSignInAccount googleUser =
-          await gsi.GoogleSignIn.instance.authenticate();
-
-      // 2. Get ID Token (Sync getter in v7)
-      final gsi.GoogleSignInAuthentication googleAuth =
-          googleUser.authentication;
-
-      // 3. Get Access Token (Async via authorizationClient)
-      final gsi.GoogleSignInClientAuthorization? authz = await googleUser
-          .authorizationClient
-          .authorizationForScopes(['email']); // Required scope
-
-      if (authz == null) {
-        throw 'Failed to get authorization token';
+      final userCredential = await _firebaseAuth.signInWithGoogle();
+      if (userCredential == null) {
+        throw 'Google Sign-In was cancelled';
       }
-
-      final OAuthCredential credential = GoogleAuthProvider.credential(
-        accessToken: authz.accessToken,
-        idToken: googleAuth.idToken,
-      );
-
-      await _auth.signInWithCredential(credential);
-    } on FirebaseAuthException catch (e) {
-      throw _handleAuthError(e);
+      // Auth state listener will handle fetching/syncing user data
     } catch (e) {
-      // google_sign_in throws platform exceptions on cancellation sometimes
-      if (e.toString().contains('canceled')) {
-        return;
-      }
-      throw 'An unknown error occurred: $e';
+      throw e.toString();
     }
   }
 
   // Sign Out
   Future<void> signOut() async {
-    await gsi.GoogleSignIn.instance.signOut();
-    await _auth.signOut();
-  }
-
-  String _handleAuthError(FirebaseAuthException e) {
-    switch (e.code) {
-      case 'user-not-found':
-        return 'No user found for that email.';
-      case 'wrong-password':
-        return 'Wrong password provided.';
-      case 'email-already-in-use':
-        return 'The account already exists for that email.';
-      case 'weak-password':
-        return 'The password is too weak.';
-      case 'invalid-email':
-        return 'The email is invalid.';
-      default:
-        return 'Error: ${e.message}';
-    }
+    await _firebaseAuth.signOut();
+    state = null;
   }
 }

@@ -17,10 +17,6 @@ class ProfileHeader extends ConsumerWidget {
       children: [
         // Avatar - Clickable
         GestureDetector(
-          onTap: () {
-            // Navigate to full profile or profile settings
-            Navigator.pushNamed(context, '/profile-settings');
-          },
           child: Stack(
             children: [
               CircleAvatar(
@@ -31,7 +27,7 @@ class ProfileHeader extends ConsumerWidget {
                 backgroundColor: AppColors.primary,
                 child: user.avatarUrl == null
                     ? Text(
-                        user.fullName.substring(0, 1).toUpperCase(),
+                        user.name.substring(0, 1).toUpperCase(),
                         style: AppTextStyles.h2.copyWith(color: Colors.white),
                       )
                     : null,
@@ -67,12 +63,12 @@ class ProfileHeader extends ConsumerWidget {
                 ],
               ),
               Text(
-                'Product Designer',
+                user.name,
                 style: AppTextStyles.bodySmall
                     .copyWith(color: AppColors.textSecondary),
               ),
               Text(
-                'Senior Designer • NYC',
+                user.email,
                 style: AppTextStyles.bodySmall
                     .copyWith(color: AppColors.textSecondary),
               ),

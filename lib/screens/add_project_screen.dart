@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:omnimise_app/widgets/documents_upload.dart';
+import 'package:omnimise/widgets/documents_upload.dart';
 import 'package:uuid/uuid.dart';
 import '../providers/project_provider.dart';
 import '../providers/user_provider.dart';

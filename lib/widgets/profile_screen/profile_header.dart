@@ -1,17 +1,18 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/user_model.dart';
+import '../../providers/auth_provider.dart';
 import '../../screens/public_profile_view_screen.dart';
 import '../../utils/colors.dart';
 import '../../utils/text_styles.dart';
 
-class ProfileHeader extends StatelessWidget {
+class ProfileHeader extends ConsumerWidget {
   final UserModel user;
 
   const ProfileHeader({super.key, required this.user});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       children: [
         // Avatar - Clickable
@@ -30,9 +31,9 @@ class ProfileHeader extends StatelessWidget {
                 backgroundColor: AppColors.primary,
                 child: user.avatarUrl == null
                     ? Text(
-                  user.fullName.substring(0, 1).toUpperCase(),
-                  style: AppTextStyles.h2.copyWith(color: Colors.white),
-                )
+                        user.fullName.substring(0, 1).toUpperCase(),
+                        style: AppTextStyles.h2.copyWith(color: Colors.white),
+                      )
                     : null,
               ),
               Positioned(
@@ -61,16 +62,19 @@ class ProfileHeader extends StatelessWidget {
                 children: [
                   Text(user.username, style: AppTextStyles.h2),
                   const SizedBox(width: 4),
-                  const Icon(Icons.verified, color: AppColors.primary, size: 20),
+                  const Icon(Icons.verified,
+                      color: AppColors.primary, size: 20),
                 ],
               ),
               Text(
                 'Product Designer',
-                style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                style: AppTextStyles.bodySmall
+                    .copyWith(color: AppColors.textSecondary),
               ),
               Text(
                 'Senior Designer • NYC',
-                style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                style: AppTextStyles.bodySmall
+                    .copyWith(color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -84,38 +88,19 @@ class ProfileHeader extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => PublicProfileViewScreen(),
+                    builder: (_) => const PublicProfileViewScreen(),
                   ),
                 );
               },
-              icon: const Icon(Icons.remove_red_eye_outlined, color: AppColors.textSecondary),
+              icon: const Icon(Icons.remove_red_eye_outlined,
+                  color: AppColors.textSecondary),
             ),
-            // Save Button
-            GestureDetector(
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Profile saved successfully!'),
-                    backgroundColor: AppColors.success,
-                    duration: Duration(seconds: 2),
-                  ),
-                );
+            // Logout Button
+            IconButton(
+              onPressed: () {
+                ref.read(authProvider.notifier).signOut();
               },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.save, color: Colors.white, size: 18),
-                    const SizedBox(width: 4),
-                    Text('Save', style: AppTextStyles.button.copyWith(fontSize: 12)),
-                  ],
-                ),
-              ),
+              icon: const Icon(Icons.logout, color: AppColors.error),
             ),
           ],
         ),
@@ -123,5 +108,3 @@ class ProfileHeader extends StatelessWidget {
     );
   }
 }
-
-

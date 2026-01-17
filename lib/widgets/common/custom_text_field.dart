@@ -11,6 +11,8 @@ class CustomTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final bool required;
   final Widget? prefix;
+  final Widget? suffix;
+  final bool obscureText;
   final ValueChanged<String>? onChanged;
 
   const CustomTextField({
@@ -23,6 +25,8 @@ class CustomTextField extends StatelessWidget {
     this.keyboardType,
     this.required = false,
     this.prefix,
+    this.suffix,
+    this.obscureText = false,
     this.onChanged,
   });
 
@@ -57,6 +61,7 @@ class CustomTextField extends StatelessWidget {
           maxLines: maxLines,
           maxLength: maxLength,
           keyboardType: keyboardType,
+          obscureText: obscureText,
           onChanged: onChanged,
           style: AppTextStyles.bodyMedium,
           decoration: InputDecoration(
@@ -65,6 +70,7 @@ class CustomTextField extends StatelessWidget {
               color: AppColors.textTertiary,
             ),
             prefixIcon: prefix,
+            suffixIcon: suffix,
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(
@@ -79,7 +85,8 @@ class CustomTextField extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(color: AppColors.primary, width: 2),
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           ),
         ),
       ],

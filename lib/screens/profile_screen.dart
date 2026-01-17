@@ -1,7 +1,7 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:omnimise_app/screens/public_profile_view_screen.dart';
+import 'package:omnimise/screens/public_profile_view_screen.dart';
 import '../models/integration_model.dart';
 import '../providers/education_provider.dart';
 import '../providers/experience_provider.dart';

@@ -4,7 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'screens/auth_screen.dart';
-import 'screens/profile_screen.dart';
+import 'screens/my_portfolio_screen.dart';
 import 'utils/colors.dart';
 
 void main() async {
@@ -51,7 +51,7 @@ class AuthWrapper extends ConsumerWidget {
     final authState = ref.watch(authProvider);
 
     if (authState != null) {
-      return const ProfileScreen();
+      return const MyPortfolioScreen();
     } else {
       return const AuthScreen();
     }

@@ -1,0 +1,38 @@
+import 'package:dio/dio.dart';
+import '../models/verification_request_model.dart';
+import 'api_client.dart';
+
+class VerificationService {
+  final Dio _dio = ApiClient().dio;
+
+  Future<List<VerificationRequestModel>> getVerificationRequests() async {
+    try {
+      final response = await _dio.get('verification-requests/me');
+      final List<dynamic> list = response.data is List
+          ? response.data
+          : response.data['requests'] ?? [];
+      return list.map((e) => VerificationRequestModel.fromJson(e)).toList();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<VerificationRequestModel> createVerificationRequest(
+      Map<String, dynamic> data) async {
+    try {
+      final response = await _dio.post('verification-requests', data: data);
+      return VerificationRequestModel.fromJson(response.data);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> getVerificationProof(String itemId) async {
+    try {
+      final response = await _dio.get('verification-records/item/$itemId');
+      return response.data;
+    } catch (e) {
+      rethrow;
+    }
+  }
+}

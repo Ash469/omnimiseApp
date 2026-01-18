@@ -1,10 +1,10 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:omnimise/screens/public_profile_view_screen.dart';
+import 'package:omnimise/screens/my_portfolio_screen.dart';
 import 'package:omnimise/screens/search_screen.dart';
-import 'package:omnimise/screens/verification_screen.dart';
 import '../models/integration_model.dart';
+import '../models/portfolio_model.dart';
 import '../providers/education_provider.dart';
 import '../providers/experience_provider.dart';
 import '../providers/integration_provider.dart';
@@ -21,8 +21,6 @@ import '../widgets/profile_screen/integration_card.dart';
 import '../widgets/profile_screen/profile_header.dart';
 import '../widgets/profile_screen/project_card.dart';
 import '../widgets/profile_screen/role_portfolio_card.dart';
-import 'manage_portfolio_screen.dart';
-import 'organization_screen.dart';
 import 'sync_profiles_screen.dart';
 import 'add_education_screen.dart';
 import 'add_experience_screen.dart';
@@ -36,7 +34,7 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  int _currentIndex = 3; // Profile tab selected by default
+  int _currentIndex = 2; // Profile tab selected by default
   int selectedIndex = 0; // first selected by default
 
   @override
@@ -54,6 +52,47 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final projects = ref.watch(projectListProvider);
     final integrations = ref.watch(integrationListProvider);
     final education = ref.watch(educationListProvider);
+
+    // Helper to check if item is in portfolio
+    final selectedPortfolio =
+    portfolios.isNotEmpty && selectedIndex < portfolios.length
+        ? portfolios[selectedIndex]
+        : null;
+
+    bool isItemInPortfolio(String id, String type) {
+      if (selectedPortfolio == null) return true;
+      if (type == 'experience') {
+        return selectedPortfolio.experienceIds.contains(id);
+      } else if (type == 'project') {
+        return selectedPortfolio.projectIds.contains(id);
+      } else if (type == 'education') {
+        return selectedPortfolio.educationIds.contains(id);
+      }
+      return false;
+    }
+
+    Future<void> toggleItem(String id, String type) async {
+      print(
+          'Toggling item: $id, type: $type, selectedPortfolio: ${selectedPortfolio?.id}');
+      if (selectedPortfolio == null) {
+        print('Selected portfolio is null!');
+        return;
+      }
+      try {
+        await ref.read(portfolioListProvider.notifier).toggleItemInPortfolio(
+          portfolioId: selectedPortfolio.id,
+          itemId: id,
+          type: type,
+        );
+      } catch (e) {
+        print('Error toggling item: $e');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to update: $e')),
+          );
+        }
+      }
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -88,24 +127,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     title: Row(
                       children: [
                         const Icon(
-                          Icons.post_add, // choose any icon you like
-                          size: 20, // adjust size as needed
-                          color: AppColors.primary, // choose color
+                          Icons.post_add,
+                          size: 20,
+                          color: AppColors.primary,
                         ),
-                        const SizedBox(
-                            width: 8), // spacing between icon and text
-                        Text('ROLE PORTFOLIOS', style: AppTextStyles.headers),
+                        const SizedBox(width: 8),
+                        Text('ROLES', style: AppTextStyles.headers),
                       ],
                     ),
-                    actionText: 'MANAGE',
-                    onActionPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ManagePortfoliosScreen(),
-                        ),
-                      );
-                    },
+                    // No action button for Roles according to original code, or empty string logic
+                    // The original code passed actionText: '', onActionPressed: null
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
@@ -119,13 +150,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         if (index == portfolios.length) {
                           return InkWell(
                             onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      const ManagePortfoliosScreen(),
-                                ),
-                              );
+                              _showEditPortfolioDialog(context, null);
                             },
                             child: DottedBorder(
                               options: RoundedRectDottedBorderOptions(
@@ -168,11 +193,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         return RolePortfolioCard(
                           portfolio: portfolios[index],
                           isSelected: index == selectedIndex,
+                          isDefault: user.defaultRoleId == portfolios[index].id,
+                          onSetDefault: () async {
+                            final notifier =
+                            ref.read(portfolioListProvider.notifier);
+                            await notifier
+                                .setDefaultPortfolio(portfolios[index].id);
+                            await ref.read(authProvider.notifier).refreshUser();
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                      '${portfolios[index].title} is now your default portfolio'),
+                                  backgroundColor:
+                                  const Color.fromARGB(255, 35, 36, 35),
+                                ),
+                              );
+                            }
+                          },
                           onTap: () {
                             setState(() {
                               selectedIndex = index;
                             });
                           },
+                          onEdit: () => _showEditPortfolioDialog(
+                            context,
+                            portfolios[index],
+                          ),
                         );
                       },
                     ),
@@ -184,30 +231,46 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     title: Row(
                       children: [
                         const Icon(
-                          Icons.shopping_bag, // choose any icon you like
-                          size: 20, // adjust size as needed
-                          color: AppColors.primary, // choose color
+                          Icons.shopping_bag,
+                          size: 20,
+                          color: AppColors.primary,
                         ),
-                        const SizedBox(
-                            width: 8), // spacing between icon and text
-                        Text('EXPERINENCE', style: AppTextStyles.headers),
+                        const SizedBox(width: 8),
+                        Text('EXPERIENCE', style: AppTextStyles.headers),
                       ],
                     ),
-                    actionText: '+ ADD',
-                    onActionPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const AddExperienceScreen(),
-                        ),
-                      );
-                    },
+                    action: _buildAddButton(
+                      context,
+                      label: '+ ADD',
+                      onTap: () async {
+                        final result = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AddExperienceScreen(),
+                          ),
+                        );
+                        if (result == true && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Experience added successfully!'),
+                              backgroundColor: Color(0xFF00e676),
+                            ),
+                          );
+                        }
+                      },
+                    ),
                   ),
                   const SizedBox(height: 8),
                   ...experiences.map((exp) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: ExperienceCard(experience: exp),
-                      )),
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: ExperienceCard(
+                      experience: exp,
+                      isInPortfolio:
+                      isItemInPortfolio(exp.id, 'experience'),
+                      onVisibilityToggle: () =>
+                          toggleItem(exp.id, 'experience'),
+                    ),
+                  )),
                   const SizedBox(height: 12),
 
                   // Selected Projects Section
@@ -215,24 +278,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     title: Row(
                       children: [
                         const Icon(
-                          Icons.dashboard, // choose any icon you like
-                          size: 20, // adjust size as needed
-                          color: AppColors.primary, // choose color
+                          Icons.dashboard,
+                          size: 20,
+                          color: AppColors.primary,
                         ),
-                        const SizedBox(
-                            width: 8), // spacing between icon and text
+                        const SizedBox(width: 8),
                         Text('SELECTED PROJECTS', style: AppTextStyles.headers),
                       ],
                     ),
-                    actionText: '+ ADD',
-                    onActionPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const AddProjectScreen(),
-                        ),
-                      );
-                    },
+                    action: _buildAddButton(
+                      context,
+                      label: '+ ADD',
+                      onTap: () async {
+                        final result = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AddProjectScreen(),
+                          ),
+                        );
+                        if (result == true && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Project added successfully!'),
+                              backgroundColor: Color(0xFF00e676),
+                            ),
+                          );
+                        }
+                      },
+                    ),
                   ),
                   const SizedBox(height: 8),
                   SizedBox(
@@ -244,7 +317,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       itemBuilder: (context, index) {
                         return SizedBox(
                           width: 260,
-                          child: ProjectCard(project: projects[index]),
+                          child: ProjectCard(
+                            project: projects[index],
+                            isSelected: false,
+                            isInPortfolio: isItemInPortfolio(
+                                projects[index].id, 'project'),
+                            onVisibilityToggle: () =>
+                                toggleItem(projects[index].id, 'project'),
+                          ),
                         );
                       },
                     ),
@@ -256,36 +336,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     title: Row(
                       children: [
                         const Icon(
-                          Icons
-                              .integration_instructions_outlined, // choose any icon you like
-                          size: 20, // adjust size as needed
-                          color: AppColors.primary, // choose color
+                          Icons.integration_instructions_outlined,
+                          size: 20,
+                          color: AppColors.primary,
                         ),
-                        const SizedBox(
-                            width: 8), // spacing between icon and text
+                        const SizedBox(width: 8),
                         Text('INTEGRATIONS', style: AppTextStyles.headers),
                       ],
                     ),
-                    actionText: '+ ADD',
-                    onActionPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const SyncProfilesScreen(),
-                        ),
-                      );
-                    },
+                    action: _buildAddButton(
+                      context,
+                      label: '+ ADD',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const SyncProfilesScreen(),
+                          ),
+                        );
+                      },
+                    ),
                   ),
 
                   const SizedBox(height: 8),
                   ...integrations.take(3).map((integration) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: IntegrationRow(
-                          name: integration.name,
-                          isLive:
-                              integration.status == IntegrationStatus.connected,
-                        ),
-                      )),
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: IntegrationRow(
+                      name: integration.name,
+                      isLive:
+                      integration.status == IntegrationStatus.connected,
+                    ),
+                  )),
                   const SizedBox(height: 12),
 
                   // Education Section
@@ -293,30 +374,45 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     title: Row(
                       children: [
                         const Icon(
-                          Icons.cast_for_education, // choose any icon you like
-                          size: 20, // adjust size as needed
-                          color: AppColors.primary, // choose color
+                          Icons.cast_for_education,
+                          size: 20,
+                          color: AppColors.primary,
                         ),
-                        const SizedBox(
-                            width: 8), // spacing between icon and text
+                        const SizedBox(width: 8),
                         Text('EDUCATION', style: AppTextStyles.headers),
                       ],
                     ),
-                    actionText: '+ ADD',
-                    onActionPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const AddEducationScreen(),
-                        ),
-                      );
-                    },
+                    action: _buildAddButton(
+                      context,
+                      label: '+ ADD',
+                      onTap: () async {
+                        final result = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AddEducationScreen(),
+                          ),
+                        );
+                        if (result == true && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Education added successfully!'),
+                              backgroundColor: Color(0xFF00e676),
+                            ),
+                          );
+                        }
+                      },
+                    ),
                   ),
                   const SizedBox(height: 12),
                   ...education.map((edu) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: EducationCard(education: edu),
-                      )),
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: EducationCard(
+                      education: edu,
+                      isInPortfolio: isItemInPortfolio(edu.id, 'education'),
+                      onVisibilityToggle: () =>
+                          toggleItem(edu.id, 'education'),
+                    ),
+                  )),
                   const SizedBox(height: 20),
                 ],
               ),
@@ -336,7 +432,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const PublicProfileViewScreen(),
+                  builder: (_) => const MyPortfolioScreen(
+                    initialIndex: 0,
+                  ),
                 ),
               );
               break;
@@ -351,14 +449,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               break;
 
             case 2:
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const VerificationScreen(),
-                ),
-              );
-              break;
-
             case 3:
               Navigator.pushReplacement(
                 context,
@@ -367,31 +457,174 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               );
               break;
-
-            case 4:
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const OrganizationScreen(),
-                ),
-              );
-              break;
           }
         },
+      ),
+    );
+  }
+
+  void _showEditPortfolioDialog(
+      BuildContext context, PortfolioModel? portfolio) {
+    final isEditing = portfolio != null;
+    final nameController = TextEditingController(text: portfolio?.title ?? '');
+    final slugController = TextEditingController(text: portfolio?.slug ?? '');
+    final descController =
+    TextEditingController(text: portfolio?.description ?? '');
+
+    final currentUser = ref.read(currentUserProvider);
+    final isDefault = isEditing && currentUser?.defaultRoleId == portfolio.id;
+    bool makeDefault = isDefault;
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) {
+          return AlertDialog(
+            title: Text(isEditing ? 'Edit Portfolio' : 'Add Portfolio',
+                style: AppTextStyles.h3),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: nameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Portfolio Name',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: slugController,
+                    decoration: const InputDecoration(
+                      labelText: 'Slug (URL)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: descController,
+                    decoration: const InputDecoration(
+                      labelText: 'Description',
+                      border: OutlineInputBorder(),
+                    ),
+                    maxLines: 3,
+                  ),
+                  if (isEditing) ...[
+                    const SizedBox(height: 16),
+                    SwitchListTile(
+                      title: Text('Set as Default',
+                          style: AppTextStyles.bodyMedium),
+                      value: makeDefault,
+                      onChanged: isDefault
+                          ? null // Cannot unset default, must set another
+                          : (val) {
+                        setState(() {
+                          makeDefault = val;
+                        });
+                      },
+                      activeColor: AppColors.primary,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () async {
+                  if (nameController.text.isNotEmpty) {
+                    final notifier = ref.read(portfolioListProvider.notifier);
+                    try {
+                      if (isEditing) {
+                        final updated = portfolio.copyWith(
+                          title: nameController.text,
+                          slug: slugController.text.isNotEmpty
+                              ? slugController.text
+                              : null,
+                          description: descController.text.isNotEmpty
+                              ? descController.text
+                              : null,
+                        );
+                        await notifier.updatePortfolio(updated);
+
+                        // Set Default logic (only for edit)
+                        if (!isDefault && makeDefault) {
+                          await notifier.setDefaultPortfolio(portfolio.id);
+                          await ref.read(authProvider.notifier).refreshUser();
+                        }
+                      } else {
+                        // Create mode
+                        await notifier.addPortfolio(
+                          nameController.text,
+                          description: descController.text.isNotEmpty
+                              ? descController.text
+                              : null,
+                          slug: slugController.text.isNotEmpty
+                              ? slugController.text
+                              : null,
+                        );
+                      }
+
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                              content: Text(isEditing
+                                  ? 'Portfolio updated successfully!'
+                                  : 'Portfolio created successfully!')),
+                        );
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Failed to save: $e')),
+                        );
+                      }
+                    }
+                  }
+                },
+                child: const Text('Save'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildAddButton(BuildContext context,
+      {required String label, required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: const Color(0xFF00e676), // WhatsApp/Vibrant Green
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          label,
+          style: AppTextStyles.label.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
     );
   }
 }
 
 class _SectionHeader extends StatelessWidget {
-  final Widget title; // change from String to Widget
-  final String actionText;
-  final VoidCallback? onActionPressed;
+  final Widget title;
+  final Widget? action; // Changed to support custom widget
 
   const _SectionHeader({
     required this.title,
-    required this.actionText,
-    this.onActionPressed,
+    this.action,
   });
 
   @override
@@ -399,14 +632,8 @@ class _SectionHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        title, // now a widget, can include icon + text
-        GestureDetector(
-          onTap: onActionPressed,
-          child: Text(
-            actionText,
-            style: AppTextStyles.label.copyWith(color: AppColors.primary),
-          ),
-        ),
+        title,
+        if (action != null) action!,
       ],
     );
   }

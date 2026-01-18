@@ -3,11 +3,12 @@ import '../models/project_model.dart';
 import '../services/api_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'auth_provider.dart';
+import 'portfolio_provider.dart';
 
 final projectListProvider =
     StateNotifierProvider<ProjectListNotifier, List<ProjectModel>>((ref) {
   final user = ref.watch(authProvider);
-  final notifier = ProjectListNotifier();
+  final notifier = ProjectListNotifier(ref);
   if (user != null) {
     notifier.fetchProjects();
   }
@@ -16,8 +17,9 @@ final projectListProvider =
 
 class ProjectListNotifier extends StateNotifier<List<ProjectModel>> {
   final ApiService _api = ApiService();
+  final Ref ref;
 
-  ProjectListNotifier() : super([]);
+  ProjectListNotifier(this.ref) : super([]);
 
   Future<void> fetchProjects() async {
     try {
@@ -32,6 +34,7 @@ class ProjectListNotifier extends StateNotifier<List<ProjectModel>> {
     try {
       final newProv = await _api.addProject(project.toJson());
       state = [...state, newProv];
+      ref.read(portfolioListProvider.notifier).fetchPortfolios();
     } catch (e) {
       rethrow;
     }

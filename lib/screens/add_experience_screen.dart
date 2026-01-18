@@ -11,6 +11,7 @@ import '../widgets/documents_upload.dart';
 import '../widgets/month_year_picker.dart';
 import '../widgets/verification_section.dart';
 import '../widgets/verification_tabs.dart';
+import '../models/user_model.dart';
 
 class AddExperienceScreen extends ConsumerStatefulWidget {
   const AddExperienceScreen({super.key});
@@ -26,9 +27,8 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
   final _locationController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _headlineController = TextEditingController();
-  final _colleagueNameController = TextEditingController();
-  final _colleagueEmailController = TextEditingController();
-  final _hrEmailController = TextEditingController();
+  final _verifierNameController = TextEditingController();
+  final _verifierEmailController = TextEditingController();
 
   String _employmentType = 'Full-time';
   String _locationType = 'On-site';
@@ -37,7 +37,9 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
   String? _endMonth;
   String? _endYear;
   bool _isCurrentRole = false;
-  int _selectedVerificationTab = 0; // 0: Colleague, 1: HR Email, 2: Document
+  int _selectedVerificationTab = 0; // 0: TruePortMe, 1: Via Email
+  // ignore: unused_field
+  UserModel? _selectedVerifierUser;
   List<String> _skills = [];
 
   @override
@@ -47,9 +49,8 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
     _locationController.dispose();
     _descriptionController.dispose();
     _headlineController.dispose();
-    _colleagueNameController.dispose();
-    _colleagueEmailController.dispose();
-    _hrEmailController.dispose();
+    _verifierNameController.dispose();
+    _verifierEmailController.dispose();
     super.dispose();
   }
 
@@ -321,7 +322,7 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
                     children: [
                       Expanded(
                         child: VerificationTab(
-                          label: 'Colleague',
+                          label: 'TruePortMe',
                           isSelected: _selectedVerificationTab == 0,
                           onTap: () =>
                               setState(() => _selectedVerificationTab = 0),
@@ -329,7 +330,7 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
                       ),
                       Expanded(
                         child: VerificationTab(
-                          label: 'HR Email',
+                          label: 'Via Email',
                           isSelected: _selectedVerificationTab == 1,
                           onTap: () =>
                               setState(() => _selectedVerificationTab = 1),
@@ -358,15 +359,23 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
     switch (_selectedVerificationTab) {
       case 0:
         return VerificationSection(
-          type: VerificationType.colleague,
-          nameController: _colleagueNameController,
-          emailController: _colleagueEmailController,
+          type: VerificationType.truePortMe,
+          onUserSelected: (user) {
+            setState(() {
+              _selectedVerifierUser = user;
+              // Auto-fill email if needed, or keep separate
+            });
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Selected verifier: ${user.name}')),
+            );
+          },
         );
 
       case 1:
         return VerificationSection(
-          type: VerificationType.hr,
-          emailController: _hrEmailController,
+          type: VerificationType.viaEmail,
+          nameController: _verifierNameController,
+          emailController: _verifierEmailController,
         );
       default:
         return const SizedBox.shrink();

@@ -11,6 +11,7 @@ import '../models/project_model.dart';
 import '../widgets/month_year_picker.dart';
 import '../widgets/verification_section.dart';
 import '../widgets/verification_tabs.dart';
+import '../models/user_model.dart';
 
 class AddProjectScreen extends ConsumerStatefulWidget {
   const AddProjectScreen({super.key});
@@ -23,16 +24,17 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _urlController = TextEditingController();
-  final _managerNameController = TextEditingController();
-  final _managerEmailController = TextEditingController();
-  final _orgEmailController = TextEditingController();
+  final _verifierNameController = TextEditingController();
+  final _verifierEmailController = TextEditingController();
 
   String? _startMonth;
   String? _startYear;
   String? _endMonth;
   String? _endYear;
   bool _currentlyWorking = false;
-  int _selectedVerificationTab = 0;
+  int _selectedVerificationTab = 0; // 0: TruePortMe, 1: Via Email
+  // ignore: unused_field
+  UserModel? _selectedVerifierUser;
   final List<String> _techStack = [];
 
   @override
@@ -40,9 +42,8 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
     _titleController.dispose();
     _descriptionController.dispose();
     _urlController.dispose();
-    _managerNameController.dispose();
-    _managerEmailController.dispose();
-    _orgEmailController.dispose();
+    _verifierNameController.dispose();
+    _verifierEmailController.dispose();
     super.dispose();
   }
 
@@ -298,7 +299,7 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
                     children: [
                       Expanded(
                         child: VerificationTab(
-                          label: 'Manager',
+                          label: 'TruePortMe',
                           isSelected: _selectedVerificationTab == 0,
                           onTap: () =>
                               setState(() => _selectedVerificationTab = 0),
@@ -306,7 +307,7 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
                       ),
                       Expanded(
                         child: VerificationTab(
-                          label: 'Organization',
+                          label: 'Via Email',
                           isSelected: _selectedVerificationTab == 1,
                           onTap: () =>
                               setState(() => _selectedVerificationTab = 1),
@@ -335,15 +336,22 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
     switch (_selectedVerificationTab) {
       case 0:
         return VerificationSection(
-          type: VerificationType.manager,
-          nameController: _managerNameController,
-          emailController: _managerEmailController,
+          type: VerificationType.truePortMe,
+          onUserSelected: (user) {
+            setState(() {
+              _selectedVerifierUser = user;
+            });
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Selected verifier: ${user.name}')),
+            );
+          },
         );
 
       case 1:
         return VerificationSection(
-          type: VerificationType.organization,
-          emailController: _orgEmailController,
+          type: VerificationType.viaEmail,
+          nameController: _verifierNameController,
+          emailController: _verifierEmailController,
         );
       default:
         return const SizedBox.shrink();

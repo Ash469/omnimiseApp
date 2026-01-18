@@ -2,12 +2,13 @@ import '../models/education_model.dart';
 import '../services/api_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'auth_provider.dart';
+import 'portfolio_provider.dart';
 
 final educationListProvider =
     StateNotifierProvider<EducationListNotifier, List<EducationModel>>((ref) {
   // Reset or re-fetch when auth changes
   final user = ref.watch(authProvider);
-  final notifier = EducationListNotifier();
+  final notifier = EducationListNotifier(ref);
   if (user != null) {
     notifier.fetchEducations();
   }
@@ -16,8 +17,9 @@ final educationListProvider =
 
 class EducationListNotifier extends StateNotifier<List<EducationModel>> {
   final ApiService _api = ApiService();
+  final Ref ref;
 
-  EducationListNotifier() : super([]);
+  EducationListNotifier(this.ref) : super([]);
 
   Future<void> fetchEducations() async {
     try {
@@ -35,6 +37,7 @@ class EducationListNotifier extends StateNotifier<List<EducationModel>> {
       // We pass the fields.
       final newEdu = await _api.addEducation(education.toJson());
       state = [...state, newEdu];
+      ref.read(portfolioListProvider.notifier).fetchPortfolios();
     } catch (e) {
       print('Error adding education: $e');
       rethrow;

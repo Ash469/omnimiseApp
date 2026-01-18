@@ -3,11 +3,12 @@ import '../models/experience_model.dart';
 import '../services/api_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'auth_provider.dart';
+import 'portfolio_provider.dart';
 
 final experienceListProvider =
     StateNotifierProvider<ExperienceListNotifier, List<ExperienceModel>>((ref) {
   final user = ref.watch(authProvider);
-  final notifier = ExperienceListNotifier();
+  final notifier = ExperienceListNotifier(ref);
   if (user != null) {
     notifier.fetchExperiences();
   }
@@ -16,8 +17,9 @@ final experienceListProvider =
 
 class ExperienceListNotifier extends StateNotifier<List<ExperienceModel>> {
   final ApiService _api = ApiService();
+  final Ref ref;
 
-  ExperienceListNotifier() : super([]);
+  ExperienceListNotifier(this.ref) : super([]);
 
   Future<void> fetchExperiences() async {
     try {
@@ -32,6 +34,7 @@ class ExperienceListNotifier extends StateNotifier<List<ExperienceModel>> {
     try {
       final newExp = await _api.addExperience(experience.toJson());
       state = [...state, newExp];
+      ref.read(portfolioListProvider.notifier).fetchPortfolios();
     } catch (e) {
       rethrow;
     }

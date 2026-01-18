@@ -1,0 +1,81 @@
+import 'user_model.dart';
+import 'experience_model.dart';
+import 'project_model.dart';
+import 'education_model.dart';
+
+class PublicProfileData {
+  final UserModel user;
+  final List<PortfolioRoleSimplified> allRoles;
+  final PortfolioDetailedData portfolioData;
+
+  PublicProfileData({
+    required this.user,
+    required this.allRoles,
+    required this.portfolioData,
+  });
+
+  factory PublicProfileData.fromJson(Map<String, dynamic> json) {
+    return PublicProfileData(
+      user: UserModel.fromJson(json['user']),
+      allRoles: (json['allRoles'] as List)
+          .map((e) => PortfolioRoleSimplified.fromJson(e))
+          .toList(),
+      portfolioData: PortfolioDetailedData.fromJson(json['portfolioData']),
+    );
+  }
+}
+
+class PortfolioRoleSimplified {
+  final String id;
+  final String title;
+  final String slug;
+
+  PortfolioRoleSimplified({
+    required this.id,
+    required this.title,
+    required this.slug,
+  });
+
+  factory PortfolioRoleSimplified.fromJson(Map<String, dynamic> json) {
+    return PortfolioRoleSimplified(
+      id: json['_id'] ?? '',
+      title: json['title'] ?? '',
+      slug: json['slug'] ?? '',
+    );
+  }
+}
+
+class PortfolioDetailedData {
+  final String? roleTitle;
+  final String? roleDescription;
+  final List<ExperienceModel> experience;
+  final List<EducationModel> education;
+  final List<ProjectModel> projects;
+  final Map<String, dynamic> stats;
+
+  PortfolioDetailedData({
+    this.roleTitle,
+    this.roleDescription,
+    required this.experience,
+    required this.education,
+    required this.projects,
+    required this.stats,
+  });
+
+  factory PortfolioDetailedData.fromJson(Map<String, dynamic> json) {
+    return PortfolioDetailedData(
+      roleTitle: json['roleTitle'],
+      roleDescription: json['roleDescription'],
+      experience: (json['experience'] as List? ?? [])
+          .map((e) => ExperienceModel.fromJson(e))
+          .toList(),
+      education: (json['education'] as List? ?? [])
+          .map((e) => EducationModel.fromJson(e))
+          .toList(),
+      projects: (json['projects'] as List? ?? [])
+          .map((e) => ProjectModel.fromJson(e))
+          .toList(),
+      stats: json['stats'] ?? {},
+    );
+  }
+}

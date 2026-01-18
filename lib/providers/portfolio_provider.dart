@@ -28,9 +28,19 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
     }
   }
 
-  Future<void> addPortfolio(PortfolioModel portfolio) async {
+  Future<void> addPortfolio(String title,
+      {String? description, String? slug}) async {
     try {
-      final newPort = await _api.createPortfolioRole(portfolio.toJson());
+      final generatedSlug = slug?.replaceAll(' ', '-') ??
+          title.toLowerCase().replaceAll(' ', '-');
+      final newPort = await _api.createPortfolioRole({
+        'title': title,
+        'slug': generatedSlug,
+        'description': description ?? '',
+        'experienceIds': [],
+        'educationIds': [],
+        'projectIds': [],
+      });
       state = [...state, newPort];
     } catch (e) {
       rethrow;
@@ -38,7 +48,13 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
   }
 
   Future<void> setDefaultPortfolio(String portfolioId) async {
-    //to do
+    try {
+      await _api.updateMe({'defaultRoleId': portfolioId});
+      // Optionally refresh user or just assume success if we want purely optimistic,
+      // but refreshing user is safer to sync UI
+    } catch (e) {
+      rethrow;
+    }
   }
 
   Future<void> updatePortfolio(PortfolioModel updatedPortfolio) async {
@@ -62,6 +78,94 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
       await _api.deletePortfolioRole(portfolioId);
       state = state.where((portfolio) => portfolio.id != portfolioId).toList();
     } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> toggleItemInPortfolio({
+    required String portfolioId,
+    required String itemId,
+    required String type, // 'experience', 'education', 'project'
+  }) async {
+    try {
+      final portfolioIndex = state.indexWhere((p) => p.id == portfolioId);
+      if (portfolioIndex == -1) {
+        print('Portfolio not found in state: $portfolioId');
+        return;
+      }
+
+      final portfolio = state[portfolioIndex];
+      List<String> newIds;
+
+      String action;
+      String payloadType;
+
+      if (type == 'experience') {
+        payloadType = 'experienceIds';
+        newIds = List.from(portfolio.experienceIds);
+        if (newIds.contains(itemId)) {
+          newIds.remove(itemId);
+          action = 'remove';
+        } else {
+          newIds.add(itemId);
+          action = 'add';
+        }
+      } else if (type == 'education') {
+        payloadType = 'educationIds';
+        newIds = List.from(portfolio.educationIds);
+        if (newIds.contains(itemId)) {
+          newIds.remove(itemId);
+          action = 'remove';
+        } else {
+          newIds.add(itemId);
+          action = 'add';
+        }
+      } else if (type == 'project') {
+        payloadType = 'projectIds';
+        newIds = List.from(portfolio.projectIds);
+        if (newIds.contains(itemId)) {
+          newIds.remove(itemId);
+          action = 'remove';
+        } else {
+          newIds.add(itemId);
+          action = 'add';
+        }
+      } else {
+        return;
+      }
+
+      // Optimistic update
+      final updatedPortfolio = portfolio.copyWith(
+        experienceIds: type == 'experience' ? newIds : null,
+        educationIds: type == 'education' ? newIds : null,
+        projectIds: type == 'project' ? newIds : null,
+      );
+
+      state = [
+        for (final p in state)
+          if (p.id == portfolioId) updatedPortfolio else p
+      ];
+
+      // API Call
+      final patchData = {
+        'action': action,
+        'type': payloadType,
+        'itemId': itemId,
+      };
+
+      print(
+          'Sending PATCH request to update portfolio: $portfolioId with data: $patchData');
+      try {
+        await _api.updatePortfolioRole(portfolioId, patchData);
+        print('PATCH success');
+      } catch (e) {
+        print('PATCH failed: $e');
+        await fetchPortfolios();
+        rethrow;
+      }
+    } catch (e) {
+      // Revert on failure (reload from server)
+      await fetchPortfolios();
       rethrow;
     }
   }

@@ -25,6 +25,10 @@ class VerificationRequestModel {
   final DateTime requestedAt;
   final DateTime? verifiedAt;
   final String? verifiedBy;
+  final String? requesterName;
+  final String? companyName;
+  final String? role;
+  final String? dates;
 
   VerificationRequestModel({
     required this.id,
@@ -38,6 +42,10 @@ class VerificationRequestModel {
     required this.requestedAt,
     this.verifiedAt,
     this.verifiedBy,
+    this.requesterName,
+    this.companyName,
+    this.role,
+    this.dates,
   });
 
   factory VerificationRequestModel.fromJson(Map<String, dynamic> json) {
@@ -72,6 +80,10 @@ class VerificationRequestModel {
           ? DateTime.parse(json['verifiedAt'])
           : null,
       verifiedBy: json['verifiedBy'],
+      requesterName: json['requesterName'],
+      companyName: json['companyName'],
+      role: json['role'],
+      dates: json['dates'],
     );
   }
 
@@ -88,6 +100,18 @@ class VerificationRequestModel {
       'requestedAt': requestedAt.toIso8601String(),
       'verifiedAt': verifiedAt?.toIso8601String(),
       'verifiedBy': verifiedBy,
+      'requesterName': requesterName,
+      'companyName': companyName,
+      'role': role,
+      'dates': dates,
+
     };
+  }
+  String getTimeAgo() {
+    final diff = DateTime.now().difference(requestedAt);
+    if (diff.inDays > 7) return '${(diff.inDays / 7).floor()} week${diff.inDays > 14 ? 's' : ''} ago';
+    if (diff.inDays > 0) return '${diff.inDays} day${diff.inDays > 1 ? 's' : ''} ago';
+    if (diff.inHours > 0) return '${diff.inHours} hour${diff.inHours > 1 ? 's' : ''} ago';
+    return 'Just now';
   }
 }

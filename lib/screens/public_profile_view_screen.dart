@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:omnimise/screens/profile_screen.dart';
 import 'package:omnimise/screens/search_screen.dart';
+import 'package:omnimise/screens/verification_screen.dart';
 import '../models/user_model.dart';
 
 import '../models/experience_model.dart';
@@ -20,6 +21,7 @@ import '../widgets/highlights/highlights_screen.dart';
 
 import '../widgets/posts/full_screen_image_viewer.dart';
 import '../widgets/public_profile/view_toggle.dart';
+import 'organization_screen.dart';
 
 final List<String> _dummySkills = [
   'Flutter',
@@ -145,7 +147,7 @@ class _PublicProfileViewScreenState
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const ProfileScreen(),
+                  builder: (_) => const VerificationScreen(),
                 ),
               );
               break;
@@ -155,6 +157,15 @@ class _PublicProfileViewScreenState
                 context,
                 MaterialPageRoute(
                   builder: (_) => const ProfileScreen(),
+                ),
+              );
+              break;
+
+            case 4:
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const OrganizationScreen(),
                 ),
               );
               break;

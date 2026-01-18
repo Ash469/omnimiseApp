@@ -55,5 +55,6 @@ class AuthWrapper extends ConsumerWidget {
     } else {
       return const AuthScreen();
     }
+
   }
 }

@@ -2,6 +2,8 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:omnimise/screens/public_profile_view_screen.dart';
+import 'package:omnimise/screens/search_screen.dart';
+import 'package:omnimise/screens/verification_screen.dart';
 import '../models/integration_model.dart';
 import '../providers/education_provider.dart';
 import '../providers/experience_provider.dart';
@@ -20,6 +22,7 @@ import '../widgets/profile_screen/profile_header.dart';
 import '../widgets/profile_screen/project_card.dart';
 import '../widgets/profile_screen/role_portfolio_card.dart';
 import 'manage_portfolio_screen.dart';
+import 'organization_screen.dart';
 import 'sync_profiles_screen.dart';
 import 'add_education_screen.dart';
 import 'add_experience_screen.dart';
@@ -33,7 +36,7 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  int _currentIndex = 2; // Profile tab selected by default
+  int _currentIndex = 3; // Profile tab selected by default
   int selectedIndex = 0; // first selected by default
 
   @override
@@ -342,7 +345,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const PublicProfileViewScreen(),
+                  builder: (_) => const SearchScreen(),
                 ),
               );
               break;
@@ -351,7 +354,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const ProfileScreen(),
+                  builder: (_) => const VerificationScreen(),
                 ),
               );
               break;
@@ -361,6 +364,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 context,
                 MaterialPageRoute(
                   builder: (_) => const ProfileScreen(),
+                ),
+              );
+              break;
+
+            case 4:
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const OrganizationScreen(),
                 ),
               );
               break;

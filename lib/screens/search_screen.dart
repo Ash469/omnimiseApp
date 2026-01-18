@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:omnimise/screens/organization_screen.dart';
 import 'package:omnimise/screens/profile_screen.dart';
 import 'package:omnimise/screens/public_profile_view_screen.dart';
+import 'package:omnimise/screens/verification_screen.dart';
 import '../utils/colors.dart';
 import '../widgets/custom_bottom_nav_bar.dart';
 
@@ -117,7 +119,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const ProfileScreen(),
+                  builder: (_) => const VerificationScreen(),
                 ),
               );
               break;
@@ -127,6 +129,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 context,
                 MaterialPageRoute(
                   builder: (_) => const ProfileScreen(),
+                ),
+              );
+              break;
+
+            case 4:
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const OrganizationScreen(),
                 ),
               );
               break;

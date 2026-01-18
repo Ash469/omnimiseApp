@@ -12,6 +12,7 @@ import '../widgets/month_year_picker.dart';
 import '../widgets/verification_section.dart';
 import '../widgets/verification_tabs.dart';
 import '../models/user_model.dart';
+import '../services/api_service.dart';
 
 class AddExperienceScreen extends ConsumerStatefulWidget {
   const AddExperienceScreen({super.key});
@@ -54,7 +55,7 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
     super.dispose();
   }
 
-  void _saveExperience() {
+  Future<void> _saveExperience() async {
     final user = ref.read(currentUserProvider);
     if (user == null) return;
 
@@ -87,8 +88,46 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
       updatedAt: DateTime.now(),
     );
 
-    ref.read(experienceListProvider.notifier).addExperience(experience);
-    Navigator.pop(context);
+    try {
+      final savedExp = await ref
+          .read(experienceListProvider.notifier)
+          .addExperience(experience);
+
+      // Trigger verification if verifier is selected
+      if (_selectedVerificationTab == 0 && _selectedVerifierUser != null) {
+        await ApiService().createVerificationRequest({
+          'itemId': savedExp.id,
+          'itemType': 'experience',
+          'verifierId': _selectedVerifierUser!.id,
+          'message':
+              'Please verify my experience at ${_companyController.text}',
+        });
+      } else if (_selectedVerificationTab == 1 &&
+          _verifierEmailController.text.isNotEmpty) {
+        await ApiService().createVerificationRequest({
+          'itemId': savedExp.id,
+          'itemType': 'experience',
+          'verifierName': _verifierNameController.text,
+          'verifierEmail': _verifierEmailController.text,
+          'message':
+              'Please verify my experience at ${_companyController.text}',
+        });
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Experience saved and verification requested')),
+        );
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    }
   }
 
   @override

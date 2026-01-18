@@ -2,116 +2,138 @@ enum VerificationStatus {
   pending,
   approved,
   rejected,
-  remarked,
 }
 
-enum ClaimType {
-  education,
+enum ItemType {
   experience,
-  project,
-  skill,
-  certification,
+  education,
+  projects,
 }
 
 class VerificationRequestModel {
   final String id;
-  final String subjectId;
-  final String predicateId;
+  final String requesterId;
+  final String? verifierId;
+  final String? verifierName;
+  final String? verifierEmail;
+  final String itemId;
+  final ItemType itemType;
   final VerificationStatus status;
-  final ClaimType claimType;
-  final String claimRefId;
-  final Map<String, dynamic>? submittedFormDetails;
-  final Map<String, dynamic>? supportingDocs;
-  final DateTime requestedAt;
-  final DateTime? verifiedAt;
-  final String? verifiedBy;
+  final String message;
+  final String? documentUrl;
+  final String? organizationId;
+  final DateTime createdAt;
+  final Map<String, dynamic>? itemDetails;
+
+  // UI helper fields from populated objects
   final String? requesterName;
-  final String? companyName;
-  final String? role;
-  final String? dates;
+  final String? requesterAvatar;
+  final String? verifierNamePopulated;
 
   VerificationRequestModel({
     required this.id,
-    required this.subjectId,
-    required this.predicateId,
+    required this.requesterId,
+    this.verifierId,
+    this.verifierName,
+    this.verifierEmail,
+    required this.itemId,
+    required this.itemType,
     required this.status,
-    required this.claimType,
-    required this.claimRefId,
-    this.submittedFormDetails,
-    this.supportingDocs,
-    required this.requestedAt,
-    this.verifiedAt,
-    this.verifiedBy,
+    required this.message,
+    this.documentUrl,
+    this.organizationId,
+    required this.createdAt,
+    this.itemDetails,
     this.requesterName,
-    this.companyName,
-    this.role,
-    this.dates,
+    this.requesterAvatar,
+    this.verifierNamePopulated,
   });
 
   factory VerificationRequestModel.fromJson(Map<String, dynamic> json) {
+    final requesterObj = json['requesterId'];
+    final verifierObj = json['verifierId'];
+
     return VerificationRequestModel(
       id: json['_id'] ?? '',
-      subjectId: json['subjetId'] ??
-          '', // Match typical typo in provided schema or fix if backend fixed
-      predicateId: json['predicateId'] ?? '',
-      status: json['status'] != null
-          ? VerificationStatus.values.firstWhere(
-              (e) =>
-                  e.toString().split('.').last ==
-                  json['status'].toString().toLowerCase(),
-              orElse: () => VerificationStatus.pending,
-            )
-          : VerificationStatus.pending,
-      claimType: json['claimType'] != null
-          ? ClaimType.values.firstWhere(
-              (e) =>
-                  e.toString().split('.').last ==
-                  json['claimType'].toString().toLowerCase(),
-              orElse: () => ClaimType.education, // Default or handle error
-            )
-          : ClaimType.education,
-      claimRefId: json['clamRef_id'] ?? '',
-      submittedFormDetails: json['submittedFormDetails'],
-      supportingDocs: json['supportingDocs'],
-      requestedAt: json['requestedAt'] != null
-          ? DateTime.parse(json['requestedAt'])
+      requesterId:
+          requesterObj is Map ? requesterObj['_id'] ?? '' : requesterObj ?? '',
+      verifierId: verifierObj is Map ? verifierObj['_id'] : verifierObj,
+      verifierName: json['verifierName'],
+      verifierEmail: json['verifierEmail'],
+      itemId: json['itemId'] ?? '',
+      itemType: ItemType.values.firstWhere(
+        (e) => e.toString().split('.').last == json['itemType'],
+        orElse: () => ItemType.projects,
+      ),
+      status: VerificationStatus.values.firstWhere(
+        (e) => e.toString().split('.').last == json['status'],
+        orElse: () => VerificationStatus.pending,
+      ),
+      message: json['message'] ?? 'Please verify this item.',
+      documentUrl: json['documentUrl'],
+      organizationId: json['organizationId'],
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'])
           : DateTime.now(),
-      verifiedAt: json['verifiedAt'] != null
-          ? DateTime.parse(json['verifiedAt'])
-          : null,
-      verifiedBy: json['verifiedBy'],
-      requesterName: json['requesterName'],
-      companyName: json['companyName'],
-      role: json['role'],
-      dates: json['dates'],
+      itemDetails: json['itemDetails'],
+      requesterName: requesterObj is Map ? requesterObj['name'] : null,
+      requesterAvatar: requesterObj is Map ? requesterObj['avatarUrl'] : null,
+      verifierNamePopulated: verifierObj is Map ? verifierObj['name'] : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       '_id': id,
-      'subjetId': subjectId,
-      'predicateId': predicateId,
+      'requesterId': requesterId,
+      'verifierId': verifierId,
+      'verifierName': verifierName,
+      'verifierEmail': verifierEmail,
+      'itemId': itemId,
+      'itemType': itemType.toString().split('.').last,
       'status': status.toString().split('.').last,
-      'claimType': claimType.toString().split('.').last,
-      'clamRef_id': claimRefId,
-      'submittedFormDetails': submittedFormDetails,
-      'supportingDocs': supportingDocs,
-      'requestedAt': requestedAt.toIso8601String(),
-      'verifiedAt': verifiedAt?.toIso8601String(),
-      'verifiedBy': verifiedBy,
-      'requesterName': requesterName,
-      'companyName': companyName,
-      'role': role,
-      'dates': dates,
-
+      'message': message,
+      'documentUrl': documentUrl,
+      'organizationId': organizationId,
+      'createdAt': createdAt.toIso8601String(),
     };
   }
+
   String getTimeAgo() {
-    final diff = DateTime.now().difference(requestedAt);
-    if (diff.inDays > 7) return '${(diff.inDays / 7).floor()} week${diff.inDays > 14 ? 's' : ''} ago';
-    if (diff.inDays > 0) return '${diff.inDays} day${diff.inDays > 1 ? 's' : ''} ago';
-    if (diff.inHours > 0) return '${diff.inHours} hour${diff.inHours > 1 ? 's' : ''} ago';
+    final diff = DateTime.now().difference(createdAt);
+    if (diff.inDays > 7)
+      return '${(diff.inDays / 7).floor()} week${(diff.inDays / 7).floor() > 1 ? 's' : ''} ago';
+    if (diff.inDays > 0)
+      return '${diff.inDays} day${diff.inDays > 1 ? 's' : ''} ago';
+    if (diff.inHours > 0)
+      return '${diff.inHours} hour${diff.inHours > 1 ? 's' : ''} ago';
+    if (diff.inMinutes > 0)
+      return '${diff.inMinutes} minute${diff.inMinutes > 1 ? 's' : ''} ago';
     return 'Just now';
+  }
+
+  String getDisplayTitle() {
+    if (itemDetails == null)
+      return itemType.toString().split('.').last.toUpperCase();
+    switch (itemType) {
+      case ItemType.experience:
+        return itemDetails!['role'] ?? 'Experience';
+      case ItemType.education:
+        return itemDetails!['degree'] ?? 'Education';
+      case ItemType.projects:
+        return itemDetails!['title'] ?? 'Project';
+    }
+  }
+
+  String getDisplaySubtitle() {
+    if (itemDetails == null) return '';
+    switch (itemType) {
+      case ItemType.experience:
+        return itemDetails!['company'] ?? '';
+      case ItemType.education:
+        return itemDetails!['school'] ?? '';
+      case ItemType.projects:
+        return itemDetails!['description'] ?? '';
+    }
   }
 }

@@ -12,6 +12,7 @@ import '../widgets/month_year_picker.dart';
 import '../widgets/verification_section.dart';
 import '../widgets/verification_tabs.dart';
 import '../models/user_model.dart';
+import '../services/api_service.dart';
 
 class AddProjectScreen extends ConsumerStatefulWidget {
   const AddProjectScreen({super.key});
@@ -47,7 +48,7 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
     super.dispose();
   }
 
-  void _saveProject() {
+  Future<void> _saveProject() async {
     final user = ref.read(currentUserProvider);
     if (user == null) return;
 
@@ -78,8 +79,43 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
       updatedAt: DateTime.now(),
     );
 
-    ref.read(projectListProvider.notifier).addProject(project);
-    Navigator.pop(context);
+    try {
+      final savedProj =
+          await ref.read(projectListProvider.notifier).addProject(project);
+
+      // Trigger verification if verifier is selected
+      if (_selectedVerificationTab == 0 && _selectedVerifierUser != null) {
+        await ApiService().createVerificationRequest({
+          'itemId': savedProj.id,
+          'itemType': 'projects',
+          'verifierId': _selectedVerifierUser!.id,
+          'message': 'Please verify my project: ${_titleController.text}',
+        });
+      } else if (_selectedVerificationTab == 1 &&
+          _verifierEmailController.text.isNotEmpty) {
+        await ApiService().createVerificationRequest({
+          'itemId': savedProj.id,
+          'itemType': 'projects',
+          'verifierName': _verifierNameController.text,
+          'verifierEmail': _verifierEmailController.text,
+          'message': 'Please verify my project: ${_titleController.text}',
+        });
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Project saved and verification requested')),
+        );
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    }
   }
 
   void _addTechStack(String tech) {

@@ -1,8 +1,10 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:omnimise/screens/my_portfolio_screen.dart';
 import 'package:omnimise/screens/search_screen.dart';
+import 'package:omnimise/screens/public_profile_view_screen.dart';
+import 'package:omnimise/screens/verification_screen.dart';
+import 'package:omnimise/screens/organization_screen.dart';
 import '../models/integration_model.dart';
 import '../models/portfolio_model.dart';
 import '../providers/education_provider.dart';
@@ -34,7 +36,7 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  int _currentIndex = 2; // Profile tab selected by default
+  int _currentIndex = 3; // Profile tab selected by default
   int selectedIndex = 0; // first selected by default
 
   @override
@@ -55,9 +57,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     // Helper to check if item is in portfolio
     final selectedPortfolio =
-    portfolios.isNotEmpty && selectedIndex < portfolios.length
-        ? portfolios[selectedIndex]
-        : null;
+        portfolios.isNotEmpty && selectedIndex < portfolios.length
+            ? portfolios[selectedIndex]
+            : null;
 
     bool isItemInPortfolio(String id, String type) {
       if (selectedPortfolio == null) return true;
@@ -80,10 +82,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       }
       try {
         await ref.read(portfolioListProvider.notifier).toggleItemInPortfolio(
-          portfolioId: selectedPortfolio.id,
-          itemId: id,
-          type: type,
-        );
+              portfolioId: selectedPortfolio.id,
+              itemId: id,
+              type: type,
+            );
       } catch (e) {
         print('Error toggling item: $e');
         if (mounted) {
@@ -196,7 +198,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           isDefault: user.defaultRoleId == portfolios[index].id,
                           onSetDefault: () async {
                             final notifier =
-                            ref.read(portfolioListProvider.notifier);
+                                ref.read(portfolioListProvider.notifier);
                             await notifier
                                 .setDefaultPortfolio(portfolios[index].id);
                             await ref.read(authProvider.notifier).refreshUser();
@@ -206,7 +208,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   content: Text(
                                       '${portfolios[index].title} is now your default portfolio'),
                                   backgroundColor:
-                                  const Color.fromARGB(255, 35, 36, 35),
+                                      const Color.fromARGB(255, 35, 36, 35),
                                 ),
                               );
                             }
@@ -262,15 +264,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   const SizedBox(height: 8),
                   ...experiences.map((exp) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: ExperienceCard(
-                      experience: exp,
-                      isInPortfolio:
-                      isItemInPortfolio(exp.id, 'experience'),
-                      onVisibilityToggle: () =>
-                          toggleItem(exp.id, 'experience'),
-                    ),
-                  )),
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: ExperienceCard(
+                          experience: exp,
+                          isInPortfolio:
+                              isItemInPortfolio(exp.id, 'experience'),
+                          onVisibilityToggle: () =>
+                              toggleItem(exp.id, 'experience'),
+                        ),
+                      )),
                   const SizedBox(height: 12),
 
                   // Selected Projects Section
@@ -360,13 +362,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
                   const SizedBox(height: 8),
                   ...integrations.take(3).map((integration) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: IntegrationRow(
-                      name: integration.name,
-                      isLive:
-                      integration.status == IntegrationStatus.connected,
-                    ),
-                  )),
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: IntegrationRow(
+                          name: integration.name,
+                          isLive:
+                              integration.status == IntegrationStatus.connected,
+                        ),
+                      )),
                   const SizedBox(height: 12),
 
                   // Education Section
@@ -405,14 +407,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   const SizedBox(height: 12),
                   ...education.map((edu) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: EducationCard(
-                      education: edu,
-                      isInPortfolio: isItemInPortfolio(edu.id, 'education'),
-                      onVisibilityToggle: () =>
-                          toggleItem(edu.id, 'education'),
-                    ),
-                  )),
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: EducationCard(
+                          education: edu,
+                          isInPortfolio: isItemInPortfolio(edu.id, 'education'),
+                          onVisibilityToggle: () =>
+                              toggleItem(edu.id, 'education'),
+                        ),
+                      )),
                   const SizedBox(height: 20),
                 ],
               ),
@@ -427,34 +429,35 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
           setState(() => _currentIndex = index);
 
+          setState(() => _currentIndex = index);
+
           switch (index) {
             case 0:
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const MyPortfolioScreen(
-                    initialIndex: 0,
-                  ),
-                ),
+                    builder: (_) => const PublicProfileViewScreen()),
               );
               break;
-
             case 1:
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const SearchScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const SearchScreen()),
               );
               break;
-
             case 2:
-            case 3:
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const ProfileScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const VerificationScreen()),
+              );
+              break;
+            case 3:
+              // Already on ProfileScreen
+              break;
+            case 4:
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const OrganizationScreen()),
               );
               break;
           }
@@ -469,7 +472,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final nameController = TextEditingController(text: portfolio?.title ?? '');
     final slugController = TextEditingController(text: portfolio?.slug ?? '');
     final descController =
-    TextEditingController(text: portfolio?.description ?? '');
+        TextEditingController(text: portfolio?.description ?? '');
 
     final currentUser = ref.read(currentUserProvider);
     final isDefault = isEditing && currentUser?.defaultRoleId == portfolio.id;
@@ -519,10 +522,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       onChanged: isDefault
                           ? null // Cannot unset default, must set another
                           : (val) {
-                        setState(() {
-                          makeDefault = val;
-                        });
-                      },
+                              setState(() {
+                                makeDefault = val;
+                              });
+                            },
                       activeColor: AppColors.primary,
                     ),
                   ],

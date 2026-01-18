@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:omnimise/screens/profile_screen.dart';
-import 'package:omnimise/screens/search_screen.dart';
 import '../models/user_model.dart';
-
 import '../models/experience_model.dart';
 import '../models/education_model.dart';
 import '../models/project_model.dart';
@@ -12,7 +10,9 @@ import '../providers/education_provider.dart';
 import '../providers/experience_provider.dart';
 import '../providers/project_provider.dart';
 import '../providers/user_provider.dart';
-
+import 'package:omnimise/screens/verification_screen.dart';
+import 'package:omnimise/screens/organization_screen.dart';
+import 'package:omnimise/screens/search_screen.dart';
 import '../utils/colors.dart';
 import '../widgets/chat_screen.dart';
 import '../widgets/custom_bottom_nav_bar.dart';
@@ -124,12 +124,7 @@ class _PublicProfileViewScreenState
 
           switch (index) {
             case 0:
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const PublicProfileViewScreen(),
-                ),
-              );
+              // Already on PublicProfileViewScreen
               break;
 
             case 1:
@@ -145,7 +140,7 @@ class _PublicProfileViewScreenState
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const ProfileScreen(),
+                  builder: (_) => const VerificationScreen(),
                 ),
               );
               break;
@@ -155,6 +150,15 @@ class _PublicProfileViewScreenState
                 context,
                 MaterialPageRoute(
                   builder: (_) => const ProfileScreen(),
+                ),
+              );
+              break;
+
+            case 4:
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const OrganizationScreen(),
                 ),
               );
               break;
@@ -277,8 +281,8 @@ class _PublicProfileViewScreenState
                     context,
                     MaterialPageRoute(
                       builder: (_) => SimpleChatScreen(
-                        receiverId: user.id,       // pass the actual user ID
-                        receiverName: user.name,   // pass the actual user name
+                        receiverId: user.id, // pass the actual user ID
+                        receiverName: user.name, // pass the actual user name
                       ),
                     ),
                   ),

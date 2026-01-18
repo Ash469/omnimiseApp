@@ -31,13 +31,14 @@ class EducationListNotifier extends StateNotifier<List<EducationModel>> {
     }
   }
 
-  Future<void> addEducation(EducationModel education) async {
+  Future<EducationModel> addEducation(EducationModel education) async {
     try {
       // Backend generates ID, so we send the data (excluding ID if new, but model has ID required)
       // We pass the fields.
       final newEdu = await _api.addEducation(education.toJson());
       state = [...state, newEdu];
       ref.read(portfolioListProvider.notifier).fetchPortfolios();
+      return newEdu;
     } catch (e) {
       print('Error adding education: $e');
       rethrow;

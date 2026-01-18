@@ -11,6 +11,7 @@ import '../widgets/documents_upload.dart';
 import '../widgets/month_year_picker.dart';
 import '../widgets/verification_section.dart';
 import '../widgets/verification_tabs.dart';
+import '../models/user_model.dart';
 
 class AddEducationScreen extends ConsumerStatefulWidget {
   const AddEducationScreen({super.key});
@@ -26,15 +27,16 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
   final _gradeController = TextEditingController();
   final _activitiesController = TextEditingController();
   final _descriptionController = TextEditingController();
-  final _peerNameController = TextEditingController();
-  final _peerEmailController = TextEditingController();
-  final _instituteEmailController = TextEditingController();
+  final _verifierNameController = TextEditingController();
+  final _verifierEmailController = TextEditingController();
 
   String? _startMonth;
   String? _startYear;
   String? _endMonth;
   String? _endYear;
-  int _selectedVerificationTab = 0; // 0: Admin/Peer, 1: Institute Email
+  int _selectedVerificationTab = 0; // 0: TruePortMe, 1: Via Email
+  // ignore: unused_field
+  UserModel? _selectedVerifierUser;
 
   @override
   void dispose() {
@@ -44,9 +46,8 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
     _gradeController.dispose();
     _activitiesController.dispose();
     _descriptionController.dispose();
-    _peerNameController.dispose();
-    _peerEmailController.dispose();
-    _instituteEmailController.dispose(); // Added this line
+    _verifierNameController.dispose();
+    _verifierEmailController.dispose();
     super.dispose();
   }
 
@@ -234,7 +235,7 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
                     children: [
                       Expanded(
                         child: VerificationTab(
-                          label: 'Admin/Peer',
+                          label: 'TruePortMe',
                           isSelected: _selectedVerificationTab == 0,
                           onTap: () =>
                               setState(() => _selectedVerificationTab = 0),
@@ -242,7 +243,7 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
                       ),
                       Expanded(
                         child: VerificationTab(
-                          label: 'Institution',
+                          label: 'Via Email',
                           isSelected: _selectedVerificationTab == 1,
                           onTap: () =>
                               setState(() => _selectedVerificationTab = 1),
@@ -255,13 +256,22 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
                     padding: const EdgeInsets.all(16),
                     child: _selectedVerificationTab == 0
                         ? VerificationSection(
-                            type: VerificationType.adminPeer,
-                            nameController: _peerNameController,
-                            emailController: _peerEmailController,
+                            type: VerificationType.truePortMe,
+                            onUserSelected: (user) {
+                              setState(() {
+                                _selectedVerifierUser = user;
+                              });
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                    content: Text(
+                                        'Selected verifier: ${user.name}')),
+                              );
+                            },
                           )
                         : VerificationSection(
-                            type: VerificationType.institute,
-                            emailController: _instituteEmailController,
+                            type: VerificationType.viaEmail,
+                            nameController: _verifierNameController,
+                            emailController: _verifierEmailController,
                           ),
                   ),
                 ],

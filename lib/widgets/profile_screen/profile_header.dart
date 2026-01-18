@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
-import '../../screens/public_profile_view_screen.dart';
+import '../../screens/my_portfolio_screen.dart';
 import '../../utils/colors.dart';
 import '../../utils/text_styles.dart';
 
@@ -59,7 +59,7 @@ class ProfileHeader extends ConsumerWidget {
                   Text(user.username, style: AppTextStyles.h2),
                   const SizedBox(width: 4),
                   const Icon(Icons.verified,
-                      color: AppColors.primary, size: 20),
+                      color: AppColors.verified, size: 20),
                 ],
               ),
               Text(
@@ -84,7 +84,7 @@ class ProfileHeader extends ConsumerWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => const PublicProfileViewScreen(),
+                    builder: (_) => const MyPortfolioScreen(),
                   ),
                 );
               },

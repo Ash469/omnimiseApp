@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:omnimise/screens/profile_screen.dart';
-import 'package:omnimise/screens/public_profile_view_screen.dart';
+import 'package:omnimise/screens/my_portfolio_screen.dart';
+import 'package:omnimise/screens/public_portfolio_screen.dart';
+import 'package:omnimise/screens/public_org_screen.dart';
+import '../providers/service_providers.dart';
 import '../utils/colors.dart';
 import '../widgets/custom_bottom_nav_bar.dart';
 
@@ -17,52 +20,45 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   final TextEditingController _searchController = TextEditingController();
   int _currentIndex = 1; // Search tab index
 
-  // Dummy search results
-  final List<Map<String, String>> _allUsers = [
-    {
-      'name': 'Samantha Thomas',
-      'email': 'samanthathomas@gmail.com',
-      'avatar': 'https://i.pravatar.cc/100?img=1'
-    },
-    {
-      'name': 'Aaron Gonzalez',
-      'email': 'aarongonzalez@gmail.com',
-      'avatar': 'https://i.pravatar.cc/100?img=2'
-    },
-    {
-      'name': 'Samantha',
-      'email': 'samantha@gmail.com',
-      'avatar': 'https://i.pravatar.cc/100?img=3'
-    },
-    {
-      'name': 'Samantha Hall',
-      'email': 'samhall@gmail.com',
-      'avatar': 'https://i.pravatar.cc/100?img=4'
-    },
-  ];
-
-  List<Map<String, String>> _searchResults = [];
+  List<Map<String, dynamic>> _searchResults = [];
   bool _isSearching = false;
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _searchResults = _allUsers;
   }
 
-  void _performSearch(String query) {
+  Future<void> _performSearch(String query) async {
+    if (query.length < 2) {
+      setState(() {
+        _isSearching = query.isNotEmpty;
+        _searchResults = [];
+        _isLoading = false;
+      });
+      return;
+    }
+
     setState(() {
-      _isSearching = query.isNotEmpty;
-      if (query.isEmpty) {
-        _searchResults = _allUsers;
-      } else {
-        _searchResults = _allUsers
-            .where((user) =>
-        user['name']!.toLowerCase().contains(query.toLowerCase()) ||
-            user['email']!.toLowerCase().contains(query.toLowerCase()))
-            .toList();
-      }
+      _isSearching = true;
+      _isLoading = true;
     });
+
+    try {
+      final results = await ref.read(apiServiceProvider).globalSearch(query);
+      if (mounted) {
+        setState(() {
+          _searchResults = results;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -99,7 +95,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const PublicProfileViewScreen(),
+                  builder: (_) => const MyPortfolioScreen(
+                    initialIndex: 0,
+                  ),
                 ),
               );
               break;
@@ -139,23 +137,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget _buildHeader() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppColors.primary,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(20),
-          bottomRight: Radius.circular(20),
-        ),
+        // borderRadius: BorderRadius.only(
+        //   bottomLeft: Radius.circular(20),
+        //   bottomRight: Radius.circular(20),
+        // ),
       ),
       child: Row(
         children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.pop(context),
-          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'SEARCH PAGE',
+              'Explore Omnimise',
               style: GoogleFonts.inter(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
@@ -163,10 +157,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 letterSpacing: 0.5,
               ),
             ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.more_vert, color: Colors.white),
-            onPressed: () {},
           ),
         ],
       ),
@@ -189,12 +179,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
           suffixIcon: _isSearching
               ? IconButton(
-            icon: const Icon(Icons.clear, color: AppColors.textSecondary),
-            onPressed: () {
-              _searchController.clear();
-              _performSearch('');
-            },
-          )
+                  icon: const Icon(Icons.clear, color: AppColors.textSecondary),
+                  onPressed: () {
+                    _searchController.clear();
+                    _performSearch('');
+                  },
+                )
               : null,
           filled: true,
           fillColor: Colors.white,
@@ -211,7 +201,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             borderSide: const BorderSide(color: AppColors.primary, width: 2),
           ),
           contentPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         ),
       ),
     );
@@ -236,6 +226,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Widget _buildSearchResults() {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
     if (_searchResults.isEmpty) {
       return Center(
         child: Column(
@@ -244,7 +238,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             Icon(Icons.search_off, size: 64, color: AppColors.textTertiary),
             const SizedBox(height: 16),
             Text(
-              'No results found',
+              _isSearching ? 'No results found' : 'Type at least 2 characters',
               style: GoogleFonts.inter(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
@@ -261,64 +255,94 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       itemCount: _searchResults.length,
       separatorBuilder: (context, index) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        final user = _searchResults[index];
-        return _buildUserCard(user);
+        final result = _searchResults[index];
+        return _buildResultCard(result);
       },
     );
   }
 
-  Widget _buildUserCard(Map<String, String> user) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundImage: NetworkImage(user['avatar']!),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  user['name']!,
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  user['email']!,
-                  style: GoogleFonts.inter(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
+  Widget _buildResultCard(Map<String, dynamic> result) {
+    final isUser = result['type'] == 'user';
+    final name = result['name'] ?? 'Unknown';
+    final subtext = result['subtext'] ?? '';
+    final image = result['image'] ?? '';
+
+    return InkWell(
+      onTap: () {
+        if (isUser) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => PublicPortfolioScreen(
+                username: result['username'] ?? result['_id'],
+                initialIndex: 1,
+              ),
             ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.arrow_forward_ios,
-                color: AppColors.primary, size: 18),
-            onPressed: () {
-              // Navigate to user profile
-            },
-          ),
-        ],
+          );
+        } else if (result['type'] == 'organization') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => PublicOrgScreen(
+                orgId: result['_id'],
+              ),
+            ),
+          );
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.border),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 24,
+              backgroundColor: AppColors.lightGreen,
+              backgroundImage: image.isNotEmpty ? NetworkImage(image) : null,
+              child: image.isEmpty
+                  ? Icon(isUser ? Icons.person : Icons.business,
+                      color: AppColors.primary)
+                  : null,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtext,
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(isUser ? Icons.person_outline : Icons.business_outlined,
+                color: Colors.grey[400], size: 20),
+          ],
+        ),
       ),
     );
   }

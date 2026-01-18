@@ -32,9 +32,7 @@ dependencies:
   path_provider:
   
   # OAuth and Web
-  url_launcher: ^6.3.1
-  webview_flutter: ^4.10.0
-  app_links: ^6.3.2
+  linkedin_login: ^3.2.3
   
   # Network
   dio: ^5.9.0

@@ -32,19 +32,19 @@ class RolePortfolioCard extends StatelessWidget {
           ),
           boxShadow: isSelected
               ? [
-            BoxShadow(
-              color: AppColors.primary.withOpacity(0.25),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ]
+                  BoxShadow(
+                    color: AppColors.primary.withOpacity(0.25),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
               : [
-            const BoxShadow(
-              color: AppColors.shadow,
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
+                  const BoxShadow(
+                    color: AppColors.shadow,
+                    blurRadius: 6,
+                    offset: Offset(0, 2),
+                  ),
+                ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,9 +54,8 @@ class RolePortfolioCard extends StatelessWidget {
               children: [
                 if (isSelected)
                   const Icon(Icons.check_circle, color: Colors.white, size: 18),
-
                 Text(
-                  '${portfolio.itemsCount} ITEMS',
+                  '${portfolio.educationIds.length + portfolio.experienceIds.length + portfolio.projectIds.length} ITEMS',
                   style: AppTextStyles.caption.copyWith(
                     color: isSelected ? Colors.white70 : AppColors.textTertiary,
                     fontWeight: FontWeight.w600,
@@ -66,7 +65,7 @@ class RolePortfolioCard extends StatelessWidget {
             ),
             const Spacer(),
             Text(
-              portfolio.name,
+              portfolio.title,
               style: AppTextStyles.bodyMedium.copyWith(
                 fontWeight: FontWeight.w600,
                 color: isSelected ? Colors.white : AppColors.textPrimary,

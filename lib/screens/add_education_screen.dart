@@ -6,9 +6,7 @@ import '../providers/user_provider.dart';
 import '../utils/colors.dart';
 import '../utils/text_styles.dart';
 import '../widgets/common/custom_text_field.dart';
-import '../widgets/common/custom_button.dart';
 import '../models/education_model.dart';
-import '../providers/portfolio_provider.dart';
 import '../widgets/documents_upload.dart';
 import '../widgets/month_year_picker.dart';
 import '../widgets/verification_section.dart';
@@ -32,11 +30,10 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
   final _peerEmailController = TextEditingController();
   final _instituteEmailController = TextEditingController();
 
-  int? _startMonth;
-  int? _startYear;
-  int? _endMonth;
-  int? _endYear;
-  bool _notifyNetwork = false;
+  String? _startMonth;
+  String? _startYear;
+  String? _endMonth;
+  String? _endYear;
   int _selectedVerificationTab = 0; // 0: Admin/Peer, 1: Institute Email
 
   @override
@@ -49,10 +46,14 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
     _descriptionController.dispose();
     _peerNameController.dispose();
     _peerEmailController.dispose();
+    _instituteEmailController.dispose(); // Added this line
     super.dispose();
   }
 
   void _saveEducation() {
+    final user = ref.read(currentUserProvider);
+    if (user == null) return;
+
     if (_schoolController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter school name')),
@@ -62,14 +63,14 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
 
     final education = EducationModel(
       id: const Uuid().v4(),
-      userId: ref.read(currentUserProvider).id,
+      userId: user.id,
       school: _schoolController.text,
       degree: _degreeController.text.isNotEmpty ? _degreeController.text : null,
       fieldOfStudy:
-      _fieldController.text.isNotEmpty ? _fieldController.text : null,
+          _fieldController.text.isNotEmpty ? _fieldController.text : null,
       grade: _gradeController.text.isNotEmpty ? _gradeController.text : null,
       startMonth: _startMonth,
-      startYear: _startYear ?? DateTime.now().year,
+      startYear: _startYear,
       endMonth: _endMonth,
       endYear: _endYear,
       activities: _activitiesController.text.isNotEmpty
@@ -79,7 +80,6 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
           ? _descriptionController.text
           : null,
       skills: [],
-      notifyNetwork: _notifyNetwork,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
@@ -99,7 +99,7 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
           onPressed: () => Navigator.pop(context),
           child: Text('Cancel',
               style:
-              AppTextStyles.bodyMedium.copyWith(color: AppColors.primary)),
+                  AppTextStyles.bodyMedium.copyWith(color: AppColors.primary)),
         ),
         leadingWidth: 80,
         title: Text('Add Education', style: AppTextStyles.h2),
@@ -113,7 +113,7 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 padding:
-                const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20)),
               ),
@@ -255,15 +255,14 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
                     padding: const EdgeInsets.all(16),
                     child: _selectedVerificationTab == 0
                         ? VerificationSection(
-                      type: VerificationType.adminPeer,
-                      nameController: _peerNameController,
-                      emailController: _peerEmailController,
-                    )
-
-                    : VerificationSection(
-                      type: VerificationType.institute,
-                      emailController: _instituteEmailController,
-                    ),
+                            type: VerificationType.adminPeer,
+                            nameController: _peerNameController,
+                            emailController: _peerEmailController,
+                          )
+                        : VerificationSection(
+                            type: VerificationType.institute,
+                            emailController: _instituteEmailController,
+                          ),
                   ),
                 ],
               ),
@@ -277,5 +276,3 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
     );
   }
 }
-
-

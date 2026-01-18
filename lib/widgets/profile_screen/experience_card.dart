@@ -18,7 +18,7 @@ class _ExperienceCardState extends State<ExperienceCard> {
 
   String _formatDateRange() {
     final startYear = widget.experience.startYear.toString();
-    if (widget.experience.isCurrentRole) {
+    if (widget.experience.currentlyWorking) {
       return '$startYear — Present';
     }
     final endYear = widget.experience.endYear?.toString() ?? '';
@@ -32,8 +32,7 @@ class _ExperienceCardState extends State<ExperienceCard> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) =>
-                EditExperienceScreen(experience: widget.experience),
+            builder: (_) => EditExperienceScreen(experience: widget.experience),
           ),
         );
       },

@@ -1,30 +1,61 @@
-
 // Experience Provider
-import '../data/dummy_data.dart';
 import '../models/experience_model.dart';
+import '../services/api_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-final experienceListProvider = StateNotifierProvider<ExperienceListNotifier, List<ExperienceModel>>((ref) {
-  return ExperienceListNotifier();
+import 'auth_provider.dart';
+
+final experienceListProvider =
+    StateNotifierProvider<ExperienceListNotifier, List<ExperienceModel>>((ref) {
+  final user = ref.watch(authProvider);
+  final notifier = ExperienceListNotifier();
+  if (user != null) {
+    notifier.fetchExperiences();
+  }
+  return notifier;
 });
 
 class ExperienceListNotifier extends StateNotifier<List<ExperienceModel>> {
-  ExperienceListNotifier() : super(DummyData.experiences);
+  final ApiService _api = ApiService();
 
-  void addExperience(ExperienceModel experience) {
-    state = [...state, experience];
+  ExperienceListNotifier() : super([]);
+
+  Future<void> fetchExperiences() async {
+    try {
+      final list = await _api.getExperiences();
+      state = list;
+    } catch (e) {
+      print('Error fetching experiences: $e');
+    }
   }
 
-  // experience_provider.dart - Add to ExperienceNotifier class
-  void updateExperience(ExperienceModel updatedExperience) {
-    state = [
-      for (final exp in state)
-        if (exp.id == updatedExperience.id) updatedExperience else exp
-    ];
+  Future<void> addExperience(ExperienceModel experience) async {
+    try {
+      final newExp = await _api.addExperience(experience.toJson());
+      state = [...state, newExp];
+    } catch (e) {
+      rethrow;
+    }
   }
 
-  void deleteExperience(String experienceId) {
-    state = state.where((exp) => exp.id != experienceId).toList();
+  Future<void> updateExperience(ExperienceModel updatedExperience) async {
+    try {
+      final newExp = await _api.updateExperience(
+          updatedExperience.id, updatedExperience.toJson());
+      state = [
+        for (final exp in state)
+          if (exp.id == newExp.id) newExp else exp
+      ];
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> deleteExperience(String experienceId) async {
+    try {
+      await _api.deleteExperience(experienceId);
+      state = state.where((exp) => exp.id != experienceId).toList();
+    } catch (e) {
+      rethrow;
+    }
   }
 }
-
-

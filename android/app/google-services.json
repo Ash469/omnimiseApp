@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "476569798336",
+    "project_id": "xzayogn-2e9da",
+    "storage_bucket": "xzayogn-2e9da.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:476569798336:android:008a79e450a977ec6d4f25",
+        "android_client_info": {
+          "package_name": "com.omnimise.omnimise_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "476569798336-a7ocp98uca9nb79bb2qp6mvanvkk5r5k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.omnimise.omnimise_app",
+            "certificate_hash": "697370043a48579c30331d8948944a081d111e8b"
+          }
+        },
+        {
+          "client_id": "476569798336-mo8iejl7l7qm33ajedsid1i9e5fv2ft5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdjhbuYJx2Lfoby_s0j8vyhHEYKZnX8RA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "476569798336-mo8iejl7l7qm33ajedsid1i9e5fv2ft5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "476569798336-81vhvsq13g4219pj40ae978frugnkpoe.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.omnimiseApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

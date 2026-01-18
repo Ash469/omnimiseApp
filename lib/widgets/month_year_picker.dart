@@ -3,12 +3,11 @@ import 'package:flutter/material.dart';
 import '../utils/colors.dart';
 import '../utils/text_styles.dart';
 
-
 class MonthYearPicker extends StatelessWidget {
-  final int? month;
-  final int? year;
-  final ValueChanged<int?>? onMonthChanged;
-  final ValueChanged<int?>? onYearChanged;
+  final String? month;
+  final String? year;
+  final ValueChanged<String?>? onMonthChanged;
+  final ValueChanged<String?>? onYearChanged;
 
   const MonthYearPicker({
     this.month,
@@ -19,9 +18,23 @@ class MonthYearPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    final months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
     final currentYear = DateTime.now().year;
-    final years = List.generate(80, (index) => currentYear + 10 - index);
+    final years =
+        List.generate(80, (index) => (currentYear + 10 - index).toString());
 
     return Row(
       children: [
@@ -34,16 +47,16 @@ class MonthYearPicker extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: DropdownButtonHideUnderline(
-              child: DropdownButton<int>(
-                value: month,
+              child: DropdownButton<String>(
+                value: months.contains(month) ? month : null,
                 hint: Text('Month', style: AppTextStyles.bodySmall),
                 isExpanded: true,
-                items: List.generate(12, (index) {
+                items: months.map((m) {
                   return DropdownMenuItem(
-                    value: index + 1,
-                    child: Text(months[index]),
+                    value: m,
+                    child: Text(m),
                   );
-                }),
+                }).toList(),
                 onChanged: onMonthChanged,
               ),
             ),
@@ -59,12 +72,12 @@ class MonthYearPicker extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: DropdownButtonHideUnderline(
-              child: DropdownButton<int>(
-                value: year,
+              child: DropdownButton<String>(
+                value: years.contains(year) ? year : null,
                 hint: Text('Year', style: AppTextStyles.bodySmall),
                 isExpanded: true,
                 items: years.map((y) {
-                  return DropdownMenuItem(value: y, child: Text(y.toString()));
+                  return DropdownMenuItem(value: y, child: Text(y));
                 }).toList(),
                 onChanged: onYearChanged,
               ),
@@ -76,23 +89,20 @@ class MonthYearPicker extends StatelessWidget {
   }
 }
 
-
-String getMonthName(int? month) {
-  if (month == null) return '';
-  const months = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return months[month];
-}
+// Deprecated: getMonthName is no longer needed as months are stored as Strings
+// String getMonthName(int? month) { ... }
 
 class YearDropdown extends StatelessWidget {
-  final int? value;
-  final ValueChanged<int?>? onChanged;
+  final String? value;
+  final ValueChanged<String?>? onChanged;
 
   const YearDropdown({this.value, this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     final currentYear = DateTime.now().year;
-    final years = List.generate(80, (index) => currentYear + 10 - index);
+    final years =
+        List.generate(80, (index) => (currentYear + 10 - index).toString());
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -102,14 +112,14 @@ class YearDropdown extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: DropdownButtonHideUnderline(
-        child: DropdownButton<int>(
-          value: value,
+        child: DropdownButton<String>(
+          value: years.contains(value) ? value : null,
           hint: Text('YYYY',
               style: AppTextStyles.bodyMedium
                   .copyWith(color: AppColors.textTertiary)),
           isExpanded: true,
           items: years.map((year) {
-            return DropdownMenuItem(value: year, child: Text(year.toString()));
+            return DropdownMenuItem(value: year, child: Text(year));
           }).toList(),
           onChanged: onChanged,
         ),

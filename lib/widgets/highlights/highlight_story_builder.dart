@@ -9,18 +9,14 @@ import '../../models/project_model.dart';
 
 class HighlightStoryBuilder {
   final IconData categoryIcon;
-  final String Function(int) getMonthName;
+  // getMonthName is no longer needed for these models as they store dates as Strings
+  // final String Function(int) getMonthName;
 
   HighlightStoryBuilder({
     required this.categoryIcon,
-    required this.getMonthName,
+    // required this.getMonthName,
   });
 
-  String _getMonthName(int? month) {
-    if (month == null) return '';
-    const months = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return months[month];
-  }
   /// ENTRY POINT (used by screen)
   Widget build(dynamic item) {
     if (item is EducationModel) return _buildEducationStory(item);
@@ -33,9 +29,9 @@ class HighlightStoryBuilder {
   }
 
   Widget _buildEducationStory(EducationModel edu) {
-    final duration = '${_getMonthName(edu.startMonth)} ${edu.startYear} - ${edu.endMonth != null ?
-    '${_getMonthName(edu.endMonth)} ${edu.endYear}' : 'Present'}';
-    final hasMedia = edu.mediaUrls != null && edu.mediaUrls!.isNotEmpty;
+    final duration =
+        '${edu.startMonth ?? ''} ${edu.startYear ?? ''} - ${edu.endMonth != null ? '${edu.endMonth ?? ''} ${edu.endYear ?? ''}' : 'Present'}';
+    final hasMedia = edu.media.isNotEmpty;
 
     return Center(
       child: Padding(
@@ -59,22 +55,22 @@ class HighlightStoryBuilder {
               ),
               child: hasMedia
                   ? ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.network(
-                  edu.mediaUrls!.first,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Icon(
-                    categoryIcon,
-                    size: 90,
-                    color: AppColors.primary,
-                  ),
-                ),
-              )
+                      borderRadius: BorderRadius.circular(20),
+                      child: Image.network(
+                        edu.media.first, // media is List<String>
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Icon(
+                          categoryIcon,
+                          size: 90,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    )
                   : Icon(
-                categoryIcon,
-                size: 90,
-                color: AppColors.primary,
-              ),
+                      categoryIcon,
+                      size: 90,
+                      color: AppColors.primary,
+                    ),
             ),
             const SizedBox(height: 32),
             Text(
@@ -157,22 +153,23 @@ class HighlightStoryBuilder {
               ),
               child: hasMedia
                   ? ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.network(
-                  skill.mediaUrls!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Icon(
-                    categoryIcon,
-                    size: 90,
-                    color: AppColors.primary,
-                  ),
-                ),
-              )
+                      borderRadius: BorderRadius.circular(20),
+                      child: Image.network(
+                        skill
+                            .mediaUrls!, // Note: SkillModel might still use mediaUrls string? Keeping as is for now unless error.
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Icon(
+                          categoryIcon,
+                          size: 90,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    )
                   : Icon(
-                categoryIcon,
-                size: 90,
-                color: AppColors.primary,
-              ),
+                      categoryIcon,
+                      size: 90,
+                      color: AppColors.primary,
+                    ),
             ),
             const SizedBox(height: 32),
             Text(
@@ -215,22 +212,22 @@ class HighlightStoryBuilder {
               ),
               child: hasMedia
                   ? ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.network(
-                  cert.mediaUrls!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Icon(
-                    categoryIcon,
-                    size: 90,
-                    color: AppColors.primary,
-                  ),
-                ),
-              )
+                      borderRadius: BorderRadius.circular(20),
+                      child: Image.network(
+                        cert.mediaUrls!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Icon(
+                          categoryIcon,
+                          size: 90,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    )
                   : Icon(
-                categoryIcon,
-                size: 90,
-                color: AppColors.primary,
-              ),
+                      categoryIcon,
+                      size: 90,
+                      color: AppColors.primary,
+                    ),
             ),
             const SizedBox(height: 32),
             Text(
@@ -283,22 +280,22 @@ class HighlightStoryBuilder {
               ),
               child: hasMedia
                   ? ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.network(
-                  pub.mediaUrls!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Icon(
-                    categoryIcon,
-                    size: 90,
-                    color: AppColors.primary,
-                  ),
-                ),
-              )
+                      borderRadius: BorderRadius.circular(20),
+                      child: Image.network(
+                        pub.mediaUrls!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Icon(
+                          categoryIcon,
+                          size: 90,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    )
                   : Icon(
-                categoryIcon,
-                size: 90,
-                color: AppColors.primary,
-              ),
+                      categoryIcon,
+                      size: 90,
+                      color: AppColors.primary,
+                    ),
             ),
             const SizedBox(height: 32),
             Text(
@@ -327,8 +324,9 @@ class HighlightStoryBuilder {
   }
 
   Widget _buildExperienceStory(ExperienceModel exp) {
-    final duration = '${_getMonthName(exp.startMonth)} ${exp.startYear} - ${exp.isCurrentRole ? 'Present' : '${_getMonthName(exp.endMonth)} ${exp.endYear}'}';
-    final hasMedia = exp.mediaUrls != null && exp.mediaUrls!.isNotEmpty;
+    final duration =
+        '${exp.startMonth ?? ''} ${exp.startYear ?? ''} - ${exp.currentlyWorking ? 'Present' : '${exp.endMonth ?? ''} ${exp.endYear ?? ''}'}';
+    final hasMedia = exp.media.isNotEmpty;
 
     return Center(
       child: Padding(
@@ -352,22 +350,22 @@ class HighlightStoryBuilder {
               ),
               child: hasMedia
                   ? ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.network(
-                  exp.mediaUrls!.first,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Icon(
-                    categoryIcon,
-                    size: 90,
-                    color: AppColors.primary,
-                  ),
-                ),
-              )
+                      borderRadius: BorderRadius.circular(20),
+                      child: Image.network(
+                        exp.media.first,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Icon(
+                          categoryIcon,
+                          size: 90,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    )
                   : Icon(
-                categoryIcon,
-                size: 90,
-                color: AppColors.primary,
-              ),
+                      categoryIcon,
+                      size: 90,
+                      color: AppColors.primary,
+                    ),
             ),
             const SizedBox(height: 32),
             Text(
@@ -416,11 +414,11 @@ class HighlightStoryBuilder {
   Widget _buildProjectStory(ProjectModel project) {
     print('Projects count: ${project}');
     final duration = project.startYear != null
-        ? '${_getMonthName(project.startMonth)} ${project.startYear} '
-        '- ${project.isCurrentlyWorking ? 'Present' : '${_getMonthName(project.endMonth)} ${project.endYear}'}'
+        ? '${project.startMonth ?? ''} ${project.startYear!} '
+            '- ${project.currentlyWorking ? 'Present' : '${project.endMonth ?? ''} ${project.endYear ?? ''}'}'
         : 'Ongoing';
 
-    final hasMedia = project.mediaUrls != null && project.mediaUrls!.isNotEmpty;
+    final hasMedia = project.media.isNotEmpty;
 
     return Center(
       child: Padding(
@@ -444,26 +442,26 @@ class HighlightStoryBuilder {
               ),
               child: hasMedia
                   ? ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.network(
-                  project.mediaUrls!.first,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Icon(
-                    categoryIcon,
-                    size: 90,
-                    color: AppColors.primary,
-                  ),
-                ),
-              )
+                      borderRadius: BorderRadius.circular(20),
+                      child: Image.network(
+                        project.media.first,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Icon(
+                          categoryIcon,
+                          size: 90,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    )
                   : Icon(
-                categoryIcon,
-                size: 90,
-                color: AppColors.primary,
-              ),
+                      categoryIcon,
+                      size: 90,
+                      color: AppColors.primary,
+                    ),
             ),
             const SizedBox(height: 32),
             Text(
-              project.name,
+              project.title,
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
                 fontSize: 28,
@@ -492,14 +490,15 @@ class HighlightStoryBuilder {
                 color: Colors.white60,
               ),
             ),
-            if (project.projectUrl != null) ...[
+            if (project.url != null) ...[
               const SizedBox(height: 20),
               GestureDetector(
                 onTap: () {
                   // Open URL
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(30),
@@ -527,5 +526,4 @@ class HighlightStoryBuilder {
       ),
     );
   }
-
 }

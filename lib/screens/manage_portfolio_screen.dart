@@ -4,6 +4,7 @@ import '../providers/portfolio_provider.dart';
 import '../utils/colors.dart';
 import '../utils/text_styles.dart';
 import '../models/portfolio_model.dart';
+import '../providers/user_provider.dart';
 
 class ManagePortfoliosScreen extends ConsumerWidget {
   const ManagePortfoliosScreen({super.key});
@@ -11,6 +12,13 @@ class ManagePortfoliosScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final portfolios = ref.watch(portfolioListProvider);
+    final currentUser = ref.watch(currentUserProvider);
+
+    if (currentUser == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -38,8 +46,10 @@ class ManagePortfoliosScreen extends ConsumerWidget {
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final portfolio = portfolios[index];
+          final isDefault = currentUser.defaultRoleId == portfolio.id;
           return _PortfolioManageCard(
             portfolio: portfolio,
+            isDefault: isDefault,
             onEdit: () {
               _showEditPortfolioDialog(context, ref, portfolio);
             },
@@ -47,10 +57,9 @@ class ManagePortfoliosScreen extends ConsumerWidget {
               _showDeleteConfirmation(context, ref, portfolio.id);
             },
             onSetDefault: () {
-              ref.read(portfolioListProvider.notifier).setDefaultPortfolio(portfolio.id);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${portfolio.name} set as default')),
-              );
+              ref
+                  .read(portfolioListProvider.notifier)
+                  .setDefaultPortfolio(portfolio.id);
             },
           );
         },
@@ -83,7 +92,8 @@ class ManagePortfoliosScreen extends ConsumerWidget {
                 // Add portfolio logic here
                 Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Portfolio added successfully!')),
+                  const SnackBar(
+                      content: Text('Portfolio added successfully!')),
                 );
               }
             },
@@ -94,8 +104,9 @@ class ManagePortfoliosScreen extends ConsumerWidget {
     );
   }
 
-  void _showEditPortfolioDialog(BuildContext context, WidgetRef ref, PortfolioModel portfolio) {
-    final nameController = TextEditingController(text: portfolio.name);
+  void _showEditPortfolioDialog(
+      BuildContext context, WidgetRef ref, PortfolioModel portfolio) {
+    final nameController = TextEditingController(text: portfolio.title);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -118,7 +129,8 @@ class ManagePortfoliosScreen extends ConsumerWidget {
                 // Update portfolio logic here
                 Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Portfolio updated successfully!')),
+                  const SnackBar(
+                      content: Text('Portfolio updated successfully!')),
                 );
               }
             },
@@ -129,7 +141,8 @@ class ManagePortfoliosScreen extends ConsumerWidget {
     );
   }
 
-  void _showDeleteConfirmation(BuildContext context, WidgetRef ref, String portfolioId) {
+  void _showDeleteConfirmation(
+      BuildContext context, WidgetRef ref, String portfolioId) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -165,12 +178,14 @@ class ManagePortfoliosScreen extends ConsumerWidget {
 
 class _PortfolioManageCard extends StatelessWidget {
   final PortfolioModel portfolio;
+  final bool isDefault;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onSetDefault;
 
   const _PortfolioManageCard({
     required this.portfolio,
+    required this.isDefault,
     required this.onEdit,
     required this.onDelete,
     required this.onSetDefault,
@@ -183,9 +198,8 @@ class _PortfolioManageCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: portfolio.isDefault
-            ? Border.all(color: AppColors.primary, width: 2)
-            : null,
+        border:
+            isDefault ? Border.all(color: AppColors.primary, width: 2) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,13 +213,14 @@ class _PortfolioManageCard extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          portfolio.name,
+                          portfolio.title,
                           style: AppTextStyles.h3.copyWith(fontSize: 16),
                         ),
-                        if (portfolio.isDefault) ...[
+                        if (isDefault) ...[
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
                               color: AppColors.lightGreen,
                               borderRadius: BorderRadius.circular(12),
@@ -223,8 +238,9 @@ class _PortfolioManageCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${portfolio.itemsCount} items',
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                      '${portfolio.projectIds.length + portfolio.educationIds.length + portfolio.experienceIds.length} items',
+                      style: AppTextStyles.bodySmall
+                          .copyWith(color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -254,7 +270,7 @@ class _PortfolioManageCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (!portfolio.isDefault)
+                  if (!isDefault)
                     const PopupMenuItem(
                       value: 'default',
                       child: Row(
@@ -271,7 +287,8 @@ class _PortfolioManageCard extends StatelessWidget {
                       children: [
                         Icon(Icons.delete, size: 20, color: AppColors.error),
                         SizedBox(width: 12),
-                        Text('Delete', style: TextStyle(color: AppColors.error)),
+                        Text('Delete',
+                            style: TextStyle(color: AppColors.error)),
                       ],
                     ),
                   ),

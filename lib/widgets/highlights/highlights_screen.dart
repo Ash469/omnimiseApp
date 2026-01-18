@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../models/education_model.dart';
-import '../../models/experience_model.dart';
-import '../../models/project_model.dart';
-import '../../models/skill_cert_publica_model.dart';
+
 import '../../utils/colors.dart';
-import '../month_year_picker.dart';
+
 import 'highlight_story_builder.dart';
 
 class HighlightsScreen extends StatefulWidget {
@@ -35,17 +32,16 @@ class _HighlightsScreenState extends State<HighlightsScreen>
     super.initState();
     storyBuilder = HighlightStoryBuilder(
       categoryIcon: widget.categoryIcon,
-      getMonthName: getMonthName,
     );
     _pageController = PageController();
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 5),
     )..addStatusListener((status) {
-      if (status == AnimationStatus.completed) {
-        _next();
-      }
-    });
+        if (status == AnimationStatus.completed) {
+          _next();
+        }
+      });
     _animationController.forward();
   }
 
@@ -113,7 +109,6 @@ class _HighlightsScreenState extends State<HighlightsScreen>
                 itemBuilder: (_, index) {
                   return storyBuilder.build(widget.items[index]);
                 },
-
               ),
             ),
 
@@ -143,10 +138,11 @@ class _HighlightsScreenState extends State<HighlightsScreen>
                         value: index < _currentIndex
                             ? 1
                             : index == _currentIndex
-                            ? _animationController.value
-                            : 0,
+                                ? _animationController.value
+                                : 0,
                         backgroundColor: Colors.white24,
-                        valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                        valueColor:
+                            const AlwaysStoppedAnimation<Color>(Colors.white),
                       );
                     },
                   ),
@@ -161,7 +157,8 @@ class _HighlightsScreenState extends State<HighlightsScreen>
             children: [
               const CircleAvatar(
                 radius: 18,
-                backgroundImage: NetworkImage('https://i.pravatar.cc/100?img=5'),
+                backgroundImage:
+                    NetworkImage('https://i.pravatar.cc/100?img=5'),
               ),
               const SizedBox(width: 10),
               Expanded(

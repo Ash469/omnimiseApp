@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:omnimise_app/screens/profile_screen.dart';
-import 'package:omnimise_app/screens/public_profile_view_screen.dart';
+import 'package:omnimise/screens/profile_screen.dart';
+import 'package:omnimise/screens/public_profile_view_screen.dart';
 import '../utils/colors.dart';
 import '../widgets/custom_bottom_nav_bar.dart';
 

@@ -1,24 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:omnimise_app/screens/profile_screen.dart';
-import 'package:omnimise_app/screens/search_screen.dart';
-import 'package:omnimise_app/widgets/profile_screen/project_card.dart';
+import 'package:omnimise/screens/profile_screen.dart';
+import 'package:omnimise/screens/search_screen.dart';
 import '../models/user_model.dart';
-import '../models/post_model.dart';
+
 import '../models/experience_model.dart';
 import '../models/education_model.dart';
 import '../models/project_model.dart';
+import '../providers/education_provider.dart';
+import '../providers/experience_provider.dart';
+import '../providers/project_provider.dart';
 import '../providers/user_provider.dart';
-import '../data/dummy_data.dart';
+
 import '../utils/colors.dart';
 import '../widgets/chat_screen.dart';
 import '../widgets/custom_bottom_nav_bar.dart';
 import '../widgets/highlights/highlights_screen.dart';
-import '../widgets/month_year_picker.dart';
+
 import '../widgets/posts/full_screen_image_viewer.dart';
-import '../widgets/posts/post_detail_screen.dart';
 import '../widgets/public_profile/view_toggle.dart';
+
+final List<String> _dummySkills = [
+  'Flutter',
+  'Dart',
+  'Firebase',
+  'UI/UX Design',
+  'Mobile App Development',
+  'Git',
+  'Agile',
+  'Figma'
+];
+
+final List<String> _dummyCerts = [
+  'Google Associate Android Developer',
+  'AWS Certified Cloud Practitioner'
+];
+
+final List<String> _dummyPubs = [
+  'Optimizing Flutter Performance (Medium)',
+  'State Management in 2024 (Dev.to)'
+];
 
 class PublicProfileViewScreen extends ConsumerStatefulWidget {
   const PublicProfileViewScreen({Key? key}) : super(key: key);
@@ -32,8 +54,6 @@ class _PublicProfileViewScreenState
     extends ConsumerState<PublicProfileViewScreen> {
   int _currentIndex = 0;
   int _selectedTab = 0; // 0=POSTS, 1=EXPERIENCE, 2=PROJECTS, 3=EDUCATION
-  late TabController _tabController;
-
 
   // @override
   // void initState() {
@@ -51,6 +71,16 @@ class _PublicProfileViewScreenState
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
     final isSocialViewSelected = ref.watch(viewModeProvider);
+    final experiences = ref.watch(experienceListProvider);
+    final projects = ref.watch(projectListProvider);
+    final educations = ref.watch(educationListProvider);
+
+    if (user == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.background,
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -67,14 +97,16 @@ class _PublicProfileViewScreenState
                     const SizedBox(height: 8),
                     if (!isSocialViewSelected) ViewToggle(),
                     if (!isSocialViewSelected) const SizedBox(height: 10),
-                    if (!isSocialViewSelected) _buildCategoryIcons(),
+                    if (!isSocialViewSelected)
+                      _buildCategoryIcons(educations, experiences, projects),
                     if (isSocialViewSelected) const SizedBox(height: 5),
-                    if (isSocialViewSelected) _buildCategoryIcons(),
+                    if (isSocialViewSelected)
+                      _buildCategoryIcons(educations, experiences, projects),
                     Divider(color: Color(0x71ACA8A8)),
                     const SizedBox(height: 5),
                     _buildTabBar(),
                     const SizedBox(height: 16),
-                    _buildTabContent(),
+                    _buildTabContent(educations, experiences, projects),
                     const SizedBox(height: 60),
                   ],
                 ),
@@ -216,7 +248,7 @@ class _PublicProfileViewScreenState
                       children: [
                         Flexible(
                           child: Text(
-                            user.fullName,
+                            user.name,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.inter(
                               fontSize: 22,
@@ -234,9 +266,8 @@ class _PublicProfileViewScreenState
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(user.title ?? 'no title',
-                        style: GoogleFonts.inter(
-                            fontSize: 14, color: AppColors.textSecondary)),
+                    // Note: title and bio fields removed from UserModel
+                    // Backend doesn't have these fields anymore
                   ],
                 ),
               ),
@@ -258,18 +289,9 @@ class _PublicProfileViewScreenState
             ],
           ),
           const SizedBox(height: 10),
-          Text(user.bio ?? 'No bio',
-              style: GoogleFonts.inter(
-                  fontSize: 14, color: AppColors.textPrimary, height: 1.5)),
+          // Note: bio and portfolioUrl fields removed from UserModel
+          // Backend doesn't have these fields anymore
           const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(user.portfolioUrl ?? 'No portfolioUrl',
-                style: GoogleFonts.inter(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.primary)),
-          ),
         ],
       ),
     );
@@ -354,25 +376,44 @@ class _PublicProfileViewScreenState
   //   );
   // }
 
-  Widget _buildCategoryIcons() {
+  Widget _buildCategoryIcons(List<EducationModel> educations,
+      List<ExperienceModel> experiences, List<ProjectModel> projects) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _buildCategoryIcon(Icons.school, 'Education',
-                    () => _showHighlights(context, 'Education')),
-            _buildCategoryIcon(Icons.work_outline, 'Experience',
-                    () => _showHighlights(context, 'Experience')),
-            _buildCategoryIcon(Icons.person_pin_outlined, 'Projects',
-                    () => _showHighlights(context, 'Projects')),
-            _buildCategoryIcon(Icons.star_border, 'Skills',
-                    () => _showHighlights(context, 'Skills')),
-            _buildCategoryIcon(Icons.workspace_premium_outlined, 'Certs',
-                    () => _showHighlights(context, 'Certs')),
-            _buildCategoryIcon(Icons.public, 'Pub',
-                    () => _showHighlights(context, 'Publications')),
+            _buildCategoryIcon(
+                Icons.school,
+                'Education',
+                () => _showHighlights(
+                    context, 'Education', educations, experiences, projects)),
+            _buildCategoryIcon(
+                Icons.work_outline,
+                'Experience',
+                () => _showHighlights(
+                    context, 'Experience', educations, experiences, projects)),
+            _buildCategoryIcon(
+                Icons.person_pin_outlined,
+                'Projects',
+                () => _showHighlights(
+                    context, 'Projects', educations, experiences, projects)),
+            _buildCategoryIcon(
+                Icons.star_border,
+                'Skills',
+                () => _showHighlights(
+                    context, 'Skills', educations, experiences, projects)),
+            _buildCategoryIcon(
+                Icons.workspace_premium_outlined,
+                'Certs',
+                () => _showHighlights(
+                    context, 'Certs', educations, experiences, projects)),
+            _buildCategoryIcon(
+                Icons.public,
+                'Pub',
+                () => _showHighlights(context, 'Publications', educations,
+                    experiences, projects)),
           ],
         ),
       ),
@@ -417,10 +458,9 @@ class _PublicProfileViewScreenState
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildTab(Icons.grid_view, 'POSTS', 0),
-          _buildTab(Icons.work_outline, 'EXPERIENCE', 1),
-          _buildTab(Icons.perm_contact_cal_sharp, 'PROJECTS', 2),
-          _buildTab(Icons.school, 'EDUCATION', 3),
+          _buildTab(Icons.work_outline, 'EXPERIENCE', 0),
+          _buildTab(Icons.perm_contact_cal_sharp, 'PROJECTS', 1),
+          _buildTab(Icons.school, 'EDUCATION', 2),
         ],
       ),
     );
@@ -441,7 +481,7 @@ class _PublicProfileViewScreenState
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color:
-                  isActive ? AppColors.primary : AppColors.textSecondary)),
+                      isActive ? AppColors.primary : AppColors.textSecondary)),
           if (isActive)
             Container(
                 margin: const EdgeInsets.only(top: 4),
@@ -453,73 +493,21 @@ class _PublicProfileViewScreenState
     );
   }
 
-  Widget _buildTabContent() {
+  Widget _buildTabContent(List<EducationModel> educations,
+      List<ExperienceModel> experiences, List<ProjectModel> projects) {
     switch (_selectedTab) {
       case 0:
-        return _buildPortfolioGrid();
+        return _buildExperienceTab(experiences);
       case 1:
-        return _buildExperienceTab();
+        return _buildProjectsTab(projects);
       case 2:
-        return _buildProjectsTab();
-      case 3:
-        return _buildEducationTab();
+        return _buildEducationTab(educations);
       default:
-        return _buildPortfolioGrid();
+        return _buildExperienceTab(experiences);
     }
   }
 
-  Widget _buildPortfolioGrid() {
-    final posts = DummyData().dummyPosts;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3, crossAxisSpacing: 8, mainAxisSpacing: 8),
-        itemCount: posts.length,
-        itemBuilder: (context, index) {
-          final post = posts[index];
-          return GestureDetector(
-            onTap: () => _showPostDetail(context, index),
-            child: Container(
-              decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: AppColors.cardBackground),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.network(post.imageUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) =>
-                            Container(color: AppColors.lightGreen)),
-                    if (index % 3 == 2)
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(
-                              color: Colors.white, shape: BoxShape.circle),
-                          child: const Icon(Icons.check_circle,
-                              color: AppColors.primary, size: 16),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildExperienceTab() {
-    final experiences = DummyData.experiences;
-
+  Widget _buildExperienceTab(List<ExperienceModel> experiences) {
     if (experiences.isEmpty) {
       return Center(
         child: Padding(
@@ -544,8 +532,8 @@ class _PublicProfileViewScreenState
   }
 
   Widget _buildExperienceCard(ExperienceModel exp) {
-    final duration = '${getMonthName(exp.startMonth)} ${exp.startYear} -'
-        ' ${exp.isCurrentRole ? 'Present' : '${getMonthName(exp.endMonth)} ${exp.endYear}'}';
+    final duration = '${exp.startMonth ?? ''} ${exp.startYear ?? ''} -'
+        ' ${exp.currentlyWorking ? 'Present' : '${exp.endMonth ?? ''} ${exp.endYear ?? ''}'}';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -657,9 +645,7 @@ class _PublicProfileViewScreenState
     );
   }
 
-  Widget _buildProjectsTab() {
-    final projects = DummyData.projects;
-
+  Widget _buildProjectsTab(List<ProjectModel> projects) {
     if (projects.isEmpty) {
       return Center(
         child: Padding(
@@ -678,14 +664,15 @@ class _PublicProfileViewScreenState
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
-        children: projects.map((project) => _buildProjectCard(project)).toList(),
+        children:
+            projects.map((project) => _buildProjectCard(project)).toList(),
       ),
     );
   }
 
   Widget _buildProjectCard(ProjectModel project) {
     final duration = project.startYear != null
-        ? '${getMonthName(project.startMonth)} ${project.startYear} - ${project.isCurrentlyWorking ? 'Present' : '${getMonthName(project.endMonth)} ${project.endYear}'}'
+        ? '${project.startMonth ?? ''} ${project.startYear!} - ${project.currentlyWorking ? 'Present' : '${project.endMonth ?? ''} ${project.endYear ?? ''}'}'
         : 'Ongoing';
 
     return Container(
@@ -721,7 +708,7 @@ class _PublicProfileViewScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      project.name,
+                      project.title,
                       style: GoogleFonts.inter(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -752,12 +739,12 @@ class _PublicProfileViewScreenState
               ),
             ),
           ],
-          if (project.techStack.isNotEmpty) ...[
+          if (project.skills.isNotEmpty) ...[
             const SizedBox(height: 12),
             Wrap(
               spacing: 6,
               runSpacing: 6,
-              children: project.techStack.map((tech) {
+              children: project.skills.map((tech) {
                 return Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -779,7 +766,7 @@ class _PublicProfileViewScreenState
               }).toList(),
             ),
           ],
-          if (project.projectUrl != null) ...[
+          if (project.url != null) ...[
             const SizedBox(height: 12),
             GestureDetector(
               onTap: () {
@@ -794,7 +781,7 @@ class _PublicProfileViewScreenState
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    project.projectUrl!,
+                    project.url!,
                     style: GoogleFonts.inter(
                       fontSize: 13,
                       color: AppColors.primary,
@@ -810,9 +797,7 @@ class _PublicProfileViewScreenState
     );
   }
 
-  Widget _buildEducationTab() {
-    final educations = DummyData.educations;
-
+  Widget _buildEducationTab(List<EducationModel> educations) {
     if (educations.isEmpty) {
       return Center(
         child: Padding(
@@ -837,7 +822,8 @@ class _PublicProfileViewScreenState
   }
 
   Widget _buildEducationCard(EducationModel edu) {
-    final duration = '${getMonthName(edu.startMonth)} ${edu.startYear} - ${edu.endMonth != null ? '${getMonthName(edu.endMonth)} ${edu.endYear}' : 'Present'}';
+    final duration =
+        '${edu.startMonth ?? ''} ${edu.startYear ?? ''} - ${edu.endMonth != null ? '${edu.endMonth ?? ''} ${edu.endYear ?? ''}' : 'Present'}';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -962,37 +948,39 @@ class _PublicProfileViewScreenState
     );
   }
 
-
-
-  void _showHighlights(BuildContext context, String category) {
+  void _showHighlights(
+      BuildContext context,
+      String category,
+      List<EducationModel> educations,
+      List<ExperienceModel> experiences,
+      List<ProjectModel> projects) {
     List<dynamic> items = [];
     IconData categoryIcon = Icons.school;
 
     switch (category) {
       case 'Education':
-        items = DummyData.educations;
+        items = educations;
         categoryIcon = Icons.school;
         break;
       case 'Experience':
-        items = DummyData.experiences;
+        items = experiences;
         categoryIcon = Icons.work_outline;
         break;
       case 'Skills':
-        items = DummyData.skills;
-        DummyData.currentUser.bio != null ? [DummyData.currentUser] : [];
+        items = _dummySkills; // Skills not migrated
         categoryIcon = Icons.star_border;
         break;
       case 'Projects':
-        items = DummyData.projects;
+        items = projects;
         categoryIcon = Icons.code;
         break;
       case 'Certs':
-        items = DummyData.certifications;
+        items = _dummyCerts; // Certs not migrated
         categoryIcon = Icons.workspace_premium_outlined;
         break;
       case 'Publications':
       case 'Pub':
-        items = DummyData.publications;
+        items = _dummyPubs; // Pubs not migrated
         categoryIcon = Icons.public;
         break;
     }
@@ -1017,14 +1005,6 @@ class _PublicProfileViewScreenState
         ),
       ),
     );
-  }
-
-  void _showPostDetail(BuildContext context, int index) {
-    Navigator.push(
-        context,
-        MaterialPageRoute(
-            builder: (_) => PostDetailScreen(
-                initialIndex: index, posts: DummyData().dummyPosts)));
   }
 
   void _showFullScreenImage(BuildContext context, String imageUrl) {

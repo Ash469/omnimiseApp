@@ -13,7 +13,8 @@ class EditEducationScreen extends ConsumerStatefulWidget {
   const EditEducationScreen({super.key, required this.education});
 
   @override
-  ConsumerState<EditEducationScreen> createState() => _EditEducationScreenState();
+  ConsumerState<EditEducationScreen> createState() =>
+      _EditEducationScreenState();
 }
 
 class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
@@ -24,20 +25,25 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
   late TextEditingController _activitiesController;
   late TextEditingController _descriptionController;
 
-  late int? _startMonth;
-  late int? _startYear;
-  late int? _endMonth;
-  late int? _endYear;
+  late String? _startMonth;
+  late String? _startYear;
+  late String? _endMonth;
+  late String? _endYear;
 
   @override
   void initState() {
     super.initState();
     _schoolController = TextEditingController(text: widget.education.school);
-    _degreeController = TextEditingController(text: widget.education.degree ?? '');
-    _fieldController = TextEditingController(text: widget.education.fieldOfStudy ?? '');
-    _gradeController = TextEditingController(text: widget.education.grade ?? '');
-    _activitiesController = TextEditingController(text: widget.education.activities ?? '');
-    _descriptionController = TextEditingController(text: widget.education.description ?? '');
+    _degreeController =
+        TextEditingController(text: widget.education.degree ?? '');
+    _fieldController =
+        TextEditingController(text: widget.education.fieldOfStudy ?? '');
+    _gradeController =
+        TextEditingController(text: widget.education.grade ?? '');
+    _activitiesController =
+        TextEditingController(text: widget.education.activities ?? '');
+    _descriptionController =
+        TextEditingController(text: widget.education.description ?? '');
 
     _startMonth = widget.education.startMonth;
     _startYear = widget.education.startYear;
@@ -62,16 +68,25 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
       userId: widget.education.userId,
       school: _schoolController.text,
       degree: _degreeController.text.isNotEmpty ? _degreeController.text : null,
-      fieldOfStudy: _fieldController.text.isNotEmpty ? _fieldController.text : null,
+      fieldOfStudy:
+          _fieldController.text.isNotEmpty ? _fieldController.text : null,
       grade: _gradeController.text.isNotEmpty ? _gradeController.text : null,
       startMonth: _startMonth,
-      startYear: _startYear ?? DateTime.now().year,
+      startYear: _startYear ?? DateTime.now().year.toString(),
       endMonth: _endMonth,
       endYear: _endYear,
-      activities: _activitiesController.text.isNotEmpty ? _activitiesController.text : null,
-      description: _descriptionController.text.isNotEmpty ? _descriptionController.text : null,
+      activities: _activitiesController.text.isNotEmpty
+          ? _activitiesController.text
+          : null,
+      description: _descriptionController.text.isNotEmpty
+          ? _descriptionController.text
+          : null,
       skills: widget.education.skills,
-      notifyNetwork: widget.education.notifyNetwork,
+      media: widget.education.media,
+      roleTag: widget.education.roleTag,
+      verificationStatus: widget.education.verificationStatus,
+      isVisible: widget.education.isVisible,
+      logo: widget.education.logo,
       createdAt: widget.education.createdAt,
       updatedAt: DateTime.now(),
     );
@@ -92,7 +107,8 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Delete Education?', style: AppTextStyles.h3),
-        content: Text('This action cannot be undone.', style: AppTextStyles.bodyMedium),
+        content: Text('This action cannot be undone.',
+            style: AppTextStyles.bodyMedium),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -100,7 +116,9 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
           ),
           TextButton(
             onPressed: () {
-              ref.read(educationListProvider.notifier).deleteEducation(widget.education.id);
+              ref
+                  .read(educationListProvider.notifier)
+                  .deleteEducation(widget.education.id);
               Navigator.pop(context);
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
@@ -143,8 +161,10 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
               style: TextButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20)),
               ),
               child: Text('Save', style: AppTextStyles.button),
             ),
@@ -162,32 +182,30 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
               required: true,
             ),
             const SizedBox(height: 16),
-
             CustomTextField(
               label: 'Degree',
               controller: _degreeController,
             ),
             const SizedBox(height: 16),
-
             CustomTextField(
               label: 'Field of Study',
               controller: _fieldController,
             ),
             const SizedBox(height: 16),
-
             CustomTextField(
               label: 'Grade/GPA',
               controller: _gradeController,
             ),
             const SizedBox(height: 16),
-
             Row(
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Start Year', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
+                      Text('Start Year',
+                          style: AppTextStyles.bodyMedium
+                              .copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
                       YearDropdown(
                         value: _startYear,
@@ -201,7 +219,9 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Graduation Year', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
+                      Text('Graduation Year',
+                          style: AppTextStyles.bodyMedium
+                              .copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
                       YearDropdown(
                         value: _endYear,
@@ -213,7 +233,6 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
               ],
             ),
             const SizedBox(height: 16),
-
             CustomTextField(
               label: 'Activities and societies',
               controller: _activitiesController,
@@ -221,7 +240,6 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
               maxLength: 500,
             ),
             const SizedBox(height: 16),
-
             CustomTextField(
               label: 'Description',
               controller: _descriptionController,

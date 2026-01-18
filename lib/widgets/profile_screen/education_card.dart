@@ -8,35 +8,39 @@ class EducationCard extends StatefulWidget {
   final EducationModel education;
   final VoidCallback? onTap;
 
-  const EducationCard({super.key,
+  const EducationCard({
+    super.key,
     required this.education,
-    this.onTap,});
+    this.onTap,
+  });
 
   @override
   State<EducationCard> createState() => _EducationCardState();
 }
 
 class _EducationCardState extends State<EducationCard> {
-
   bool isVisible = true;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: widget.onTap ?? () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => EditEducationScreen(education: widget.education),
-          ),
-        );
-      },
+      onTap: widget.onTap ??
+          () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    EditEducationScreen(education: widget.education),
+              ),
+            );
+          },
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border.withOpacity(0.5), width: 1),
+          border:
+              Border.all(color: AppColors.border.withOpacity(0.5), width: 1),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,7 +53,8 @@ class _EducationCardState extends State<EducationCard> {
                 color: AppColors.lightGreen,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.school, color: AppColors.primary, size: 24),
+              child:
+                  const Icon(Icons.school, color: AppColors.primary, size: 24),
             ),
             const SizedBox(width: 12),
             // Education Details
@@ -59,13 +64,14 @@ class _EducationCardState extends State<EducationCard> {
                 children: [
                   Text(
                     widget.education.school,
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 15,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  if (widget.education.degree != null || widget.education.fieldOfStudy != null) ...[
+                  if (widget.education.degree != null ||
+                      widget.education.fieldOfStudy != null) ...[
                     Text(
                       [widget.education.degree, widget.education.fieldOfStudy]
                           .where((e) => e != null && e.isNotEmpty)
@@ -79,7 +85,8 @@ class _EducationCardState extends State<EducationCard> {
                   ],
                   const SizedBox(height: 4),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppColors.lightGreen,
                       borderRadius: BorderRadius.circular(4),
@@ -108,9 +115,7 @@ class _EducationCardState extends State<EducationCard> {
                     ? Icons.remove_red_eye_outlined
                     : Icons.visibility_off_outlined,
                 size: 18,
-                color: isVisible
-                    ? AppColors.primary
-                    : AppColors.iconGray,
+                color: isVisible ? AppColors.primary : AppColors.iconGray,
               ),
             ),
           ],
@@ -119,4 +124,3 @@ class _EducationCardState extends State<EducationCard> {
     );
   }
 }
-

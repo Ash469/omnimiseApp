@@ -8,9 +8,11 @@ class ProjectCard extends StatefulWidget {
   final ProjectModel project;
   final bool isSelected;
 
-  const ProjectCard({super.key,
+  const ProjectCard({
+    super.key,
     required this.project,
-    this.isSelected = false,});
+    this.isSelected = false,
+  });
 
   @override
   State<ProjectCard> createState() => _ProjectCardState();
@@ -21,9 +23,9 @@ class _ProjectCardState extends State<ProjectCard> {
 
   String _formatDateRange() {
     if (widget.project.startYear == null) return '';
-    final start = widget.project.startYear.toString();
-    if (widget.project.isCurrentlyWorking) return '$start — Present';
-    final end = widget.project.endYear?.toString() ?? '';
+    final start = widget.project.startYear!;
+    if (widget.project.currentlyWorking) return '$start — Present';
+    final end = widget.project.endYear ?? '';
     return end.isNotEmpty ? '$start — $end' : start;
   }
 
@@ -76,7 +78,7 @@ class _ProjectCardState extends State<ProjectCard> {
                 ),
 
                 /// VERIFIED
-                if (widget.project.portfolioHighlight)
+                if (widget.project.verificationStatus == 'Approved')
                   Positioned(
                     top: 10,
                     left: 10,
@@ -113,13 +115,10 @@ class _ProjectCardState extends State<ProjectCard> {
                           ? Icons.remove_red_eye_outlined
                           : Icons.visibility_off_outlined,
                       size: 18,
-                      color: isVisible
-                          ? AppColors.primary
-                          : AppColors.iconGray,
+                      color: isVisible ? AppColors.primary : AppColors.iconGray,
                     ),
                   ),
                 ),
-
               ],
             ),
 
@@ -130,7 +129,7 @@ class _ProjectCardState extends State<ProjectCard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    widget.project.name,
+                    widget.project.title,
                     style: AppTextStyles.bodyMedium.copyWith(
                       fontWeight: FontWeight.w600,
                       fontSize: 14,

@@ -1,39 +1,68 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/portfolio_model.dart';
-import '../models/education_model.dart';
-import '../models/experience_model.dart';
-import '../models/project_model.dart';
-import '../models/integration_model.dart';
-import '../data/dummy_data.dart';
+import '../services/api_service.dart';
+import 'auth_provider.dart';
 
 // Portfolio Provider
-final portfolioListProvider = StateNotifierProvider<PortfolioListNotifier, List<PortfolioModel>>((ref) {
-  return PortfolioListNotifier();
+final portfolioListProvider =
+    StateNotifierProvider<PortfolioListNotifier, List<PortfolioModel>>((ref) {
+  final user = ref.watch(authProvider);
+  final notifier = PortfolioListNotifier();
+  if (user != null) {
+    notifier.fetchPortfolios();
+  }
+  return notifier;
 });
 
 class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
-  PortfolioListNotifier() : super(DummyData.portfolios);
+  final ApiService _api = ApiService();
 
-  void addPortfolio(PortfolioModel portfolio) {
-    state = [...state, portfolio];
+  PortfolioListNotifier() : super([]);
+
+  Future<void> fetchPortfolios() async {
+    try {
+      final list = await _api.getPortfolioRoles();
+      state = list;
+    } catch (e) {
+      // print('Error fetching portfolios: $e');
+    }
   }
 
-  void setDefaultPortfolio(String portfolioId) {
-    state = [
-      for (final portfolio in state)
-        portfolio.copyWith(isDefault: portfolio.id == portfolioId)
-    ];
+  Future<void> addPortfolio(PortfolioModel portfolio) async {
+    try {
+      final newPort = await _api.createPortfolioRole(portfolio.toJson());
+      state = [...state, newPort];
+    } catch (e) {
+      rethrow;
+    }
   }
 
-  void updatePortfolio(PortfolioModel updatedPortfolio) {
-    state = [
-      for (final portfolio in state)
-        if (portfolio.id == updatedPortfolio.id) updatedPortfolio else portfolio
-    ];
+  Future<void> setDefaultPortfolio(String portfolioId) async {
+    //to do
   }
 
-  void deletePortfolio(String portfolioId) {
-    state = state.where((portfolio) => portfolio.id != portfolioId).toList();
+  Future<void> updatePortfolio(PortfolioModel updatedPortfolio) async {
+    try {
+      await _api.updatePortfolioRole(
+          updatedPortfolio.id, updatedPortfolio.toJson());
+      state = [
+        for (final portfolio in state)
+          if (portfolio.id == updatedPortfolio.id)
+            updatedPortfolio
+          else
+            portfolio
+      ];
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> deletePortfolio(String portfolioId) async {
+    try {
+      await _api.deletePortfolioRole(portfolioId);
+      state = state.where((portfolio) => portfolio.id != portfolioId).toList();
+    } catch (e) {
+      rethrow;
+    }
   }
 }
-

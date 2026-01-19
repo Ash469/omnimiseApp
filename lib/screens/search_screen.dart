@@ -7,10 +7,11 @@ import 'package:omnimise/screens/public_portfolio_screen.dart';
 import 'dart:async';
 import 'package:omnimise/screens/verification_screen.dart';
 import 'package:omnimise/screens/organization_screen.dart';
-import '../models/user_model.dart';
 import '../utils/colors.dart';
 import '../widgets/custom_bottom_nav_bar.dart';
 import '../providers/service_providers.dart';
+import 'package:omnimise/widgets/custom_app_bar.dart';
+import 'public_org_profile_screen.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({Key? key}) : super(key: key);
@@ -22,7 +23,7 @@ class SearchScreen extends ConsumerStatefulWidget {
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final TextEditingController _searchController = TextEditingController();
   int _currentIndex = 1; // Search tab index
-  List<UserModel> _searchResults = [];
+  List<Map<String, dynamic>> _searchResults = [];
   bool _isSearching = false;
   bool _isLoading = false;
   Timer? _debounce;
@@ -53,7 +54,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       });
 
       try {
-        final results = await ref.read(apiServiceProvider).searchUsers(query);
+        final results = await ref.read(apiServiceProvider).globalSearch(query);
         setState(() {
           _searchResults = results;
           _isLoading = false;
@@ -80,7 +81,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            _buildHeader(),
+            const CustomAppBar(title: 'SEARCH PAGE', showBackButton: false),
             _buildSearchBar(),
             const SizedBox(height: 16),
             _buildResultsCount(),
@@ -142,37 +143,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(20),
-          bottomRight: Radius.circular(20),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const SizedBox(
-              width: 48), // Spacer to balance with potential right icon
-          Expanded(
-            child: Text(
-              'SEARCH PAGE',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  // Removed _buildHeader as it's replaced by CustomAppBar
 
   Widget _buildSearchBar() {
     return Padding(
@@ -279,24 +250,38 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  Widget _buildResultCard(UserModel user) {
-    final name = user.name.isNotEmpty ? user.name : 'Unknown';
-    final subtext = user.username.isNotEmpty ? '@${user.username}' : user.email;
-    final image = (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
-        ? user.avatarUrl!
-        : 'https://i.pravatar.cc/100?img=${(user.id.hashCode).abs() % 70}';
+  Widget _buildResultCard(Map<String, dynamic> result) {
+    final type = result['type'] ?? 'user';
+    final name = (result['name'] ?? 'Unknown').toString();
+    final subtext = (result['subtext'] ?? '').toString();
+    final imageUrl = result['image']?.toString();
+    final id = (result['_id'] ?? result['id']).toString();
+    final username = (result['username'] ?? '').toString();
+
+    final image = (imageUrl != null && imageUrl.isNotEmpty)
+        ? imageUrl
+        : 'https://i.pravatar.cc/100?img=${(id.hashCode).abs() % 70}';
 
     return InkWell(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => PublicPortfolioScreen(
-              username: user.username.isNotEmpty ? user.username : user.id,
-              initialIndex: 1,
+        if (type == 'organization') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => PublicOrgProfileScreen(orgId: id),
             ),
-          ),
-        );
+          );
+        } else {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => PublicPortfolioScreen(
+                username: username.isNotEmpty ? username : id,
+                initialIndex: 1,
+              ),
+            ),
+          );
+        }
       },
       borderRadius: BorderRadius.circular(12),
       child: Container(
@@ -323,13 +308,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    name,
-                    style: GoogleFonts.inter(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        name,
+                        style: GoogleFonts.inter(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      if (type == 'organization') ...[
+                        const SizedBox(width: 8),
+                        const Icon(Icons.business,
+                            size: 14, color: AppColors.primary),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 2),
                   Text(

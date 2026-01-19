@@ -19,6 +19,7 @@ import '../utils/colors.dart';
 import '../widgets/custom_bottom_nav_bar.dart';
 import '../widgets/highlights/highlights_screen.dart';
 import '../widgets/posts/full_screen_image_viewer.dart';
+import '../widgets/custom_app_bar.dart';
 
 class MyPortfolioScreen extends ConsumerStatefulWidget {
   final String? roleSlug;
@@ -105,7 +106,8 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             child: Column(
               children: [
-                _buildHeader(),
+                const CustomAppBar(
+                    title: 'My Portfolio', showBackButton: false),
                 const SizedBox(height: 10),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -201,30 +203,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(
-        color: AppColors.primary,
-      ),
-      child: Row(
-        children: [
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              'My Portfolio',
-              style: GoogleFonts.inter(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  // Removed _buildHeader as it's replaced by CustomAppBar
 
   Widget _buildProfileCard(
     BuildContext context,

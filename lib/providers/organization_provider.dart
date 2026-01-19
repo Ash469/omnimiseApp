@@ -1,7 +1,11 @@
-// ==================== FILE: lib/providers/organization_provider.dart ====================
 import 'dart:io';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../models/organization_model.dart';
+import '../models/org_membership_model.dart';
+import '../models/verification_request_model.dart';
+import '../services/organization_service.dart';
+import '../services/verification_service.dart';
+import 'user_provider.dart';
 
 class OrganizationFormState {
   final int currentStep;
@@ -27,6 +31,11 @@ class OrganizationFormState {
   final bool autoVerification;
   final bool allowFollowers;
 
+  // Status fields
+  final bool isLoading;
+  final String? error;
+  final OrganizationModel? createdOrg;
+
   OrganizationFormState({
     this.currentStep = 1,
     this.orgType = '',
@@ -46,6 +55,9 @@ class OrganizationFormState {
     this.publicProfile = true,
     this.autoVerification = false,
     this.allowFollowers = true,
+    this.isLoading = false,
+    this.error,
+    this.createdOrg,
   });
 
   OrganizationFormState copyWith({
@@ -67,6 +79,9 @@ class OrganizationFormState {
     bool? publicProfile,
     bool? autoVerification,
     bool? allowFollowers,
+    bool? isLoading,
+    String? error,
+    OrganizationModel? createdOrg,
   }) {
     return OrganizationFormState(
       currentStep: currentStep ?? this.currentStep,
@@ -87,6 +102,9 @@ class OrganizationFormState {
       publicProfile: publicProfile ?? this.publicProfile,
       autoVerification: autoVerification ?? this.autoVerification,
       allowFollowers: allowFollowers ?? this.allowFollowers,
+      isLoading: isLoading ?? this.isLoading,
+      error: error ?? this.error,
+      createdOrg: createdOrg ?? this.createdOrg,
     );
   }
 
@@ -115,12 +133,17 @@ class OrganizationFormNotifier extends StateNotifier<OrganizationFormState> {
   void setLogo(File file) {
     state = state.copyWith(logo: file);
   }
+
   void updateField(String field, dynamic value) {
     switch (field) {
       case 'name':
         state = state.copyWith(name: value);
         // Auto-generate URL from name
-        final url = value.toString().toLowerCase().replaceAll(' ', '-').replaceAll(RegExp(r'[^a-z0-9-]'), '');
+        final url = value
+            .toString()
+            .toLowerCase()
+            .replaceAll(' ', '-')
+            .replaceAll(RegExp(r'[^a-z0-9-]'), '');
         state = state.copyWith(pageUrl: url);
         break;
       case 'pageUrl':
@@ -180,11 +203,66 @@ class OrganizationFormNotifier extends StateNotifier<OrganizationFormState> {
     }
   }
 
+  Future<bool> submit() async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final org = await OrganizationService().createOrganization({
+        'name': state.name,
+        'slug': state.pageUrl,
+        'type': state.orgType,
+        'email': state.email,
+        'website': state.website,
+        'tagline': state.tagline,
+        'description': state.description,
+        'location': state.location,
+      });
+      state = state.copyWith(isLoading: false, createdOrg: org);
+      return true;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+      return false;
+    }
+  }
+
   void reset() {
     state = OrganizationFormState();
   }
 }
 
-final organizationFormProvider = StateNotifierProvider<OrganizationFormNotifier, OrganizationFormState>(
-      (ref) => OrganizationFormNotifier(),
+final myOrganizationsProvider =
+    FutureProvider<List<OrganizationModel>>((ref) async {
+  return OrganizationService().getMyOrganizations();
+});
+
+final organizationByIdProvider =
+    FutureProvider.family<OrganizationModel, String>((ref, id) async {
+  return OrganizationService().getOrganization(id);
+});
+
+final organizationMembersProvider =
+    FutureProvider.family<List<OrgMembershipModel>, String>((ref, orgId) async {
+  return OrganizationService().getOrganizationMembers(orgId);
+});
+
+final orgVerificationRequestsProvider =
+    FutureProvider.family<List<VerificationRequestModel>, String>(
+        (ref, orgId) async {
+  return VerificationService().getOrgVerificationRequests(orgId);
+});
+
+final userRoleInOrgProvider = Provider.family<String?, String>((ref, orgId) {
+  final members = ref.watch(organizationMembersProvider(orgId)).value;
+  final currentUser = ref.watch(currentUserProvider);
+  if (members == null || currentUser == null) return null;
+
+  try {
+    return members.firstWhere((m) => m.userId == currentUser.id).role;
+  } catch (_) {
+    return null;
+  }
+});
+
+final organizationFormProvider =
+    StateNotifierProvider<OrganizationFormNotifier, OrganizationFormState>(
+  (ref) => OrganizationFormNotifier(),
 );

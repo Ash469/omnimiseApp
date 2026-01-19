@@ -6,6 +6,7 @@ import '../utils/colors.dart';
 import '../utils/text_styles.dart';
 import '../widgets/common/custom_text_field.dart';
 import '../widgets/month_year_picker.dart';
+import '../widgets/custom_app_bar.dart';
 
 class EditEducationScreen extends ConsumerStatefulWidget {
   final EducationModel education;
@@ -140,33 +141,28 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text('Edit Education', style: AppTextStyles.h2),
-        centerTitle: true,
+      appBar: CustomAppBar(
+        title: 'Edit Education',
+        showBackButton: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_outline, color: AppColors.error),
+            icon: const Icon(Icons.delete_outline, color: Colors.white),
             onPressed: _deleteEducation,
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.only(right: 8),
             child: TextButton(
               onPressed: _saveChanges,
               style: TextButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.primary,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20)),
               ),
-              child: Text('Save', style: AppTextStyles.button),
+              child: const Text('Save',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
         ],

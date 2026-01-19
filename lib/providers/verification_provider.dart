@@ -58,9 +58,10 @@ class VerificationNotifier extends StateNotifier<VerificationState> {
     }
   }
 
-  Future<void> approveRequest(String id) async {
+  Future<void> approveRequest(String id, {String? remarks}) async {
     try {
-      await _verificationService.updateVerificationRequest(id, 'approved');
+      await _verificationService.updateVerificationRequest(id, 'approved',
+          remarks: remarks);
       // Refresh list after change
       await fetchRequests();
     } catch (e) {
@@ -68,9 +69,10 @@ class VerificationNotifier extends StateNotifier<VerificationState> {
     }
   }
 
-  Future<void> denyRequest(String id) async {
+  Future<void> denyRequest(String id, {String? remarks}) async {
     try {
-      await _verificationService.updateVerificationRequest(id, 'rejected');
+      await _verificationService.updateVerificationRequest(id, 'rejected',
+          remarks: remarks);
       // Refresh list after change
       await fetchRequests();
     } catch (e) {

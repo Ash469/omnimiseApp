@@ -11,6 +11,7 @@ import '../utils/text_styles.dart';
 import '../widgets/custom_bottom_nav_bar.dart';
 import 'organization_screen.dart';
 import 'verification_detail_screen.dart';
+import '../widgets/custom_app_bar.dart';
 
 class VerificationScreen extends ConsumerStatefulWidget {
   const VerificationScreen({Key? key}) : super(key: key);
@@ -35,13 +36,13 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
       body: SafeArea(
         child: Column(
           children: [
+            const CustomAppBar(
+                title: 'Verification', showBackButton: false),
             Padding(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Verification Center', style: AppTextStyles.h1),
-                  SizedBox(height: 8),
                   _TabSelector(
                     selectedTab: _selectedTab,
                     onTabChange: (tab) => setState(() => _selectedTab = tab),

@@ -1,124 +1,95 @@
-
-// ==================== FILE: lib/providers/verification_provider.dart ====================
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../models/verification_request_model.dart';
+import '../services/verification_service.dart';
 
 class VerificationState {
   final List<VerificationRequestModel> incomingRequests;
   final List<VerificationRequestModel> outgoingRequests;
   final bool isLoading;
+  final String? error;
 
   VerificationState({
     required this.incomingRequests,
     required this.outgoingRequests,
     this.isLoading = false,
+    this.error,
   });
 
   VerificationState copyWith({
     List<VerificationRequestModel>? incomingRequests,
     List<VerificationRequestModel>? outgoingRequests,
     bool? isLoading,
+    String? error,
   }) {
     return VerificationState(
       incomingRequests: incomingRequests ?? this.incomingRequests,
       outgoingRequests: outgoingRequests ?? this.outgoingRequests,
       isLoading: isLoading ?? this.isLoading,
+      error: error,
     );
   }
 }
 
 class VerificationNotifier extends StateNotifier<VerificationState> {
-  VerificationNotifier() : super(VerificationState(
-    incomingRequests: _mockIncoming,
-    outgoingRequests: _mockOutgoing,
-  ));
+  final VerificationService _verificationService = VerificationService();
 
-  static final _mockIncoming = [
-    VerificationRequestModel(
-      id: '1',
-      subjectId: 'user1',
-      predicateId: 'org1',
-      status: VerificationStatus.pending,
-      claimType: ClaimType.experience,
-      claimRefId: 'claim1',
-      requestedAt: DateTime.now().subtract(Duration(hours: 5)),
-      requesterName: 'John Doe',
-      companyName: 'Aadhaar Verification',
-    ),
-    VerificationRequestModel(
-      id: '2',
-      subjectId: 'user2',
-      predicateId: 'org1',
-      status: VerificationStatus.pending,
-      claimType: ClaimType.experience,
-      claimRefId: 'claim2',
-      requestedAt: DateTime.now().subtract(Duration(days: 2)),
-      requesterName: 'Corporate Partners',
-      companyName: 'Work Experience',
-    ),
-    VerificationRequestModel(
-      id: '3',
-      subjectId: 'user3',
-      predicateId: 'org1',
-      status: VerificationStatus.pending,
-      claimType: ClaimType.certification,
-      claimRefId: 'claim3',
-      requestedAt: DateTime.now().subtract(Duration(days: 7)),
-      requesterName: 'Government Agency',
-      companyName: 'Criminal Record Check',
-    ),
-  ];
-
-  static final _mockOutgoing = [
-    VerificationRequestModel(
-      id: '4',
-      subjectId: 'currentUser',
-      predicateId: 'org2',
-      status: VerificationStatus.pending,
-      claimType: ClaimType.experience,
-      claimRefId: 'claim4',
-      requestedAt: DateTime.now().subtract(Duration(days: 3)),
-      requesterName: 'Alex Rivera',
-      companyName: 'TechFlow Systems',
-      role: 'Senior Product Designer',
-      dates: 'Jan 2022 - Present',
-    ),
-  ];
-
-  void approveRequest(String id) {
-    final updated = state.incomingRequests.map((req) {
-      if (req.id == id) {
-        return VerificationRequestModel(
-          id: req.id,
-          subjectId: req.subjectId,
-          predicateId: req.predicateId,
-          status: VerificationStatus.approved,
-          claimType: req.claimType,
-          claimRefId: req.claimRefId,
-          requestedAt: req.requestedAt,
-          verifiedAt: DateTime.now(),
-          requesterName: req.requesterName,
-          companyName: req.companyName,
-        );
-      }
-      return req;
-    }).toList();
-
-    state = state.copyWith(incomingRequests: updated);
+  VerificationNotifier()
+      : super(VerificationState(
+          incomingRequests: [],
+          outgoingRequests: [],
+        )) {
+    fetchRequests();
   }
 
-  void denyRequest(String id) {
-    final updated = state.incomingRequests.where((req) => req.id != id).toList();
-    state = state.copyWith(incomingRequests: updated);
+  Future<void> fetchRequests() async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final incoming =
+          await _verificationService.getVerificationRequests(type: 'incoming');
+      final outgoing =
+          await _verificationService.getVerificationRequests(type: 'outgoing');
+      state = state.copyWith(
+        incomingRequests: incoming,
+        outgoingRequests: outgoing,
+        isLoading: false,
+      );
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+    }
   }
 
-  void cancelOutgoingRequest(String id) {
-    final updated = state.outgoingRequests.where((req) => req.id != id).toList();
-    state = state.copyWith(outgoingRequests: updated);
+  Future<void> approveRequest(String id) async {
+    try {
+      await _verificationService.updateVerificationRequest(id, 'approved');
+      // Refresh list after change
+      await fetchRequests();
+    } catch (e) {
+      state = state.copyWith(error: e.toString());
+    }
+  }
+
+  Future<void> denyRequest(String id) async {
+    try {
+      await _verificationService.updateVerificationRequest(id, 'rejected');
+      // Refresh list after change
+      await fetchRequests();
+    } catch (e) {
+      state = state.copyWith(error: e.toString());
+    }
+  }
+
+  Future<void> cancelOutgoingRequest(String id) async {
+    try {
+      // Assuming rejection on outgoing also works or if we have a specific delete/cancel
+      await _verificationService.updateVerificationRequest(id, 'rejected');
+      await fetchRequests();
+    } catch (e) {
+      state = state.copyWith(error: e.toString());
+    }
   }
 }
 
-final verificationProvider = StateNotifierProvider<VerificationNotifier, VerificationState>(
-      (ref) => VerificationNotifier(),
+final verificationProvider =
+    StateNotifierProvider<VerificationNotifier, VerificationState>(
+  (ref) => VerificationNotifier(),
 );

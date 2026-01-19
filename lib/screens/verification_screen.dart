@@ -1,4 +1,3 @@
-
 // ==================== FILE: lib/screens/verification_screen.dart ====================
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,13 +40,8 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Verification Command Center', style: AppTextStyles.h1),
+                  Text('Verification Center', style: AppTextStyles.h1),
                   SizedBox(height: 8),
-                  Text(
-                    'Manage all incoming and outgoing requests',
-                    style: AppTextStyles.bodyMedium.copyWith(color: AppColors.primary),
-                  ),
-                  SizedBox(height: 20),
                   _TabSelector(
                     selectedTab: _selectedTab,
                     onTabChange: (tab) => setState(() => _selectedTab = tab),
@@ -56,27 +50,68 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
               ),
             ),
             Expanded(
-              child: ListView.builder(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                itemCount: requests.length,
-                itemBuilder: (context, index) {
-                  final request = requests[index];
-                  return _RequestCard(
-                    request: request,
-                    isOutgoing: _selectedTab == 'outgoing',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => VerificationDetailScreen(request: request),
-                        ),
-                      );
-                    },
-                    onApprove: () => ref.read(verificationProvider.notifier).approveRequest(request.id),
-                    onDeny: () => ref.read(verificationProvider.notifier).denyRequest(request.id),
-                    onCancel: () => ref.read(verificationProvider.notifier).cancelOutgoingRequest(request.id),
-                  );
-                },
+              child: RefreshIndicator(
+                onRefresh: () =>
+                    ref.read(verificationProvider.notifier).fetchRequests(),
+                child: verificationState.isLoading && requests.isEmpty
+                    ? const Center(child: CircularProgressIndicator())
+                    : requests.isEmpty
+                        ? Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.verified_user_outlined,
+                                    size: 64,
+                                    color: AppColors.textTertiary
+                                        .withOpacity(0.5)),
+                                const SizedBox(height: 16),
+                                Text(
+                                  _selectedTab == 'incoming'
+                                      ? 'No incoming requests'
+                                      : 'No outgoing requests',
+                                  style: AppTextStyles.bodyLarge.copyWith(
+                                    color: AppColors.textTertiary,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                TextButton(
+                                  onPressed: () => ref
+                                      .read(verificationProvider.notifier)
+                                      .fetchRequests(),
+                                  child: const Text('Refresh'),
+                                ),
+                              ],
+                            ),
+                          )
+                        : ListView.builder(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            itemCount: requests.length,
+                            itemBuilder: (context, index) {
+                              final request = requests[index];
+                              return _RequestCard(
+                                request: request,
+                                isOutgoing: _selectedTab == 'outgoing',
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => VerificationDetailScreen(
+                                          request: request),
+                                    ),
+                                  );
+                                },
+                                onApprove: () => ref
+                                    .read(verificationProvider.notifier)
+                                    .approveRequest(request.id),
+                                onDeny: () => ref
+                                    .read(verificationProvider.notifier)
+                                    .denyRequest(request.id),
+                                onCancel: () => ref
+                                    .read(verificationProvider.notifier)
+                                    .cancelOutgoingRequest(request.id),
+                              );
+                            },
+                          ),
               ),
             ),
           ],
@@ -247,10 +282,16 @@ class _RequestCard extends StatelessWidget {
                 CircleAvatar(
                   radius: 24,
                   backgroundColor: AppColors.lightGreen,
-                  child: Text(
-                    (request.requesterName ?? 'U')[0].toUpperCase(),
-                    style: AppTextStyles.h3.copyWith(color: AppColors.primary),
-                  ),
+                  backgroundImage: request.requesterAvatar != null
+                      ? NetworkImage(request.requesterAvatar!)
+                      : null,
+                  child: request.requesterAvatar == null
+                      ? Text(
+                          (request.requesterName ?? 'U')[0].toUpperCase(),
+                          style: AppTextStyles.h3
+                              .copyWith(color: AppColors.primary),
+                        )
+                      : null,
                 ),
                 SizedBox(width: 12),
                 Expanded(
@@ -260,61 +301,76 @@ class _RequestCard extends StatelessWidget {
                       RichText(
                         text: TextSpan(
                           children: [
-                            TextSpan(
-                              text: request.requesterName ?? 'Unknown',
-                              style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                            TextSpan(
-                              text: ' requested ${isOutgoing ? '' : 'access to your '}',
-                              style: AppTextStyles.bodyMedium.copyWith(color: AppColors.primary),
-                            ),
-                            if (!isOutgoing)
+                            if (!isOutgoing) ...[
                               TextSpan(
-                                text: request.companyName ?? '',
-                                style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+                                text: request.requesterName ?? 'Unknown',
+                                style: AppTextStyles.bodyLarge
+                                    .copyWith(fontWeight: FontWeight.w600),
                               ),
+                              TextSpan(
+                                text: ' requested verification',
+                                style: AppTextStyles.bodyMedium
+                                    .copyWith(color: AppColors.primary),
+                              ),
+                            ] else ...[
+                              TextSpan(
+                                text: 'You requested ',
+                                style: AppTextStyles.bodyMedium
+                                    .copyWith(color: AppColors.primary),
+                              ),
+                              TextSpan(
+                                text: request.verifierNamePopulated ??
+                                    request.verifierName ??
+                                    'Verifier',
+                                style: AppTextStyles.bodyLarge
+                                    .copyWith(fontWeight: FontWeight.w600),
+                              ),
+                            ],
                           ],
                         ),
                       ),
                       SizedBox(height: 4),
                       Text(
                         request.getTimeAgo(),
-                        style: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
+                        style: AppTextStyles.caption
+                            .copyWith(color: AppColors.textTertiary),
                       ),
                     ],
                   ),
                 ),
               ],
             ),
-            if (isOutgoing && request.role != null) ...[
-              SizedBox(height: 12),
-              Container(
-                padding: EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.lightGreen,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(request.role!, style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
-                    Text(request.companyName ?? '', style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary)),
-                    if (request.dates != null)
-                      Text(request.dates!, style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary)),
-                  ],
-                ),
+            SizedBox(height: 12),
+            Container(
+              padding: EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.lightGreen.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(8),
               ),
-            ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(request.getDisplayTitle(),
+                      style: AppTextStyles.bodyMedium
+                          .copyWith(fontWeight: FontWeight.w600)),
+                  Text(request.getDisplaySubtitle(),
+                      style: AppTextStyles.bodySmall
+                          .copyWith(color: AppColors.primary)),
+                ],
+              ),
+            ),
             SizedBox(height: 16),
             Row(
               children: [
-                if (!isOutgoing) ...[
+                if (!isOutgoing &&
+                    request.status == VerificationStatus.pending) ...[
                   Expanded(
                     child: ElevatedButton(
                       onPressed: onApprove,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                         padding: EdgeInsets.symmetric(vertical: 12),
                       ),
                       child: Text('Approve', style: AppTextStyles.button),
@@ -326,12 +382,14 @@ class _RequestCard extends StatelessWidget {
                       onPressed: onDeny,
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(color: AppColors.divider),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                         padding: EdgeInsets.symmetric(vertical: 12),
                       ),
                       child: Text(
                         'Deny',
-                        style: AppTextStyles.button.copyWith(color: AppColors.textSecondary),
+                        style: AppTextStyles.button
+                            .copyWith(color: AppColors.textSecondary),
                       ),
                     ),
                   ),
@@ -339,37 +397,59 @@ class _RequestCard extends StatelessWidget {
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: AppColors.pending.withOpacity(0.1),
+                      color: (request.status == VerificationStatus.approved
+                              ? AppColors.verified
+                              : AppColors.pending)
+                          .withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.access_time, size: 16, color: AppColors.pending),
+                        Icon(
+                            request.status == VerificationStatus.approved
+                                ? Icons.check_circle
+                                : Icons.access_time,
+                            size: 16,
+                            color: request.status == VerificationStatus.approved
+                                ? AppColors.verified
+                                : AppColors.pending),
                         SizedBox(width: 4),
                         Text(
-                          'PENDING',
+                          request.status
+                              .toString()
+                              .split('.')
+                              .last
+                              .toUpperCase(),
                           style: AppTextStyles.caption.copyWith(
-                            color: AppColors.pending,
+                            color: request.status == VerificationStatus.approved
+                                ? AppColors.verified
+                                : AppColors.pending,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Spacer(),
-                  OutlinedButton(
-                    onPressed: onCancel,
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: AppColors.error),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  if (isOutgoing &&
+                      request.status == VerificationStatus.pending) ...[
+                    Spacer(),
+                    OutlinedButton(
+                      onPressed: onCancel,
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: AppColors.error),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      ),
+                      child: Text(
+                        'Cancel',
+                        style: AppTextStyles.bodySmall
+                            .copyWith(color: AppColors.error),
+                      ),
                     ),
-                    child: Text(
-                      'Cancel',
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.error),
-                    ),
-                  ),
+                  ],
                 ],
               ],
             ),
@@ -379,4 +459,3 @@ class _RequestCard extends StatelessWidget {
     );
   }
 }
-

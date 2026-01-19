@@ -5,9 +5,13 @@ import 'api_client.dart';
 class VerificationService {
   final Dio _dio = ApiClient().dio;
 
-  Future<List<VerificationRequestModel>> getVerificationRequests() async {
+  Future<List<VerificationRequestModel>> getVerificationRequests(
+      {String type = 'incoming'}) async {
     try {
-      final response = await _dio.get('verification-requests/me');
+      final response =
+          await _dio.get('verification-requests', queryParameters: {
+        'type': type,
+      });
       final List<dynamic> list = response.data is List
           ? response.data
           : response.data['requests'] ?? [];
@@ -21,6 +25,18 @@ class VerificationService {
       Map<String, dynamic> data) async {
     try {
       final response = await _dio.post('verification-requests', data: data);
+      return VerificationRequestModel.fromJson(response.data);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<VerificationRequestModel> updateVerificationRequest(
+      String id, String status) async {
+    try {
+      final response = await _dio.patch('verification-requests/$id', data: {
+        'status': status,
+      });
       return VerificationRequestModel.fromJson(response.data);
     } catch (e) {
       rethrow;

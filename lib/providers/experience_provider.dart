@@ -30,11 +30,12 @@ class ExperienceListNotifier extends StateNotifier<List<ExperienceModel>> {
     }
   }
 
-  Future<void> addExperience(ExperienceModel experience) async {
+  Future<ExperienceModel> addExperience(ExperienceModel experience) async {
     try {
       final newExp = await _api.addExperience(experience.toJson());
       state = [...state, newExp];
       ref.read(portfolioListProvider.notifier).fetchPortfolios();
+      return newExp;
     } catch (e) {
       rethrow;
     }

@@ -30,11 +30,12 @@ class ProjectListNotifier extends StateNotifier<List<ProjectModel>> {
     }
   }
 
-  Future<void> addProject(ProjectModel project) async {
+  Future<ProjectModel> addProject(ProjectModel project) async {
     try {
       final newProv = await _api.addProject(project.toJson());
       state = [...state, newProv];
       ref.read(portfolioListProvider.notifier).fetchPortfolios();
+      return newProv;
     } catch (e) {
       rethrow;
     }

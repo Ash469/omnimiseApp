@@ -2,9 +2,9 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:omnimise/screens/search_screen.dart';
-import 'package:omnimise/screens/public_profile_view_screen.dart';
 import 'package:omnimise/screens/verification_screen.dart';
 import 'package:omnimise/screens/organization_screen.dart';
+import 'package:omnimise/screens/my_portfolio_screen.dart';
 import '../models/integration_model.dart';
 import '../models/portfolio_model.dart';
 import '../providers/education_provider.dart';
@@ -435,8 +435,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             case 0:
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(
-                    builder: (_) => const PublicProfileViewScreen()),
+                MaterialPageRoute(builder: (_) => const MyPortfolioScreen()),
               );
               break;
             case 1:

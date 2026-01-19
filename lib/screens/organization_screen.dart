@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:omnimise/screens/profile_screen.dart';
-import 'package:omnimise/screens/public_profile_view_screen.dart';
+import 'package:omnimise/screens/my_portfolio_screen.dart';
 import 'package:omnimise/screens/search_screen.dart';
 import 'package:omnimise/screens/verification_screen.dart';
 
@@ -10,6 +10,7 @@ import '../utils/colors.dart';
 import '../utils/text_styles.dart';
 import '../widgets/custom_bottom_nav_bar.dart';
 import 'create_org_screen.dart';
+
 class OrganizationScreen extends ConsumerStatefulWidget {
   const OrganizationScreen({Key? key}) : super(key: key);
 
@@ -32,7 +33,6 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
             children: [
               _BackButton(),
               const SizedBox(height: 20),
-
               Text('Choose your type', style: AppTextStyles.h2),
               const SizedBox(height: 8),
               Text(
@@ -40,9 +40,7 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
                 style: AppTextStyles.bodyMedium
                     .copyWith(color: AppColors.textSecondary),
               ),
-
               const SizedBox(height: 24),
-
               _TypeCard(
                 icon: Icons.school,
                 title: 'Institution',
@@ -51,15 +49,12 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) =>
-                          CreateOrgFormScreen(type: 'institution'),
+                      builder: (_) => CreateOrgFormScreen(type: 'institution'),
                     ),
                   );
                 },
               ),
-
               const SizedBox(height: 16),
-
               _TypeCard(
                 icon: Icons.business,
                 title: 'Company',
@@ -68,19 +63,14 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) =>
-                          CreateOrgFormScreen(type: 'company'),
+                      builder: (_) => CreateOrgFormScreen(type: 'company'),
                     ),
                   );
                 },
               ),
-
               const SizedBox(height: 32),
-
               _WhyCreateSection(),
-
               const SizedBox(height: 24),
-
               SizedBox(
                 width: double.infinity,
                 height: 56,
@@ -107,7 +97,6 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
           ),
         ),
       ),
-
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: _currentIndex,
         onTap: (index) {
@@ -120,7 +109,7 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const PublicProfileViewScreen(),
+                  builder: (_) => const MyPortfolioScreen(),
                 ),
               );
               break;
@@ -161,7 +150,6 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
       ),
     );
   }
-
 }
 
 class _BackButton extends StatelessWidget {
@@ -235,7 +223,8 @@ class _TypeCard extends StatelessWidget {
                   SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                    style: AppTextStyles.bodySmall
+                        .copyWith(color: AppColors.textSecondary),
                   ),
                 ],
               ),
@@ -267,9 +256,12 @@ class _WhyCreateSection extends StatelessWidget {
             ],
           ),
           SizedBox(height: 16),
-          _BenefitItem('Build credibility with a verified professional profile for your organization'),
-          _BenefitItem('Post updates, news, and job opportunities to your followers'),
-          _BenefitItem('Expand your network and connect with top talent in your industry'),
+          _BenefitItem(
+              'Build credibility with a verified professional profile for your organization'),
+          _BenefitItem(
+              'Post updates, news, and job opportunities to your followers'),
+          _BenefitItem(
+              'Expand your network and connect with top talent in your industry'),
         ],
       ),
     );
@@ -292,7 +284,8 @@ class _BenefitItem extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+              style: AppTextStyles.bodySmall
+                  .copyWith(color: AppColors.textSecondary),
             ),
           ),
         ],

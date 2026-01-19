@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:omnimise/screens/my_portfolio_screen.dart';
 import 'package:omnimise/screens/profile_screen.dart';
 import 'package:omnimise/screens/search_screen.dart';
 import '../models/user_model.dart';
@@ -201,7 +202,10 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
           setState(() => _currentIndex = index);
           switch (index) {
             case 0:
-              Navigator.of(context).popUntil((route) => route.isFirst);
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const MyPortfolioScreen()),
+              );
               break;
             case 1:
               Navigator.pushReplacement(

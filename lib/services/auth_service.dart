@@ -21,8 +21,14 @@ class AuthService {
       return response.data;
     } catch (e) {
       if (e is DioException) {
-        print(
-            'Firebase Sync Error: ${e.response?.statusCode} - ${e.response?.data}');
+        final errorResponse = e.response?.data;
+        final errorMessage = errorResponse?['error'] ??
+            errorResponse?['message'] ??
+            'Server error: ${e.response?.statusCode}';
+        final errorDetails = errorResponse?['details'];
+        print('Firebase Sync Error: $errorMessage');
+        if (errorDetails != null) print('Error Details: $errorDetails');
+        throw errorMessage;
       }
       rethrow;
     }

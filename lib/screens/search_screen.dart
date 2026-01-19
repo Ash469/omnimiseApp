@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:omnimise/screens/profile_screen.dart';
-import 'package:omnimise/screens/public_profile_view_screen.dart';
+import 'package:omnimise/screens/my_portfolio_screen.dart';
 import 'package:omnimise/screens/public_portfolio_screen.dart';
 import 'dart:async';
 import 'package:omnimise/screens/verification_screen.dart';
@@ -101,7 +101,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const PublicProfileViewScreen(),
+                  builder: (_) => const MyPortfolioScreen(),
                 ),
               );
               break;

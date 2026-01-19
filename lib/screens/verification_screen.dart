@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:omnimise/screens/profile_screen.dart';
-import 'package:omnimise/screens/public_profile_view_screen.dart';
+import 'package:omnimise/screens/my_portfolio_screen.dart';
 import 'package:omnimise/screens/search_screen.dart';
 import '../models/verification_request_model.dart';
 import '../providers/verification_provider.dart';
@@ -129,7 +129,7 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const PublicProfileViewScreen(),
+                  builder: (_) => const MyPortfolioScreen(),
                 ),
               );
               break;

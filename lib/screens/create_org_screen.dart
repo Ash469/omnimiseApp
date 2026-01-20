@@ -1,6 +1,4 @@
-
 // ==================== FILE: lib/screens/create_org_screen.dart ====================
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,13 +13,11 @@ class CreateOrgFormScreen extends ConsumerStatefulWidget {
   const CreateOrgFormScreen({Key? key, required this.type}) : super(key: key);
 
   @override
-  ConsumerState<CreateOrgFormScreen> createState() => _CreateOrgFormScreenState();
+  ConsumerState<CreateOrgFormScreen> createState() =>
+      _CreateOrgFormScreenState();
 }
 
 class _CreateOrgFormScreenState extends ConsumerState<CreateOrgFormScreen> {
-
-
-
   @override
   void initState() {
     super.initState();
@@ -56,35 +52,59 @@ class _CreateOrgFormScreenState extends ConsumerState<CreateOrgFormScreen> {
                 child: formState.currentStep == 1
                     ? _Step1Content(orgType: widget.type)
                     : formState.currentStep == 2
-                    ? _Step2Content(orgType: widget.type)
-                    : _Step3Content(orgType: widget.type),
+                        ? _Step2Content(orgType: widget.type)
+                        : Container(),
               ),
             ),
             _BottomButton(
-              currentStep: formState.currentStep,
-              isValid: formState.currentStep == 1
-                  ? formState.isStep1Valid()
-                  : formState.currentStep == 2
-                  ? formState.isStep2Valid()
-                  : true,
-                onNext: () {
+                currentStep: formState.currentStep,
+                isValid: (formState.currentStep == 1 &&
+                        formState.isStep1Valid()) ||
+                    (formState.currentStep == 2 && formState.isStep2Valid()) ||
+                    (formState.currentStep == 3 && formState.termsAccepted),
+                isLoading: formState.isLoading,
+                onNext: () async {
                   if (formState.currentStep == 3) {
-                    // Navigate to the organization profile screen
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const OrganizationProfileScreen(),
-                      ),
-                    );
+                    final success = await ref
+                        .read(organizationFormProvider.notifier)
+                        .submit();
+                    if (success) {
+                      final createdOrg =
+                          ref.read(organizationFormProvider).createdOrg;
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content:
+                                Text('Organization created successfully!')),
+                      );
+                      // Navigate to the organization profile screen with the new org ID
+                      if (createdOrg != null) {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                OrganizationProfileScreen(orgId: createdOrg.id),
+                          ),
+                        );
+                      }
+                    } else {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                              ref.read(organizationFormProvider).error ??
+                                  'Failed to create organization'),
+                          backgroundColor: AppColors.error,
+                        ),
+                      );
+                    }
                   } else {
                     ref.read(organizationFormProvider.notifier).nextStep();
                   }
-                }
-            ),
+                }),
           ],
         ),
       ),
-
     );
   }
 }
@@ -106,13 +126,15 @@ class _Step1Content extends ConsumerWidget {
           isInstitution
               ? "Let's get started with a few details about your educational institute."
               : "Let's get started with a few details about your company.",
-          style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
+          style:
+              AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
         ),
         if (isInstitution) ...[
           SizedBox(height: 8),
           Text(
             'After creating the page, you can request to get additional education features like the Alumni tool.',
-            style: AppTextStyles.bodySmall.copyWith(color: AppColors.textTertiary),
+            style:
+                AppTextStyles.bodySmall.copyWith(color: AppColors.textTertiary),
           ),
         ],
         SizedBox(height: 8),
@@ -122,59 +144,71 @@ class _Step1Content extends ConsumerWidget {
             SizedBox(width: 4),
             Text(
               'indicates required',
-              style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+              style: AppTextStyles.caption
+                  .copyWith(color: AppColors.textSecondary),
             ),
           ],
         ),
         SizedBox(height: 24),
-
         LogoUploadSection(
           initialLogo: formState.logo, // ✅ MATCHED
           onLogoSelected: (file) {
             ref.read(organizationFormProvider.notifier).setLogo(file);
           },
         ),
-
-
         SizedBox(height: 24),
-
-
         _InputField(
           label: 'Name',
           hint: isInstitution ? 'Enter institution name' : 'Enter company name',
           isRequired: true,
           value: formState.name,
-          onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('name', v),
+          onChanged: (v) => ref
+              .read(organizationFormProvider.notifier)
+              .updateField('name', v),
         ),
         SizedBox(height: 20),
-
         _PageUrlField(
           value: formState.pageUrl,
-          onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('pageUrl', v),
+          onChanged: (v) => ref
+              .read(organizationFormProvider.notifier)
+              .updateField('pageUrl', v),
         ),
         SizedBox(height: 20),
-
         _InputField(
           label: 'Website',
           hint: 'https://example.com',
           isRequired: true,
           value: formState.website,
-          onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('website', v),
+          onChanged: (v) => ref
+              .read(organizationFormProvider.notifier)
+              .updateField('website', v),
         ),
         SizedBox(height: 20),
-
         _DropdownField(
           label: 'Industry',
           value: formState.industry,
           items: isInstitution
-              ? ['Higher Education', 'Primary/Secondary Education', 'E-Learning', 'Research']
-              : ['Technology', 'Healthcare', 'Finance', 'Retail', 'Manufacturing', 'Consulting'],
-          onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('industry', v),
+              ? [
+                  'Higher Education',
+                  'Primary/Secondary Education',
+                  'E-Learning',
+                  'Research'
+                ]
+              : [
+                  'Technology',
+                  'Healthcare',
+                  'Finance',
+                  'Retail',
+                  'Manufacturing',
+                  'Consulting'
+                ],
+          onChanged: (v) => ref
+              .read(organizationFormProvider.notifier)
+              .updateField('industry', v),
           placeholder: 'Please select an industry',
           isRequired: true,
         ),
         SizedBox(height: 20),
-
         _DropdownField(
           label: 'Organization size',
           value: formState.orgSize,
@@ -189,11 +223,12 @@ class _Step1Content extends ConsumerWidget {
             '5,001-10,000 employees',
             '10,000+ employees'
           ],
-          onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('orgSize', v),
+          onChanged: (v) => ref
+              .read(organizationFormProvider.notifier)
+              .updateField('orgSize', v),
           placeholder: 'Select size',
           isRequired: true,
         ),
-
         if (!isInstitution) ...[
           SizedBox(height: 20),
           _DropdownField(
@@ -208,27 +243,30 @@ class _Step1Content extends ConsumerWidget {
               'Privately held',
               'Partnership'
             ],
-            onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('organizationType', v),
+            onChanged: (v) => ref
+                .read(organizationFormProvider.notifier)
+                .updateField('organizationType', v),
             placeholder: 'Select type',
             isRequired: true,
           ),
         ],
-
         SizedBox(height: 20),
-
         _InputField(
           label: 'Tagline',
           hint: 'Briefly describe your organization',
           maxLength: 120,
           maxLines: 2,
           value: formState.tagline,
-          onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('tagline', v),
+          onChanged: (v) => ref
+              .read(organizationFormProvider.notifier)
+              .updateField('tagline', v),
         ),
         SizedBox(height: 24),
-
         _TermsCheckbox(
           value: formState.termsAccepted,
-          onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('termsAccepted', v),
+          onChanged: (v) => ref
+              .read(organizationFormProvider.notifier)
+              .updateField('termsAccepted', v),
         ),
       ],
     );
@@ -249,41 +287,46 @@ class _Step2Content extends ConsumerWidget {
       children: [
         Text(
           'Add more details to make your page stand out',
-          style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
+          style:
+              AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
         ),
         SizedBox(height: 24),
-
         _InputField(
           label: 'Description',
           hint: 'Tell people about your organization...',
           maxLines: 5,
           isRequired: true,
           value: formState.description ?? '',
-          onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('description', v),
+          onChanged: (v) => ref
+              .read(organizationFormProvider.notifier)
+              .updateField('description', v),
         ),
         SizedBox(height: 20),
-
         _InputField(
           label: 'Location',
           hint: 'City, State, Country',
           value: formState.location ?? '',
-          onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('location', v),
+          onChanged: (v) => ref
+              .read(organizationFormProvider.notifier)
+              .updateField('location', v),
         ),
         SizedBox(height: 20),
-
         _InputField(
           label: 'Contact Email',
           hint: 'contact@example.com',
           value: formState.email ?? '',
-          onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('email', v),
+          onChanged: (v) => ref
+              .read(organizationFormProvider.notifier)
+              .updateField('email', v),
         ),
         SizedBox(height: 20),
-
         _InputField(
           label: 'Phone Number',
           hint: '+1 (555) 123-4567',
           value: formState.phone ?? '',
-          onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('phone', v),
+          onChanged: (v) => ref
+              .read(organizationFormProvider.notifier)
+              .updateField('phone', v),
         ),
       ],
     );
@@ -291,73 +334,75 @@ class _Step2Content extends ConsumerWidget {
 }
 
 // ==================== STEP 3: Privacy & Settings ====================
-class _Step3Content extends ConsumerWidget {
-  final String orgType;
-  const _Step3Content({required this.orgType});
+// class _Step3Content extends ConsumerWidget {
+//   final String orgType;
+//   const _Step3Content({required this.orgType});
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final formState = ref.watch(organizationFormProvider);
+//   @override
+//   Widget build(BuildContext context, WidgetRef ref) {
+//     final formState = ref.watch(organizationFormProvider);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Configure your page settings',
-          style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
-        ),
-        SizedBox(height: 24),
-
-        Text('Privacy & Permissions', style: AppTextStyles.h3),
-        SizedBox(height: 16),
-
-        _SwitchTile(
-          title: 'Public Profile',
-          subtitle: 'Allow anyone to view your page content',
-          value: formState.publicProfile,
-          onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('publicProfile', v),
-        ),
-
-        _SwitchTile(
-          title: 'Automatic Verification',
-          subtitle: 'Verify members via email domain',
-          value: formState.autoVerification,
-          onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('autoVerification', v),
-        ),
-
-        _SwitchTile(
-          title: 'Allow Followers',
-          subtitle: 'Let people follow your page for updates',
-          value: formState.allowFollowers,
-          onChanged: (v) => ref.read(organizationFormProvider.notifier).updateField('allowFollowers', v),
-        ),
-
-        SizedBox(height: 24),
-
-        Container(
-          padding: EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.lightGreen,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.primary.withOpacity(0.3)),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.info_outline, color: AppColors.primary),
-              SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'You can change these settings anytime from your page admin panel.',
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textPrimary),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
+//     return Column(
+//       crossAxisAlignment: CrossAxisAlignment.start,
+//       children: [
+//         Text(
+//           'Configure your page settings',
+//           style:
+//               AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
+//         ),
+//         SizedBox(height: 24),
+//         Text('Privacy & Permissions', style: AppTextStyles.h3),
+//         SizedBox(height: 16),
+//         _SwitchTile(
+//           title: 'Public Profile',
+//           subtitle: 'Allow anyone to view your page content',
+//           value: formState.publicProfile,
+//           onChanged: (v) => ref
+//               .read(organizationFormProvider.notifier)
+//               .updateField('publicProfile', v),
+//         ),
+//         _SwitchTile(
+//           title: 'Automatic Verification',
+//           subtitle: 'Verify members via email domain',
+//           value: formState.autoVerification,
+//           onChanged: (v) => ref
+//               .read(organizationFormProvider.notifier)
+//               .updateField('autoVerification', v),
+//         ),
+//         _SwitchTile(
+//           title: 'Allow Followers',
+//           subtitle: 'Let people follow your page for updates',
+//           value: formState.allowFollowers,
+//           onChanged: (v) => ref
+//               .read(organizationFormProvider.notifier)
+//               .updateField('allowFollowers', v),
+//         ),
+//         SizedBox(height: 24),
+//         Container(
+//           padding: EdgeInsets.all(16),
+//           decoration: BoxDecoration(
+//             color: AppColors.lightGreen,
+//             borderRadius: BorderRadius.circular(12),
+//             border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+//           ),
+//           child: Row(
+//             children: [
+//               Icon(Icons.info_outline, color: AppColors.primary),
+//               SizedBox(width: 12),
+//               Expanded(
+//                 child: Text(
+//                   'You can change these settings anytime from your page admin panel.',
+//                   style: AppTextStyles.bodySmall
+//                       .copyWith(color: AppColors.textPrimary),
+//                 ),
+//               ),
+//             ],
+//           ),
+//         ),
+//       ],
+//     );
+//   }
+// }
 
 // ==================== WIDGETS ====================
 
@@ -425,7 +470,8 @@ class _Header extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: currentStep / 3,
                         backgroundColor: AppColors.divider,
-                        valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                        valueColor:
+                            AlwaysStoppedAnimation<Color>(AppColors.primary),
                         minHeight: 6,
                       ),
                     ),
@@ -446,8 +492,6 @@ class _Header extends StatelessWidget {
     );
   }
 }
-
-
 
 class _PageUrlField extends StatelessWidget {
   final String value;
@@ -487,7 +531,8 @@ class _PageUrlField extends StatelessWidget {
                 ),
                 child: Text(
                   'linkedin.com/company/',
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                  style: AppTextStyles.bodySmall
+                      .copyWith(color: AppColors.textSecondary),
                 ),
               ),
               Expanded(
@@ -496,9 +541,11 @@ class _PageUrlField extends StatelessWidget {
                   style: AppTextStyles.bodyMedium,
                   decoration: InputDecoration(
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    contentPadding:
+                        EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                     hintText: 'your-page-url',
-                    hintStyle: AppTextStyles.bodyMedium.copyWith(color: AppColors.textTertiary),
+                    hintStyle: AppTextStyles.bodyMedium
+                        .copyWith(color: AppColors.textTertiary),
                   ),
                 ),
               ),
@@ -596,7 +643,6 @@ class _InputField extends StatelessWidget {
   }
 }
 
-
 class _DropdownField extends StatelessWidget {
   final String label;
   final String value;
@@ -645,15 +691,20 @@ class _DropdownField extends StatelessWidget {
             value: value.isEmpty ? null : value,
             decoration: InputDecoration(
               border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding:
+                  EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             ),
-            hint: Text(placeholder, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textTertiary)),
+            hint: Text(placeholder,
+                style: AppTextStyles.bodyMedium
+                    .copyWith(color: AppColors.textTertiary)),
             icon: Icon(Icons.keyboard_arrow_down, color: AppColors.iconGray),
             isExpanded: true,
             items: items.map((item) {
               return DropdownMenuItem<String>(
                 value: item,
-                child: Text(item, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary)),
+                child: Text(item,
+                    style: AppTextStyles.bodyMedium
+                        .copyWith(color: AppColors.textPrimary)),
               );
             }).toList(),
             onChanged: onChanged,
@@ -788,11 +839,13 @@ class _TermsCheckbox extends StatelessWidget {
 class _BottomButton extends StatelessWidget {
   final int currentStep;
   final bool isValid;
+  final bool isLoading;
   final VoidCallback onNext;
 
   const _BottomButton({
     required this.currentStep,
     required this.isValid,
+    this.isLoading = false,
     required this.onNext,
   });
 
@@ -815,7 +868,7 @@ class _BottomButton extends StatelessWidget {
           width: double.infinity,
           height: 56,
           child: ElevatedButton(
-            onPressed: isValid ? onNext : null,
+            onPressed: (isValid && !isLoading) ? onNext : null,
             style: ElevatedButton.styleFrom(
               backgroundColor: isValid ? AppColors.primary : AppColors.divider,
               shape: RoundedRectangleBorder(
@@ -826,18 +879,29 @@ class _BottomButton extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  currentStep == 3 ? 'Create Page' : 'Next Step',
-                  style: AppTextStyles.button.copyWith(
-                    color: isValid ? Colors.white : AppColors.textTertiary,
+                if (isLoading)
+                  const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                else ...[
+                  Text(
+                    currentStep == 3 ? 'Create Page' : 'Next Step',
+                    style: AppTextStyles.button.copyWith(
+                      color: isValid ? Colors.white : AppColors.textTertiary,
+                    ),
                   ),
-                ),
-                SizedBox(width: 8),
-                Icon(
-                  currentStep == 3 ? Icons.check_circle : Icons.arrow_forward,
-                  color: isValid ? Colors.white : AppColors.textTertiary,
-                  size: 20,
-                ),
+                  SizedBox(width: 8),
+                  Icon(
+                    currentStep == 3 ? Icons.check_circle : Icons.arrow_forward,
+                    color: isValid ? Colors.white : AppColors.textTertiary,
+                    size: 20,
+                  ),
+                ],
               ],
             ),
           ),

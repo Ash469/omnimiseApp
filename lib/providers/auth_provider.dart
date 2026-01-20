@@ -11,6 +11,7 @@ final authProvider = StateNotifierProvider<AuthNotifier, UserModel?>((ref) {
 class AuthNotifier extends StateNotifier<UserModel?> {
   final ApiService _api = ApiService();
   final FirebaseAuthService _firebaseAuth = FirebaseAuthService();
+  bool _isSigningUp = false;
 
   AuthNotifier() : super(null) {
     _checkAuth();
@@ -28,7 +29,10 @@ class AuthNotifier extends StateNotifier<UserModel?> {
         } catch (e) {
           print('Error fetching user data: $e');
           // If user doesn't exist in backend, sync from Firebase
-          await _syncUserToBackend(user);
+          // ONLY if we are not currently in a signup flow
+          if (!_isSigningUp) {
+            await _syncUserToBackend(user);
+          }
         }
       } else {
         // User is signed out
@@ -59,7 +63,8 @@ class AuthNotifier extends StateNotifier<UserModel?> {
   }
 
   // Sync Firebase user to backend
-  Future<void> _syncUserToBackend(User firebaseUser) async {
+  Future<void> _syncUserToBackend(User firebaseUser,
+      {String? password, String? username}) async {
     try {
       // Call backend endpoint to sync user
       await _api.syncFirebaseUser({
@@ -67,6 +72,8 @@ class AuthNotifier extends StateNotifier<UserModel?> {
         'email': firebaseUser.email,
         'name': firebaseUser.displayName,
         'avatarUrl': firebaseUser.photoURL,
+        'password': password,
+        'username': username,
       });
 
       final userData = await _api.getMe();
@@ -80,6 +87,7 @@ class AuthNotifier extends StateNotifier<UserModel?> {
   // Sign Up with Email/Password
   Future<void> signUp(
       String email, String password, Map<String, dynamic> details) async {
+    _isSigningUp = true;
     try {
       // Create user in Firebase
       final userCredential =
@@ -88,10 +96,16 @@ class AuthNotifier extends StateNotifier<UserModel?> {
       // Update display name
       await userCredential.user?.updateDisplayName(details['fullName']);
 
-      // Sync to backend
-      await _syncUserToBackend(userCredential.user!);
+      // Sync to backend with password and username
+      await _syncUserToBackend(
+        userCredential.user!,
+        password: password,
+        username: details['username'],
+      );
     } catch (e) {
       throw e.toString();
+    } finally {
+      _isSigningUp = false;
     }
   }
 
@@ -120,7 +134,13 @@ class AuthNotifier extends StateNotifier<UserModel?> {
 
   // Sign Out
   Future<void> signOut() async {
-    await _firebaseAuth.signOut();
-    state = null;
+    try {
+      await _firebaseAuth.signOut();
+      await _api.logout(); // Clears secure storage/tokens
+      state = null;
+    } catch (e) {
+      print('Error during sign out: $e');
+      state = null; // Still clear state locally
+    }
   }
 }

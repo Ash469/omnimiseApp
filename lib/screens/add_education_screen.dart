@@ -13,6 +13,7 @@ import '../widgets/verification_section.dart';
 import '../widgets/verification_tabs.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
+import '../widgets/custom_app_bar.dart';
 
 class AddEducationScreen extends ConsumerStatefulWidget {
   const AddEducationScreen({super.key});
@@ -130,32 +131,29 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
+      appBar: CustomAppBar(
+        title: 'Add Education',
+        showBackButton: true,
         leading: TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text('Cancel',
-              style:
-                  AppTextStyles.bodyMedium.copyWith(color: AppColors.primary)),
+              style: AppTextStyles.bodyMedium.copyWith(color: Colors.white)),
         ),
-        leadingWidth: 80,
-        title: Text('Add Education', style: AppTextStyles.h2),
-        centerTitle: true,
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.only(right: 8),
             child: TextButton(
               onPressed: _saveEducation,
               style: TextButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.primary,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20)),
               ),
-              child: Text('Save', style: AppTextStyles.button),
+              child: const Text('Save',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
         ],

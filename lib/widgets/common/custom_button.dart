@@ -11,6 +11,8 @@ class CustomButton extends StatelessWidget {
   final bool isFullWidth;
   final IconData? icon;
   final bool isLoading;
+  final Color? backgroundColor;
+  final Color? textColor;
 
   const CustomButton({
     super.key,
@@ -20,6 +22,8 @@ class CustomButton extends StatelessWidget {
     this.isFullWidth = false,
     this.icon,
     this.isLoading = false,
+    this.backgroundColor,
+    this.textColor,
   });
 
   @override
@@ -35,40 +39,43 @@ class CustomButton extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
             side: type == ButtonType.outline
-                ? const BorderSide(color: AppColors.primary, width: 1.5)
+                ? BorderSide(
+                    color: backgroundColor ?? AppColors.primary, width: 1.5)
                 : BorderSide.none,
           ),
           elevation: type == ButtonType.primary ? 2 : 0,
         ),
         child: isLoading
             ? SizedBox(
-          height: 20,
-          width: 20,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(_getForegroundColor()),
-          ),
-        )
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor:
+                      AlwaysStoppedAnimation<Color>(_getForegroundColor()),
+                ),
+              )
             : Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 20),
-              const SizedBox(width: 8),
-            ],
-            Text(
-              label,
-              style: AppTextStyles.button.copyWith(
-                color: _getForegroundColor(),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 20),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(
+                    label,
+                    style: AppTextStyles.button.copyWith(
+                      color: _getForegroundColor(),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }
 
   Color _getBackgroundColor() {
+    if (backgroundColor != null) return backgroundColor!;
     switch (type) {
       case ButtonType.primary:
         return AppColors.primary;
@@ -80,6 +87,7 @@ class CustomButton extends StatelessWidget {
   }
 
   Color _getForegroundColor() {
+    if (textColor != null) return textColor!;
     switch (type) {
       case ButtonType.primary:
         return Colors.white;

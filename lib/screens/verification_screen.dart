@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:omnimise/screens/profile_screen.dart';
-import 'package:omnimise/screens/public_profile_view_screen.dart';
+import 'package:omnimise/screens/my_portfolio_screen.dart';
 import 'package:omnimise/screens/search_screen.dart';
 import '../models/verification_request_model.dart';
 import '../providers/verification_provider.dart';
@@ -11,6 +11,7 @@ import '../utils/text_styles.dart';
 import '../widgets/custom_bottom_nav_bar.dart';
 import 'organization_screen.dart';
 import 'verification_detail_screen.dart';
+import '../widgets/custom_app_bar.dart';
 
 class VerificationScreen extends ConsumerStatefulWidget {
   const VerificationScreen({Key? key}) : super(key: key);
@@ -35,13 +36,13 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
       body: SafeArea(
         child: Column(
           children: [
+            const CustomAppBar(
+                title: 'Verification', showBackButton: false),
             Padding(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Verification Center', style: AppTextStyles.h1),
-                  SizedBox(height: 8),
                   _TabSelector(
                     selectedTab: _selectedTab,
                     onTabChange: (tab) => setState(() => _selectedTab = tab),
@@ -129,7 +130,7 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const PublicProfileViewScreen(),
+                  builder: (_) => const MyPortfolioScreen(),
                 ),
               );
               break;

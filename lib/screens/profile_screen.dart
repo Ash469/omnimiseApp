@@ -2,9 +2,9 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:omnimise/screens/search_screen.dart';
-import 'package:omnimise/screens/public_profile_view_screen.dart';
 import 'package:omnimise/screens/verification_screen.dart';
 import 'package:omnimise/screens/organization_screen.dart';
+import 'package:omnimise/screens/my_portfolio_screen.dart';
 import '../models/integration_model.dart';
 import '../models/portfolio_model.dart';
 import '../providers/education_provider.dart';
@@ -23,6 +23,7 @@ import '../widgets/profile_screen/integration_card.dart';
 import '../widgets/profile_screen/profile_header.dart';
 import '../widgets/profile_screen/project_card.dart';
 import '../widgets/profile_screen/role_portfolio_card.dart';
+import '../widgets/custom_app_bar.dart';
 import 'sync_profiles_screen.dart';
 import 'add_education_screen.dart';
 import 'add_experience_screen.dart';
@@ -98,6 +99,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      appBar: CustomAppBar(
+        title: 'PROFILE',
+        showBackButton: false,
+        actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const MyPortfolioScreen(),
+                ),
+              );
+            },
+            icon:
+                const Icon(Icons.remove_red_eye_outlined, color: Colors.white),
+          ),
+          IconButton(
+            onPressed: () {
+              ref.read(authProvider.notifier).signOut();
+            },
+            icon: const Icon(Icons.logout, color: Colors.white),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
@@ -120,7 +145,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Profile Header
+                  // Profile Header replaced by CustomAppBar actions and a smaller profile info section if needed
+                  // But the requirement is to keep the design same, so let's keep the ProfileHeader for info but remove its own app-bar like actions
                   ProfileHeader(user: user),
                   const SizedBox(height: 24),
 
@@ -435,8 +461,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             case 0:
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(
-                    builder: (_) => const PublicProfileViewScreen()),
+                MaterialPageRoute(builder: (_) => const MyPortfolioScreen()),
               );
               break;
             case 1:

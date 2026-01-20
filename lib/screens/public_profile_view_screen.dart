@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:omnimise/screens/my_portfolio_screen.dart';
 import 'package:omnimise/screens/profile_screen.dart';
 import '../models/user_model.dart';
 import '../models/experience_model.dart';
@@ -124,7 +125,12 @@ class _PublicProfileViewScreenState
 
           switch (index) {
             case 0:
-              // Already on PublicProfileViewScreen
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const MyPortfolioScreen(),
+                ),
+              );
               break;
 
             case 1:

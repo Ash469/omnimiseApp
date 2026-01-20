@@ -29,15 +29,21 @@ class ApiClient {
     // Add interceptor for Firebase ID token
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
-        // 1. Try to get Backend Custom Token first
-        String? token = await _storage.read(key: 'backend_token');
+        // 1. Try to get Backend Custom Token first (unless it's a sync request)
+        final isSyncRequest = options.path.contains('auth/firebase/sync');
+        String? token;
 
-        // 2. If no backend token, Fallback to Firebase ID token (for initial sync)
+        if (!isSyncRequest) {
+          token = await _storage.read(key: 'backend_token');
+        }
+
+        // 2. If no backend token or if it's a sync request, use Firebase ID token
         if (token == null) {
           final user = _auth.currentUser;
           if (user != null) {
             try {
-              token = await user.getIdToken();
+              token =
+                  await user.getIdToken(isSyncRequest); // Force refresh if sync
             } catch (e) {
               print('Error getting Firebase ID token: $e');
             }

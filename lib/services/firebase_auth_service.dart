@@ -88,10 +88,10 @@ class FirebaseAuthService {
   // Sign out
   Future<void> signOut() async {
     try {
-      await Future.wait([
-        _auth.signOut(),
-        _googleSignIn.signOut(),
-      ]);
+      if (await _googleSignIn.isSignedIn()) {
+        await _googleSignIn.disconnect();
+      }
+      await _auth.signOut();
     } catch (e) {
       debugPrint('Error signing out: $e');
       rethrow;

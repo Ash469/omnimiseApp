@@ -21,6 +21,18 @@ class VerificationService {
     }
   }
 
+  Future<List<VerificationRequestModel>> getOrgVerificationRequests(
+      String orgId) async {
+    try {
+      final response =
+          await _dio.get('organizations/$orgId/verification-requests');
+      final List<dynamic> list = response.data is List ? response.data : [];
+      return list.map((e) => VerificationRequestModel.fromJson(e)).toList();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<VerificationRequestModel> createVerificationRequest(
       Map<String, dynamic> data) async {
     try {
@@ -32,10 +44,14 @@ class VerificationService {
   }
 
   Future<VerificationRequestModel> updateVerificationRequest(
-      String id, String status) async {
+      String id, String status,
+      {String? remarks}) async {
     try {
       final response = await _dio.patch('verification-requests/$id', data: {
         'status': status,
+        if (remarks != null) 'remarks': remarks,
+        if (remarks != null)
+          'adminNote': remarks, // Compatibility with Org Dash
       });
       return VerificationRequestModel.fromJson(response.data);
     } catch (e) {

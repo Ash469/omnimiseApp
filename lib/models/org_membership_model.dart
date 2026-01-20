@@ -1,39 +1,56 @@
+import 'organization_model.dart';
+import 'user_model.dart';
+
 class OrgMembershipModel {
   final String id;
   final String organizationId;
   final String userId;
-  final String role; // admin | verifier | member
-  final String createdBy;
-  final DateTime createdAt;
+  final UserModel? user; // For populated requests
+  final String role; // 'super_admin' | 'admin' | 'verifier' | 'member'
+  final String status;
+  final DateTime joinedAt;
+  final OrganizationModel? organization; // For populated requests
 
   OrgMembershipModel({
     required this.id,
     required this.organizationId,
     required this.userId,
+    this.user,
     required this.role,
-    required this.createdBy,
-    required this.createdAt,
+    required this.status,
+    required this.joinedAt,
+    this.organization,
   });
 
   factory OrgMembershipModel.fromJson(Map<String, dynamic> json) {
     return OrgMembershipModel(
-      id: json['id'],
-      organizationId: json['organization_id'],
-      userId: json['user_id'],
-      role: json['role'],
-      createdBy: json['created_by'],
-      createdAt: DateTime.parse(json['created_at']),
+      id: json['_id'] ?? (json['id'] ?? ''),
+      organizationId: json['organizationId'] is Map
+          ? json['organizationId']['_id']
+          : (json['organizationId'] ?? ''),
+      userId: json['userId'] is Map
+          ? json['userId']['_id']
+          : (json['userId'] ?? ''),
+      user: json['userId'] is Map ? UserModel.fromJson(json['userId']) : null,
+      role: json['role'] ?? 'member',
+      status: json['status'] ?? 'active',
+      joinedAt: json['joinedAt'] != null
+          ? DateTime.parse(json['joinedAt'])
+          : (json['createdAt'] != null
+              ? DateTime.parse(json['createdAt'])
+              : DateTime.now()),
+      organization: json['organizationId'] is Map
+          ? OrganizationModel.fromJson(json['organizationId'])
+          : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
-      'organization_id': organizationId,
-      'user_id': userId,
+      'organizationId': organizationId,
+      'userId': userId,
       'role': role,
-      'created_by': createdBy,
-      'created_at': createdAt.toIso8601String(),
+      'status': status,
     };
   }
 }

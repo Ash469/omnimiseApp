@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'screens/auth_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/my_portfolio_screen.dart';
 import 'utils/colors.dart';
 
@@ -22,12 +23,26 @@ void main() async {
   );
 }
 
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
 class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Listen to authentication state changes
+    ref.listen(authProvider, (previous, next) {
+      if (next == null && previous != null) {
+        // User logged out - reset navigation stack to root
+        navigatorKey.currentState?.pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const AuthWrapper()),
+          (route) => false,
+        );
+      }
+    });
+
     return MaterialApp(
+      navigatorKey: navigatorKey,
       title: 'Omnimise App',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -51,10 +66,9 @@ class AuthWrapper extends ConsumerWidget {
     final authState = ref.watch(authProvider);
 
     if (authState != null) {
-      return const MyPortfolioScreen();
+      return const ProfileScreen();
     } else {
       return const AuthScreen();
     }
-
   }
 }

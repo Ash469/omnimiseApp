@@ -28,6 +28,8 @@ import 'sync_profiles_screen.dart';
 import 'add_education_screen.dart';
 import 'add_experience_screen.dart';
 import 'add_project_screen.dart';
+import 'package:flutter/services.dart';
+import '../utils/input_formatters.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -497,7 +499,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final nameController = TextEditingController(text: portfolio?.title ?? '');
     final slugController = TextEditingController(text: portfolio?.slug ?? '');
     final descController =
-        TextEditingController(text: portfolio?.description ?? '');
+    TextEditingController(text: portfolio?.description ?? '');
 
     final currentUser = ref.read(currentUserProvider);
     final isDefault = isEditing && currentUser?.defaultRoleId == portfolio.id;
@@ -516,27 +518,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 children: [
                   TextField(
                     controller: nameController,
+                    textCapitalization: TextCapitalization.words,
+                    inputFormatters: [CapitalizeWordsFormatter()],
                     decoration: const InputDecoration(
-                      labelText: 'Portfolio Name',
+                      labelText: 'Portfolio Name *',
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: slugController,
+                    keyboardType: TextInputType.url,
                     decoration: const InputDecoration(
                       labelText: 'Slug (URL)',
                       border: OutlineInputBorder(),
+                      hintText: 'e.g., my-portfolio',
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: descController,
+                    textCapitalization: TextCapitalization.sentences,
+                    inputFormatters: [
+                      CapitalizeFirstLetterFormatter(),
+                      LengthLimitingTextInputFormatter(500),
+                    ],
                     decoration: const InputDecoration(
                       labelText: 'Description',
                       border: OutlineInputBorder(),
                     ),
                     maxLines: 3,
+                    maxLength: 500,
                   ),
                   if (isEditing) ...[
                     const SizedBox(height: 16),
@@ -545,12 +557,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           style: AppTextStyles.bodyMedium),
                       value: makeDefault,
                       onChanged: isDefault
-                          ? null // Cannot unset default, must set another
+                          ? null
                           : (val) {
-                              setState(() {
-                                makeDefault = val;
-                              });
-                            },
+                        setState(() {
+                          makeDefault = val;
+                        });
+                      },
                       activeColor: AppColors.primary,
                     ),
                   ],
@@ -564,54 +576,58 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               TextButton(
                 onPressed: () async {
-                  if (nameController.text.isNotEmpty) {
-                    final notifier = ref.read(portfolioListProvider.notifier);
-                    try {
-                      if (isEditing) {
-                        final updated = portfolio.copyWith(
-                          title: nameController.text,
-                          slug: slugController.text.isNotEmpty
-                              ? slugController.text
-                              : null,
-                          description: descController.text.isNotEmpty
-                              ? descController.text
-                              : null,
-                        );
-                        await notifier.updatePortfolio(updated);
+                  // Validate required field
+                  if (nameController.text.trim().isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Portfolio name is required')),
+                    );
+                    return;
+                  }
 
-                        // Set Default logic (only for edit)
-                        if (!isDefault && makeDefault) {
-                          await notifier.setDefaultPortfolio(portfolio.id);
-                          await ref.read(authProvider.notifier).refreshUser();
-                        }
-                      } else {
-                        // Create mode
-                        await notifier.addPortfolio(
-                          nameController.text,
-                          description: descController.text.isNotEmpty
-                              ? descController.text
-                              : null,
-                          slug: slugController.text.isNotEmpty
-                              ? slugController.text
-                              : null,
-                        );
-                      }
+                  final notifier = ref.read(portfolioListProvider.notifier);
+                  try {
+                    if (isEditing) {
+                      final updated = portfolio.copyWith(
+                        title: nameController.text.trim(),
+                        slug: slugController.text.trim().isNotEmpty
+                            ? slugController.text.trim()
+                            : null,
+                        description: descController.text.trim().isNotEmpty
+                            ? descController.text.trim()
+                            : null,
+                      );
+                      await notifier.updatePortfolio(updated);
 
-                      if (context.mounted) {
-                        Navigator.pop(context);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                              content: Text(isEditing
-                                  ? 'Portfolio updated successfully!'
-                                  : 'Portfolio created successfully!')),
-                        );
+                      if (!isDefault && makeDefault) {
+                        await notifier.setDefaultPortfolio(portfolio.id);
+                        await ref.read(authProvider.notifier).refreshUser();
                       }
-                    } catch (e) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Failed to save: $e')),
-                        );
-                      }
+                    } else {
+                      await notifier.addPortfolio(
+                        nameController.text.trim(),
+                        description: descController.text.trim().isNotEmpty
+                            ? descController.text.trim()
+                            : null,
+                        slug: slugController.text.trim().isNotEmpty
+                            ? slugController.text.trim()
+                            : null,
+                      );
+                    }
+
+                    if (context.mounted) {
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                            content: Text(isEditing
+                                ? 'Portfolio updated successfully!'
+                                : 'Portfolio created successfully!')),
+                      );
+                    }
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Failed to save: $e')),
+                      );
                     }
                   }
                 },
@@ -623,7 +639,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
   }
-
   Widget _buildAddButton(BuildContext context,
       {required String label, required VoidCallback onTap}) {
     return GestureDetector(

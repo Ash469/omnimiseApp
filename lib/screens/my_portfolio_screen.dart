@@ -18,6 +18,7 @@ import '../providers/auth_provider.dart';
 import '../utils/colors.dart';
 import '../widgets/custom_bottom_nav_bar.dart';
 import '../widgets/highlights/highlights_screen.dart';
+import '../widgets/portfolio_shared_widgets.dart';
 import '../widgets/posts/full_screen_image_viewer.dart';
 import '../widgets/custom_app_bar.dart';
 
@@ -92,37 +93,96 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            await Future.wait([
-              ref.read(authProvider.notifier).refreshUser(),
-              ref.read(portfolioListProvider.notifier).fetchPortfolios(),
-              ref.read(experienceListProvider.notifier).fetchExperiences(),
-              ref.read(projectListProvider.notifier).fetchProjects(),
-              ref.read(educationListProvider.notifier).fetchEducations(),
-            ]);
-          },
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            child: Column(
-              children: [
-                const CustomAppBar(
-                    title: 'My Portfolio', showBackButton: false),
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: _buildViewToggle(),
+        child: Column(
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF128C7E), Color(0xFF0D6B5F)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-                const SizedBox(height: 10),
-                isSocialViewSelected
-                    ? _buildProfileCard(
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF128C7E).withOpacity(0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(Icons.verified_user, color: Colors.white, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    'My Portfolio',
+                    style: GoogleFonts.inter(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Colors.greenAccent,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.greenAccent.withOpacity(0.5),
+                          blurRadius: 4,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () async {
+                  await Future.wait([
+                    ref.read(authProvider.notifier).refreshUser(),
+                    ref.read(portfolioListProvider.notifier).fetchPortfolios(),
+                    ref.read(experienceListProvider.notifier).fetchExperiences(),
+                    ref.read(projectListProvider.notifier).fetchProjects(),
+                    ref.read(educationListProvider.notifier).fetchEducations(),
+                  ]);
+                },
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Column(
+                    children: [
+                      // const CustomAppBar(
+                      //     title: 'My Portfolio', showBackButton: false),
+                      // const SizedBox(height: 10),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: _buildViewToggle(),
+                      ),
+                      const SizedBox(height: 10),
+                      isSocialViewSelected
+                          ? _buildProfileCard(
                         context,
                         currentUser,
                         isSocialViewSelected,
                         activePortfolio.title,
                         activePortfolio.description ?? "",
                       )
-                    : Column(
+                          : Column(
                         children: [
                           _buildCompanyHeader(
                               currentUser,
@@ -141,27 +201,30 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                           const SizedBox(height: 80),
                         ],
                       ),
-                if (isSocialViewSelected) ...[
-                  const SizedBox(height: 10),
-                  _buildCategoryIcons(
-                    filteredEducation,
-                    filteredExperience,
-                    filteredProjects,
+                      if (isSocialViewSelected) ...[
+                        const SizedBox(height: 10),
+                        _buildCategoryIcons(
+                          filteredEducation,
+                          filteredExperience,
+                          filteredProjects,
+                        ),
+                        const Divider(color: Color(0x71ACA8A8)),
+                        const SizedBox(height: 5),
+                        _buildTabBar(),
+                        const SizedBox(height: 8),
+                        _buildTabContent(
+                          filteredEducation,
+                          filteredExperience,
+                          filteredProjects,
+                        ),
+                      ],
+                      const SizedBox(height: 60),
+                    ],
                   ),
-                  const Divider(color: Color(0x71ACA8A8)),
-                  const SizedBox(height: 5),
-                  _buildTabBar(),
-                  const SizedBox(height: 16),
-                  _buildTabContent(
-                    filteredEducation,
-                    filteredExperience,
-                    filteredProjects,
-                  ),
-                ],
-                const SizedBox(height: 60),
-              ],
+                ),
+              ),
             ),
-          ),
+          ]
         ),
       ),
       bottomNavigationBar: CustomBottomNavBar(
@@ -335,82 +398,129 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     final isSocialView = ref.watch(viewModeProvider);
 
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular(12),
+        gradient: LinearGradient(
+          colors: [
+            Colors.grey[200]!,
+            Colors.grey[100]!,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: Colors.grey[300]!,
+          width: 0.5,
+        ),
       ),
-      child: Row(
+      child: Stack(
         children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () => ref.read(viewModeProvider.notifier).state = true,
+          // Animated sliding background
+          AnimatedAlign(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeInOut,
+            alignment: isSocialView ? Alignment.centerLeft : Alignment.centerRight,
+            child: FractionallySizedBox(
+              widthFactor: 0.5,
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                height: 44,
                 decoration: BoxDecoration(
-                  color: isSocialView ? Colors.white : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: isSocialView
-                      ? [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          )
-                        ]
-                      : null,
-                ),
-                child: Center(
-                  child: Text(
-                    'Social View',
-                    style: GoogleFonts.inter(
-                      fontSize: 14,
-                      fontWeight:
-                          isSocialView ? FontWeight.w600 : FontWeight.w500,
-                      color: isSocialView
-                          ? AppColors.primary
-                          : AppColors.textSecondary,
-                    ),
+                  gradient: isSocialView
+                      ? LinearGradient(
+                    colors: [
+                      AppColors.primary,
+                      AppColors.primary.withOpacity(0.8),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                      : const LinearGradient(
+                    colors: [
+                      Color(0xFF128C7E),
+                      Color(0xFF0D6B5F),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
+                  borderRadius: BorderRadius.circular(11),
+                  boxShadow: [
+                    BoxShadow(
+                      color: isSocialView
+                          ? AppColors.primary.withOpacity(0.3)
+                          : const Color(0xFF128C7E).withOpacity(0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
-          Expanded(
-            child: GestureDetector(
-              onTap: () => ref.read(viewModeProvider.notifier).state = false,
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: !isSocialView
-                      ? const Color(0xFF128C7E)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: !isSocialView
-                      ? [
-                          BoxShadow(
-                            color: const Color(0xFF128C7E).withOpacity(0.2),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          )
-                        ]
-                      : null,
-                ),
-                child: Center(
-                  child: Text(
-                    'Company View',
-                    style: GoogleFonts.inter(
-                      fontSize: 14,
-                      fontWeight:
-                          !isSocialView ? FontWeight.w600 : FontWeight.w500,
-                      color: !isSocialView
-                          ? Colors.white
-                          : AppColors.textSecondary,
+          // Buttons
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => ref.read(viewModeProvider.notifier).state = true,
+                  child: Container(
+                    height: 44,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.people_outline,
+                          size: 18,
+                          color: isSocialView ? Colors.white : AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Social',
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            fontWeight: isSocialView ? FontWeight.w700 : FontWeight.w500,
+                            color: isSocialView ? Colors.white : AppColors.textSecondary,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            ),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => ref.read(viewModeProvider.notifier).state = false,
+                  child: Container(
+                    height: 44,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.business_outlined,
+                          size: 18,
+                          color: !isSocialView ? Colors.white : AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Company',
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            fontWeight: !isSocialView ? FontWeight.w700 : FontWeight.w500,
+                            color: !isSocialView ? Colors.white : AppColors.textSecondary,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -505,8 +615,8 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
         children: [
           Icon(icon,
               color: isActive ? AppColors.primary : AppColors.textSecondary,
-              size: 24),
-          const SizedBox(height: 4),
+              size: 20),
+          const SizedBox(height: 2),
           Text(
             label,
             style: GoogleFonts.inter(
@@ -518,7 +628,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
           if (isActive)
             Container(
               margin: const EdgeInsets.only(top: 4),
-              height: 2,
+              height: 3,
               width: 20,
               color: AppColors.primary,
             ),
@@ -644,190 +754,47 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     );
   }
 
-  Widget _buildCompanyHeader(
-      UserModel user, String roleTitle, String roleDescription) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        const SizedBox(height: 20),
-        Center(
-          child: Container(
-            width: 280,
-            height: 280,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(30),
-              image: DecorationImage(
-                image: NetworkImage(
-                    (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
-                        ? user.avatarUrl!
-                        : 'https://i.pravatar.cc/300?img=5'),
-                fit: BoxFit.cover,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 24),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(
-            color: const Color(0xFFE8F5E9),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Text(
-            "OFFICIAL PORTFOLIO",
-            style: GoogleFonts.inter(
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF1B5E20),
-              letterSpacing: 1.2,
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          user.name,
-          style: GoogleFonts.inter(
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
-            color: const Color(0xFF1A1A1A),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          roleTitle.toUpperCase(),
-          style: GoogleFonts.inter(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF128C7E),
-            letterSpacing: 1,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 40),
-          child: Text(
-            roleDescription,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
-              fontSize: 14,
-              color: Colors.grey[600],
-              height: 1.5,
-            ),
-          ),
-        ),
-        const SizedBox(height: 30),
-      ],
-    );
+  Widget _buildCompanyHeader(UserModel user, String roleTitle, String roleDescription) {
+    return PortfolioSharedWidgets.buildCompactHeader(user, roleTitle, roleDescription);
   }
 
   Widget _buildActionButtons() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Row(
-        children: [
-          Expanded(
-            child: ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF128C7E),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                elevation: 0,
-              ),
-              child: Text(
-                "Connect Privately",
-                style: GoogleFonts.inter(
-                    fontWeight: FontWeight.w600, fontSize: 16),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFFF5F5F5),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.description_outlined,
-                  color: Color(0xFF128C7E)),
-              onPressed: () {},
-              tooltip: "Request Documents",
-            ),
-          ),
-        ],
-      ),
+    return PortfolioSharedWidgets.buildCompactActionButtons(
+          () {},
+          () {},
     );
   }
 
-  Widget _buildVerifiedAssetsSummary(List<ExperienceModel> experiences,
-      List<ProjectModel> projects, List<EducationModel> educations) {
+  Widget _buildVerifiedAssetsSummary(
+      List<ExperienceModel> experiences,
+      List<ProjectModel> projects,
+      List<EducationModel> educations) {
     return Container(
-      height: 100,
-      margin: const EdgeInsets.only(top: 30, bottom: 20),
+      height: 95,  // Changed from 90 to 85
+      margin: const EdgeInsets.only(top: 16, bottom: 12),  // Reduced margins
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 16),  // Changed from 20 to 16
         children: [
-          _buildSummaryCard(
+          PortfolioSharedWidgets.buildCompactSummaryCard(
               "Experience", "${experiences.length} Roles", Icons.work_history),
-          _buildSummaryCard(
-              "Projects", "${projects.length} Completed", Icons.rocket_launch),
-          _buildSummaryCard("Education", "${educations.length} Degrees",
-              Icons.school_rounded),
+          PortfolioSharedWidgets.buildCompactSummaryCard(
+              "Projects", "${projects.length} Done", Icons.rocket_launch),
+          PortfolioSharedWidgets.buildCompactSummaryCard(
+              "Education", "${educations.length} Degrees", Icons.school_rounded),
         ],
       ),
     );
   }
 
-  Widget _buildSummaryCard(String title, String subtitle, IconData icon) {
-    return Container(
-      width: 150,
-      margin: const EdgeInsets.only(right: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 20, color: const Color(0xFF128C7E)),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            style: GoogleFonts.inter(
-                fontSize: 11,
-                color: Colors.grey[500],
-                fontWeight: FontWeight.w500),
-          ),
-          Text(
-            subtitle,
-            style: GoogleFonts.inter(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF333333)),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildSectionDivider() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      child: Divider(color: Color(0xFFEEEEEE), thickness: 1),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      child: Divider(
+        color: const Color(0xFF128C7E).withOpacity(0.15),
+        thickness: 1.5,
+      ),
     );
   }
 
@@ -836,36 +803,63 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: Text(
-            "Professional Experience",
-            style: GoogleFonts.inter(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF1A1A1A),
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          child: Row(
+            children: [
+              Container(
+                width: 4,
+                height: 20,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF128C7E),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                "Professional Experience",
+                style: GoogleFonts.inter(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF1A1A1A),
+                ),
+              ),
+            ],
           ),
         ),
+        const SizedBox(height: 4),
         ...experiences.map((exp) => _buildFormalItemCard(exp)),
       ],
     );
   }
-
   Widget _buildProfessionalProjects(List<ProjectModel> projects) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: Text(
-            "Key Projects",
-            style: GoogleFonts.inter(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF1A1A1A),
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          child: Row(
+            children: [
+              Container(
+                width: 4,
+                height: 20,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF128C7E),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                "Key Projects",
+                style: GoogleFonts.inter(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF1A1A1A),
+                ),
+              ),
+            ],
           ),
         ),
+        const SizedBox(height: 4),
         ...projects.map((proj) => _buildFormalProjectCard(proj)),
       ],
     );
@@ -876,194 +870,57 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: Text(
-            "Academic Credentials",
-            style: GoogleFonts.inter(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF1A1A1A),
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          child: Row(
+            children: [
+              Container(
+                width: 4,
+                height: 20,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF128C7E),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                "Academic Credentials",
+                style: GoogleFonts.inter(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF1A1A1A),
+                ),
+              ),
+            ],
           ),
         ),
+        const SizedBox(height: 4),
         ...educations.map((edu) => _buildFormalEducationCard(edu)),
       ],
     );
   }
 
   Widget _buildFormalItemCard(ExperienceModel exp) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF0F0F0)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  exp.title,
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1A1A1A),
-                  ),
-                ),
-              ),
-              _buildItemVerifiedBadge(),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            exp.company,
-            style: GoogleFonts.inter(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: const Color(0xFF128C7E),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Icon(Icons.calendar_today_outlined,
-                  size: 14, color: Colors.grey[400]),
-              const SizedBox(width: 6),
-              Text(
-                "${exp.startYear} - ${exp.currentlyWorking ? 'Present' : exp.endYear}",
-                style: GoogleFonts.inter(fontSize: 13, color: Colors.grey[500]),
-              ),
-              const SizedBox(width: 12),
-              Icon(Icons.location_on_outlined,
-                  size: 14, color: Colors.grey[400]),
-              const SizedBox(width: 6),
-              Text(
-                exp.location ?? "Remote",
-                style: GoogleFonts.inter(fontSize: 13, color: Colors.grey[500]),
-              ),
-            ],
-          ),
-        ],
-      ),
+    return PortfolioSharedWidgets.buildFormalCard(
+      title: exp.title,
+      subtitle: exp.company,
+      metaInfo: "${exp.startYear} - ${exp.currentlyWorking ? 'Present' : exp.endYear}",
+      location: exp.location ?? "Remote",
     );
   }
 
   Widget _buildFormalProjectCard(ProjectModel proj) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF0F0F0)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  proj.title,
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1A1A1A),
-                  ),
-                ),
-              ),
-              _buildItemVerifiedBadge(),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            proj.description ?? "",
-            style: GoogleFonts.inter(
-              fontSize: 14,
-              color: Colors.grey[600],
-              height: 1.4,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (proj.url != null) ...[
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                const Icon(Icons.link, size: 16, color: Color(0xFF128C7E)),
-                const SizedBox(width: 6),
-                Text(
-                  "View Case Study",
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF128C7E),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
+    return PortfolioSharedWidgets.buildFormalCard(
+      title: proj.title,
+      subtitle: proj.description ?? "No description",
+      metaInfo: proj.url != null ? "View Project" : null,
     );
   }
 
   Widget _buildFormalEducationCard(EducationModel edu) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF0F0F0)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  edu.degree ?? "",
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1A1A1A),
-                  ),
-                ),
-              ),
-              _buildItemVerifiedBadge(),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            edu.school,
-            style: GoogleFonts.inter(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: const Color(0xFF128C7E),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Icon(Icons.school_outlined, size: 14, color: Colors.grey[400]),
-              const SizedBox(width: 6),
-              Text(
-                "Class of ${edu.endYear}",
-                style: GoogleFonts.inter(fontSize: 13, color: Colors.grey[500]),
-              ),
-            ],
-          ),
-        ],
-      ),
+    return PortfolioSharedWidgets.buildFormalCard(
+      title: edu.degree ?? "Degree",
+      subtitle: edu.school,
+      metaInfo: "Class of ${edu.endYear}",
     );
   }
 

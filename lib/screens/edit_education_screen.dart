@@ -4,6 +4,7 @@ import '../models/education_model.dart';
 import '../providers/education_provider.dart';
 import '../utils/colors.dart';
 import '../utils/text_styles.dart';
+import '../utils/validators.dart';
 import '../widgets/common/custom_text_field.dart';
 import '../widgets/month_year_picker.dart';
 import '../widgets/custom_app_bar.dart';
@@ -64,6 +65,15 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
   }
 
   void _saveChanges() {
+    // Validate required field
+    final schoolError = Validators.validateRequired(_schoolController.text, 'School name');
+
+    if (schoolError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(schoolError)),
+      );
+      return;
+    }
     final updatedEducation = EducationModel(
       id: widget.education.id,
       userId: widget.education.userId,
@@ -91,6 +101,7 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
       createdAt: widget.education.createdAt,
       updatedAt: DateTime.now(),
     );
+
 
     ref.read(educationListProvider.notifier).updateEducation(updatedEducation);
     Navigator.pop(context);
@@ -176,21 +187,30 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
               label: 'School/University Name',
               controller: _schoolController,
               required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'School name'),
             ),
             const SizedBox(height: 16),
             CustomTextField(
               label: 'Degree',
               controller: _degreeController,
+              required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Degree'),
             ),
             const SizedBox(height: 16),
             CustomTextField(
               label: 'Field of Study',
               controller: _fieldController,
+              required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Field name'),
             ),
             const SizedBox(height: 16),
             CustomTextField(
               label: 'Grade/GPA',
               controller: _gradeController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
             ),
             const SizedBox(height: 16),
             Row(
@@ -206,6 +226,8 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
                       YearDropdown(
                         value: _startYear,
                         onChanged: (val) => setState(() => _startYear = val),
+                        allowFuture: true,
+                        allowPast: true,
                       ),
                     ],
                   ),
@@ -222,6 +244,8 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
                       YearDropdown(
                         value: _endYear,
                         onChanged: (val) => setState(() => _endYear = val),
+                        allowFuture: true,
+                        allowPast: true,
                       ),
                     ],
                   ),
@@ -234,6 +258,9 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
               controller: _activitiesController,
               maxLines: 3,
               maxLength: 500,
+              required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Activities'),
             ),
             const SizedBox(height: 16),
             CustomTextField(
@@ -241,6 +268,9 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
               controller: _descriptionController,
               maxLines: 4,
               maxLength: 1000,
+              required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Description'),
             ),
           ],
         ),

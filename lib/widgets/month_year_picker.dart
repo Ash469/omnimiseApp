@@ -8,12 +8,16 @@ class MonthYearPicker extends StatelessWidget {
   final String? year;
   final ValueChanged<String?>? onMonthChanged;
   final ValueChanged<String?>? onYearChanged;
+  final bool allowFuture; // New parameter
+  final bool allowPast; // New parameter
 
   const MonthYearPicker({
     this.month,
     this.year,
     this.onMonthChanged,
     this.onYearChanged,
+    this.allowFuture = false,
+    this.allowPast = true,
   });
 
   @override
@@ -33,8 +37,22 @@ class MonthYearPicker extends StatelessWidget {
       'Dec'
     ];
     final currentYear = DateTime.now().year;
-    final years =
-        List.generate(80, (index) => (currentYear + 10 - index).toString());
+
+    // Generate years based on allowFuture and allowPast
+    List<String> years;
+    if (allowFuture && allowPast) {
+      // Allow both past and future (e.g., education)
+      years = List.generate(90, (index) => (currentYear + 10 - index).toString());
+    } else if (allowFuture && !allowPast) {
+      // Only future (unlikely use case)
+      years = List.generate(20, (index) => (currentYear + index).toString());
+    } else if (!allowFuture && allowPast) {
+      // Only past (e.g., experience start/end dates)
+      years = List.generate(80, (index) => (currentYear - index).toString());
+    } else {
+      // Current year only
+      years = [currentYear.toString()];
+    }
 
     return Row(
       children: [
@@ -95,14 +113,31 @@ class MonthYearPicker extends StatelessWidget {
 class YearDropdown extends StatelessWidget {
   final String? value;
   final ValueChanged<String?>? onChanged;
+  final bool allowFuture;
+  final bool allowPast;
 
-  const YearDropdown({this.value, this.onChanged});
+  const YearDropdown({
+    this.value,
+    this.onChanged,
+    this.allowFuture = false,
+    this.allowPast = true,
+  });
 
   @override
   Widget build(BuildContext context) {
     final currentYear = DateTime.now().year;
-    final years =
-        List.generate(80, (index) => (currentYear + 10 - index).toString());
+
+    // Generate years based on allowFuture and allowPast
+    List<String> years;
+    if (allowFuture && allowPast) {
+      years = List.generate(90, (index) => (currentYear + 10 - index).toString());
+    } else if (allowFuture && !allowPast) {
+      years = List.generate(20, (index) => (currentYear + index).toString());
+    } else if (!allowFuture && allowPast) {
+      years = List.generate(80, (index) => (currentYear - index).toString());
+    } else {
+      years = [currentYear.toString()];
+    }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),

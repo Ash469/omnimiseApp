@@ -6,6 +6,7 @@ import '../providers/project_provider.dart';
 import '../providers/user_provider.dart';
 import '../utils/colors.dart';
 import '../utils/text_styles.dart';
+import '../utils/validators.dart';
 import '../widgets/common/custom_text_field.dart';
 import '../models/project_model.dart';
 import '../widgets/month_year_picker.dart';
@@ -53,12 +54,26 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
     final user = ref.read(currentUserProvider);
     if (user == null) return;
 
-    if (_titleController.text.isEmpty) {
+    final titleError = Validators.validateRequired(_titleController.text, 'Project title');
+    final urlError = _urlController.text.isNotEmpty
+        ? Validators.validateUrl(_urlController.text)
+        : null;
+
+    if (titleError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter project name')),
+        SnackBar(content: Text(titleError)),
       );
       return;
     }
+
+    if (urlError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(urlError)),
+      );
+      return;
+    }
+
+    // Rest of the method remains the same...
 
     final project = ProjectModel(
       id: const Uuid().v4(),
@@ -171,6 +186,8 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
               hint: 'e.g. Mobile Banking App',
               controller: _titleController,
               required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Project title'),
             ),
             const SizedBox(height: 16),
 
@@ -181,6 +198,9 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
               controller: _descriptionController,
               maxLines: 5,
               maxLength: 2000,
+              required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Description'),
             ),
             const SizedBox(height: 16),
 
@@ -189,7 +209,9 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
               label: 'Project Link',
               hint: 'https://github.com/project',
               controller: _urlController,
-              //prefixIcon: const Icon(Icons.link, color: AppColors.iconGray),
+              keyboardType: TextInputType.url,
+              autoValidate: true,
+              validator: (value) => Validators.validateUrl(value, required: false),
             ),
             const SizedBox(height: 16),
 
@@ -259,10 +281,10 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
                       MonthYearPicker(
                         month: _startMonth,
                         year: _startYear,
-                        onMonthChanged: (val) =>
-                            setState(() => _startMonth = val),
-                        onYearChanged: (val) =>
-                            setState(() => _startYear = val),
+                        onMonthChanged: (val) => setState(() => _startMonth = val),
+                        onYearChanged: (val) => setState(() => _startYear = val),
+                        allowFuture: true, // Projects can start in future
+                        allowPast: true,
                       ),
                     ],
                   ),
@@ -280,10 +302,10 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
                         MonthYearPicker(
                           month: _endMonth,
                           year: _endYear,
-                          onMonthChanged: (val) =>
-                              setState(() => _endMonth = val),
-                          onYearChanged: (val) =>
-                              setState(() => _endYear = val),
+                          onMonthChanged: (val) => setState(() => _endMonth = val),
+                          onYearChanged: (val) => setState(() => _endYear = val),
+                          allowFuture: true, // Projects can end in future
+                          allowPast: true,
                         ),
                       ],
                     ),

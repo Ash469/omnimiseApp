@@ -4,6 +4,7 @@ import '../models/project_model.dart';
 import '../providers/project_provider.dart';
 import '../utils/colors.dart';
 import '../utils/text_styles.dart';
+import '../utils/validators.dart';
 import '../widgets/common/custom_text_field.dart';
 import '../widgets/month_year_picker.dart';
 
@@ -53,6 +54,25 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
   }
 
   void _saveChanges() {
+    // Validate required field
+    final titleError = Validators.validateRequired(_titleController.text, 'Project title');
+    final urlError = _urlController.text.isNotEmpty
+        ? Validators.validateUrl(_urlController.text)
+        : null;
+
+    if (titleError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(titleError)),
+      );
+      return;
+    }
+
+    if (urlError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(urlError)),
+      );
+      return;
+    }
     final updatedProject = ProjectModel(
       id: widget.project.id,
       userId: widget.project.userId,
@@ -162,6 +182,8 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
               label: 'Project Title',
               controller: _titleController,
               required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Project title'),
             ),
             const SizedBox(height: 16),
 
@@ -170,12 +192,18 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
               controller: _descriptionController,
               maxLines: 5,
               maxLength: 2000,
+              required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Description'),
             ),
             const SizedBox(height: 16),
 
             CustomTextField(
               label: 'Project Link',
               controller: _urlController,
+              keyboardType: TextInputType.url,
+              autoValidate: true,
+              validator: (value) => Validators.validateUrl(value, required: false),
             ),
             const SizedBox(height: 16),
 
@@ -240,10 +268,10 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
                       MonthYearPicker(
                         month: _startMonth,
                         year: _startYear,
-                        onMonthChanged: (val) =>
-                            setState(() => _startMonth = val),
-                        onYearChanged: (val) =>
-                            setState(() => _startYear = val),
+                        onMonthChanged: (val) => setState(() => _startMonth = val),
+                        onYearChanged: (val) => setState(() => _startYear = val),
+                        allowFuture: true, // Projects can start in future
+                        allowPast: true,
                       ),
                     ],
                   ),
@@ -261,10 +289,10 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
                         MonthYearPicker(
                           month: _endMonth,
                           year: _endYear,
-                          onMonthChanged: (val) =>
-                              setState(() => _endMonth = val),
-                          onYearChanged: (val) =>
-                              setState(() => _endYear = val),
+                          onMonthChanged: (val) => setState(() => _endMonth = val),
+                          onYearChanged: (val) => setState(() => _endYear = val),
+                          allowFuture: true, // Projects can end in future
+                          allowPast: true,
                         ),
                       ],
                     ),

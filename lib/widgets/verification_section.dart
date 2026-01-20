@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../models/user_model.dart';
 import '../utils/colors.dart';
 import '../utils/text_styles.dart';
+import '../utils/validators.dart';
 import 'common/custom_text_field.dart';
 import 'common/user_search_field.dart';
 
@@ -56,6 +57,9 @@ class VerificationSection extends StatelessWidget {
         CustomTextField(
           hint: 'Enter full name',
           controller: nameController,
+          required: true,
+          autoValidate: true,
+          validator: (value) => Validators.validateRequired(value, 'Name'),
         ),
         const SizedBox(height: 16),
         Text('VERIFIER EMAIL', style: AppTextStyles.label),
@@ -64,6 +68,8 @@ class VerificationSection extends StatelessWidget {
           hint: 'email@example.com',
           controller: emailController,
           keyboardType: TextInputType.emailAddress,
+          autoValidate: true,
+          validator: Validators.validateEmail,
         ),
         const SizedBox(height: 12),
         Text(

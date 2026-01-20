@@ -14,7 +14,7 @@ import '../widgets/verification_tabs.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
 import '../widgets/custom_app_bar.dart';
-
+import '../utils/validators.dart';
 class AddEducationScreen extends ConsumerStatefulWidget {
   const AddEducationScreen({super.key});
 
@@ -57,12 +57,17 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
     final user = ref.read(currentUserProvider);
     if (user == null) return;
 
-    if (_schoolController.text.isEmpty) {
+    // Validate required fields
+    final schoolError = Validators.validateRequired(_schoolController.text, 'School name');
+
+    if (schoolError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter school name')),
+        SnackBar(content: Text(schoolError)),
       );
       return;
     }
+
+    // Rest of the method remains the same...
 
     final education = EducationModel(
       id: const Uuid().v4(),
@@ -169,6 +174,8 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
               hint: 'Enter school name',
               controller: _schoolController,
               required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'School name'),
             ),
             const SizedBox(height: 16),
 
@@ -177,6 +184,9 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
               label: 'Degree',
               hint: 'e.g. Bachelor of Science',
               controller: _degreeController,
+              required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Degree name'),
             ),
             const SizedBox(height: 16),
 
@@ -185,6 +195,9 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
               label: 'Field of Study',
               hint: 'e.g. Computer Science',
               controller: _fieldController,
+              required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Field name'),
             ),
             const SizedBox(height: 16),
 
@@ -193,6 +206,7 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
               label: 'Grade/GPA',
               hint: 'e.g. 3.8/4.0',
               controller: _gradeController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
             ),
             const SizedBox(height: 16),
 
@@ -210,6 +224,8 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
                       YearDropdown(
                         value: _startYear,
                         onChanged: (val) => setState(() => _startYear = val),
+                        allowFuture: true, // Education can start in future
+                        allowPast: true,
                       ),
                     ],
                   ),
@@ -226,6 +242,8 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
                       YearDropdown(
                         value: _endYear,
                         onChanged: (val) => setState(() => _endYear = val),
+                        allowFuture: true, // Graduation can be in future
+                        allowPast: true,
                       ),
                     ],
                   ),
@@ -241,6 +259,9 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
               controller: _activitiesController,
               maxLines: 3,
               maxLength: 500,
+              required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Activities'),
             ),
             const SizedBox(height: 16),
 
@@ -251,6 +272,9 @@ class _AddEducationScreenState extends ConsumerState<AddEducationScreen> {
               controller: _descriptionController,
               maxLines: 4,
               maxLength: 1000,
+              required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Description'),
             ),
             const SizedBox(height: 24),
 

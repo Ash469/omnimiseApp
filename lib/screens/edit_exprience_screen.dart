@@ -4,6 +4,7 @@ import '../models/experience_model.dart';
 import '../providers/experience_provider.dart';
 import '../utils/colors.dart';
 import '../utils/text_styles.dart';
+import '../utils/validators.dart';
 import '../widgets/common/custom_text_field.dart';
 import '../widgets/month_year_picker.dart';
 import '../widgets/custom_app_bar.dart';
@@ -63,6 +64,16 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
   }
 
   void _saveChanges() {
+    // Validate required fields
+    final titleError = Validators.validateRequired(_titleController.text, 'Title');
+    final companyError = Validators.validateRequired(_companyController.text, 'Company');
+
+    if (titleError != null || companyError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(titleError ?? companyError!)),
+      );
+      return;
+    }
     final updatedExperience = ExperienceModel(
       id: widget.experience.id,
       userId: widget.experience.userId,
@@ -88,9 +99,7 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
       updatedAt: DateTime.now(),
     );
 
-    ref
-        .read(experienceListProvider.notifier)
-        .updateExperience(updatedExperience);
+    ref.read(experienceListProvider.notifier).updateExperience(updatedExperience);
     Navigator.pop(context);
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -176,6 +185,8 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
               label: 'Title',
               controller: _titleController,
               required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Title'),
             ),
             const SizedBox(height: 16),
             Container(
@@ -213,19 +224,8 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
               label: 'Company',
               controller: _companyController,
               required: true,
-            ),
-            const SizedBox(height: 16),
-            CustomTextField(
-              label: 'Location',
-              controller: _locationController,
-            ),
-            const SizedBox(height: 16),
-            CustomTextField(
-              label: 'Description',
-              hint: 'Describe your responsibilities and achievements',
-              controller: _descriptionController,
-              maxLines: 5,
-              maxLength: 2000,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Company'),
             ),
             const SizedBox(height: 16),
             CheckboxListTile(
@@ -257,10 +257,10 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
                       MonthYearPicker(
                         month: _startMonth,
                         year: _startYear,
-                        onMonthChanged: (val) =>
-                            setState(() => _startMonth = val),
-                        onYearChanged: (val) =>
-                            setState(() => _startYear = val),
+                        onMonthChanged: (val) => setState(() => _startMonth = val),
+                        onYearChanged: (val) => setState(() => _startYear = val),
+                        allowFuture: false, // Experience can't start in future
+                        allowPast: true,
                       ),
                     ],
                   ),
@@ -278,10 +278,10 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
                         MonthYearPicker(
                           month: _endMonth,
                           year: _endYear,
-                          onMonthChanged: (val) =>
-                              setState(() => _endMonth = val),
-                          onYearChanged: (val) =>
-                              setState(() => _endYear = val),
+                          onMonthChanged: (val) => setState(() => _endMonth = val),
+                          onYearChanged: (val) => setState(() => _endYear = val),
+                          allowFuture: false, // Experience can't end in future
+                          allowPast: true,
                         ),
                       ],
                     ),
@@ -292,6 +292,9 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
             CustomTextField(
               label: 'Location',
               controller: _locationController,
+              required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Location'),
             ),
             const SizedBox(height: 16),
             CustomTextField(
@@ -299,6 +302,9 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
               controller: _descriptionController,
               maxLines: 5,
               maxLength: 2000,
+              required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Description'),
             ),
           ],
         ),

@@ -5,6 +5,7 @@ import '../providers/experience_provider.dart';
 import '../providers/user_provider.dart';
 import '../utils/colors.dart';
 import '../utils/text_styles.dart';
+import '../utils/validators.dart';
 import '../widgets/common/custom_text_field.dart';
 import '../models/experience_model.dart';
 import '../widgets/documents_upload.dart';
@@ -60,12 +61,18 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
     final user = ref.read(currentUserProvider);
     if (user == null) return;
 
-    if (_titleController.text.isEmpty || _companyController.text.isEmpty) {
+    // Validate required fields
+    final titleError = Validators.validateRequired(_titleController.text, 'Title');
+    final companyError = Validators.validateRequired(_companyController.text, 'Company');
+
+    if (titleError != null || companyError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill required fields')),
+        SnackBar(content: Text(titleError ?? companyError!)),
       );
       return;
     }
+
+    // Rest of the method remains the same...
 
     final experience = ExperienceModel(
       id: const Uuid().v4(),
@@ -173,6 +180,8 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
               hint: 'e.g. Senior Product Designer',
               controller: _titleController,
               required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Title'),
             ),
             const SizedBox(height: 16),
 
@@ -219,6 +228,8 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
               hint: 'e.g. Stripe',
               controller: _companyController,
               required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Company'),
             ),
             const SizedBox(height: 16),
 
@@ -254,10 +265,10 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
                       MonthYearPicker(
                         month: _startMonth,
                         year: _startYear,
-                        onMonthChanged: (val) =>
-                            setState(() => _startMonth = val),
-                        onYearChanged: (val) =>
-                            setState(() => _startYear = val),
+                        onMonthChanged: (val) => setState(() => _startMonth = val),
+                        onYearChanged: (val) => setState(() => _startYear = val),
+                        allowFuture: false, // Experience can't start in future
+                        allowPast: true,
                       ),
                     ],
                   ),
@@ -275,10 +286,10 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
                         MonthYearPicker(
                           month: _endMonth,
                           year: _endYear,
-                          onMonthChanged: (val) =>
-                              setState(() => _endMonth = val),
-                          onYearChanged: (val) =>
-                              setState(() => _endYear = val),
+                          onMonthChanged: (val) => setState(() => _endMonth = val),
+                          onYearChanged: (val) => setState(() => _endYear = val),
+                          allowFuture: false, // Experience can't end in future
+                          allowPast: true,
                         ),
                       ],
                     ),
@@ -292,6 +303,9 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
               label: 'Location',
               hint: 'e.g. San Francisco, CA',
               controller: _locationController,
+              required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Location'),
             ),
             const SizedBox(height: 16),
 
@@ -330,19 +344,11 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
               controller: _descriptionController,
               maxLines: 5,
               maxLength: 2000,
+              required: true,
+              autoValidate: true,
+              validator: (value) => Validators.validateRequired(value, 'Description'),
             ),
             const SizedBox(height: 16),
-
-            // Profile Headline removed
-            /*
-            CustomTextField(
-              label: 'Profile Headline',
-              hint: 'Appears below your name',
-              controller: _headlineController,
-            ),
-            const SizedBox(height: 24),
-            */
-
             // Verify Experience Section
             Text('Request Verification', style: AppTextStyles.h3),
             const SizedBox(height: 12),

@@ -267,7 +267,7 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
                         year: _startYear,
                         onMonthChanged: (val) => setState(() => _startMonth = val),
                         onYearChanged: (val) => setState(() => _startYear = val),
-                        allowFuture: false, // Experience can't start in future
+                        allowFuture: false,
                         allowPast: true,
                       ),
                     ],
@@ -283,14 +283,17 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
                             style: AppTextStyles.bodyMedium
                                 .copyWith(fontWeight: FontWeight.w600)),
                         const SizedBox(height: 8),
-                        MonthYearPicker(
-                          month: _endMonth,
-                          year: _endYear,
-                          onMonthChanged: (val) => setState(() => _endMonth = val),
-                          onYearChanged: (val) => setState(() => _endYear = val),
-                          allowFuture: false, // Experience can't end in future
-                          allowPast: true,
-                        ),
+                          MonthYearPicker(
+                            month: _endMonth,
+                            year: _endYear,
+                            onMonthChanged: (val) => setState(() => _endMonth = val),
+                            onYearChanged: (val) => setState(() => _endYear = val),
+                            allowFuture: false,
+                            allowPast: true,
+                            startMonth: _startMonth,
+                            startYear: _startYear,
+                            isEndDate: true, // Important!
+                          ),
                       ],
                     ),
                   ),

@@ -21,6 +21,7 @@ class CustomTextField extends StatefulWidget {
   final String? Function(String?)? validator;
   final bool autoValidate;
   final List<TextInputFormatter>? inputFormatters;
+  final IconData? icon;
 
   const CustomTextField({
     super.key,
@@ -29,6 +30,7 @@ class CustomTextField extends StatefulWidget {
     this.controller,
     this.maxLines = 1,
     this.maxLength,
+    this.icon,
     this.keyboardType,
     this.required = false,
     this.prefix,

@@ -15,17 +15,16 @@ class PortfolioSharedWidgets {
     return Column(
       children: [
         const SizedBox(height: 24),
-        // Large Square Profile Photo with Verified Badge
         Center(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: AspectRatio(
-              aspectRatio: 1, // 👈 perfect square
+              aspectRatio: 1,
               child: Stack(
                 children: [
                   Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(40),
                       image: DecorationImage(
                         image: NetworkImage(
                           (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
@@ -34,46 +33,53 @@ class PortfolioSharedWidgets {
                         ),
                         fit: BoxFit.cover,
                       ),
-                      boxShadow: [
+                      boxShadow: isDarkMode ? [
                         BoxShadow(
-                          color: isDarkMode
-                              ? Colors.black.withOpacity(0.4)
-                              : Colors.black.withOpacity(0.1),
+                          color: Colors.black.withOpacity(0.4),
                           blurRadius: 20,
                           offset: const Offset(0, 8),
+                        ),
+                      ] : [
+                        BoxShadow(
+                          color: Colors.grey[400]!,
+                          offset: const Offset(15, 15),
+                          blurRadius: 30,
+                        ),
+                        const BoxShadow(
+                          color: Colors.white,
+                          offset: Offset(-15, -15),
+                          blurRadius: 30,
                         ),
                       ],
                     ),
                   ),
-
-                  // ✅ Verified Badge (Bottom Left)
                   Positioned(
-                    bottom: 12,
-                    left: 12,
+                    bottom: 16,
+                    left: 16,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
                           colors: [Color(0xFF00D9FF), Color(0xFF0095FF)],
                         ),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
                             color: const Color(0xFF00D9FF).withOpacity(0.4),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.verified, size: 12, color: Colors.white),
+                          const Icon(Icons.verified_rounded, size: 14, color: Colors.white),
                           const SizedBox(width: 4),
                           Text(
                             "VERIFIED",
                             style: GoogleFonts.inter(
-                              fontSize: 8,
+                              fontSize: 9,
                               fontWeight: FontWeight.w800,
                               color: Colors.white,
                               letterSpacing: 0.5,
@@ -89,42 +95,37 @@ class PortfolioSharedWidgets {
           ),
         ),
         const SizedBox(height: 20),
-
-        // Name
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20), // 👈 perfect inset
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 user.name,
                 style: GoogleFonts.inter(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
                   color: isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
                 ),
               ),
-
-              const SizedBox(height: 4),
-
+              const SizedBox(height: 6),
               Text(
                 roleTitle,
                 style: GoogleFonts.inter(
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
                   letterSpacing: 0.3,
                 ),
               ),
-
               if (roleDescription.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Text(
                   roleDescription,
                   style: GoogleFonts.inter(
-                    fontSize: 13,
+                    fontSize: 14,
                     color: isDarkMode ? Colors.grey[500] : Colors.grey[600],
-                    height: 1.5,
+                    height: 1.6,
                   ),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
@@ -138,59 +139,112 @@ class PortfolioSharedWidgets {
     );
   }
 
-  // Compact Action Buttons (Gen Z Style)
   static Widget buildCompactActionButtons(
       VoidCallback onConnect,
       VoidCallback onDocument,
       bool isDarkMode,
       ) {
-    final buttonStyle = ElevatedButton.styleFrom(
-      backgroundColor:
-      isDarkMode ? const Color(0xFF2D2D2D) : Colors.white,
-      foregroundColor:
-      isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: isDarkMode ? Colors.grey[700]! : Colors.grey[300]!,
-          width: 1.5,
-        ),
-      ),
-      elevation: 0,
-    );
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Row(
         children: [
           Expanded(
-            child: ElevatedButton.icon(
-              onPressed: onConnect,
-              icon: const Icon(Icons.chat_bubble_outline, size: 18),
-              label: Text(
-                "Connect",
-                style: GoogleFonts.inter(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
+            child: Container(
+              decoration: BoxDecoration(
+                color: isDarkMode ? const Color(0xFF2D2D2D) : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: isDarkMode ? [] : [
+                  BoxShadow(
+                    color: Colors.grey[300]!,
+                    offset: const Offset(6, 6),
+                    blurRadius: 12,
+                  ),
+                  const BoxShadow(
+                    color: Colors.white,
+                    offset: Offset(-6, -6),
+                    blurRadius: 12,
+                  ),
+                ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onConnect,
+                  borderRadius: BorderRadius.circular(20),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          size: 20,
+                          color: isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          "Connect",
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            color: isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              style: buttonStyle,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 16),
           Expanded(
-            child: ElevatedButton.icon(
-              onPressed: onDocument,
-              icon: const Icon(Icons.description_outlined, size: 18),
-              label: Text(
-                "Request Docs",
-                style: GoogleFonts.inter(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
+            child: Container(
+              decoration: BoxDecoration(
+                color: isDarkMode ? const Color(0xFF2D2D2D) : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: isDarkMode ? [] : [
+                  BoxShadow(
+                    color: Colors.grey[300]!,
+                    offset: const Offset(6, 6),
+                    blurRadius: 12,
+                  ),
+                  const BoxShadow(
+                    color: Colors.white,
+                    offset: Offset(-6, -6),
+                    blurRadius: 12,
+                  ),
+                ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onDocument,
+                  borderRadius: BorderRadius.circular(20),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.description_outlined,
+                          size: 20,
+                          color: isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          "Request",
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            color: isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              style: buttonStyle,
             ),
           ),
         ],
@@ -198,46 +252,32 @@ class PortfolioSharedWidgets {
     );
   }
 
-
-  // Experience Card (Room Cleaning Style)
   static Widget buildExperienceCard(
       ExperienceModel exp,
       bool isDarkMode,
       ) {
-    final gradientColors = [
-      [const Color(0xFFE3F2FD), const Color(0xFFBBDEFB)],
-      [const Color(0xFFFCE4EC), const Color(0xFFF8BBD0)],
-      [const Color(0xFFF3E5F5), const Color(0xFFE1BEE7)],
-      [const Color(0xFFE8F5E9), const Color(0xFFC8E6C9)],
-    ];
-
-    final darkGradientColors = [
-      [const Color(0xFF1E3A5F), const Color(0xFF2C5282)],
-      [const Color(0xFF5F1E3A), const Color(0xFF82334C)],
-      [const Color(0xFF3A1E5F), const Color(0xFF4C2C82)],
-      [const Color(0xFF1E5F3A), const Color(0xFF2C824C)],
-    ];
-
-    final colorIndex = exp.title.hashCode % 4;
-    final colors = isDarkMode
-        ? darkGradientColors[colorIndex]
-        : gradientColors[colorIndex];
-
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      padding: const EdgeInsets.all(18),
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: colors,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
+        color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
+        borderRadius: BorderRadius.circular(25),
+        boxShadow: isDarkMode ? [
           BoxShadow(
-            color: colors[0].withOpacity(0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 15,
+            offset: const Offset(0, 8),
+          ),
+        ] : [
+          BoxShadow(
+            color: Colors.grey[300]!,
+            offset: const Offset(8, 8),
+            blurRadius: 15,
+          ),
+          const BoxShadow(
+            color: Colors.white,
+            offset: Offset(-8, -8),
+            blurRadius: 15,
           ),
         ],
       ),
@@ -247,18 +287,20 @@ class PortfolioSharedWidgets {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(10),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF00D9FF), Color(0xFF0095FF)],
+                  ),
+                  borderRadius: BorderRadius.circular(18),
                 ),
-                child: Icon(
-                  Icons.work_outline,
-                  color: isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
-                  size: 20,
+                child: const Icon(
+                  Icons.work_outline_rounded,
+                  color: Colors.white,
+                  size: 24,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,14 +313,13 @@ class PortfolioSharedWidgets {
                         color: isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
                       ),
                     ),
+                    const SizedBox(height: 4),
                     Text(
                       exp.company,
                       style: GoogleFonts.inter(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: isDarkMode
-                            ? Colors.white.withOpacity(0.7)
-                            : Colors.black54,
+                        color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
                       ),
                     ),
                   ],
@@ -286,81 +327,87 @@ class PortfolioSharedWidgets {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Icon(
-                Icons.calendar_today,
-                size: 14,
-                color: isDarkMode
-                    ? Colors.white.withOpacity(0.6)
-                    : Colors.black45,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                "${exp.startYear} - ${exp.currentlyWorking ? 'Present' : exp.endYear}",
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: isDarkMode
-                      ? Colors.white.withOpacity(0.6)
-                      : Colors.black54,
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: isDarkMode ? const Color(0xFF2D2D2D) : Colors.grey[50],
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.calendar_today_rounded,
+                  size: 14,
+                  color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
                 ),
-              ),
-              const SizedBox(width: 16),
-              Icon(
-                Icons.location_on_outlined,
-                size: 14,
-                color: isDarkMode
-                    ? Colors.white.withOpacity(0.6)
-                    : Colors.black45,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
+                const SizedBox(width: 8),
+                Text(
+                  "${exp.startYear} - ${exp.currentlyWorking ? 'Present' : exp.endYear}",
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Icon(
+                  Icons.location_on_rounded,
+                  size: 14,
+                  color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                ),
+                const SizedBox(width: 8),
+                Text(
                   exp.location ?? "Remote",
                   style: GoogleFonts.inter(
                     fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: isDarkMode
-                        ? Colors.white.withOpacity(0.6)
-                        : Colors.black54,
+                    fontWeight: FontWeight.w600,
+                    color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  // Project Card (Pet Card Style with Image)
   static Widget buildProjectCard(
       ProjectModel proj,
       bool isDarkMode,
       ) {
     return Container(
-      width: 180,
+      width: 190,
       margin: const EdgeInsets.only(right: 16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
+        borderRadius: BorderRadius.circular(30),
+        boxShadow: isDarkMode ? [
           BoxShadow(
-            color: Colors.black.withOpacity(isDarkMode ? 0.4 : 0.1),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: Colors.black.withOpacity(0.4),
+            blurRadius: 15,
+            offset: const Offset(0, 8),
+          ),
+        ] : [
+          BoxShadow(
+            color: Colors.grey[400]!,
+            offset: const Offset(8, 8),
+            blurRadius: 15,
+          ),
+          const BoxShadow(
+            color: Colors.white,
+            offset: Offset(-8, -8),
+            blurRadius: 15,
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(30),
         child: Stack(
           children: [
-            // Project Image (placeholder gradient if no image)
             Container(
-              height: 200,
+              height: 210,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: proj.image != null
@@ -377,25 +424,23 @@ class PortfolioSharedWidgets {
                   ? Image.network(proj.image!, fit: BoxFit.cover)
                   : Center(
                 child: Icon(
-                  Icons.rocket_launch,
-                  size: 48,
+                  Icons.rocket_launch_rounded,
+                  size: 50,
                   color: Colors.white.withOpacity(0.5),
                 ),
               ),
             ),
-
-            // Blur Overlay with Info
             Positioned(
               bottom: 0,
               left: 0,
               right: 0,
               child: Container(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      Colors.black.withOpacity(0.7),
-                      Colors.black.withOpacity(0.5),
+                      Colors.black.withOpacity(0.8),
+                      Colors.black.withOpacity(0.6),
                     ],
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
@@ -407,23 +452,24 @@ class PortfolioSharedWidgets {
                     Text(
                       proj.title,
                       style: GoogleFonts.inter(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
                         color: Colors.white,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
-                    if (proj.startYear != null)
+                    if (proj.startYear != null) ...[
+                      const SizedBox(height: 6),
                       Text(
                         "${proj.startYear} - ${proj.currentlyWorking ? 'Present' : proj.endYear ?? ''}",
                         style: GoogleFonts.inter(
                           fontSize: 11,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                           color: Colors.white70,
                         ),
                       ),
+                    ],
                   ],
                 ),
               ),
@@ -434,47 +480,53 @@ class PortfolioSharedWidgets {
     );
   }
 
-  // Education Card (Muscle Card Style)
   static Widget buildEducationCard(
       EducationModel edu,
       bool isDarkMode,
       ) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: isDarkMode ? const Color(0xFF2D2D2D) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDarkMode ? Colors.grey[800]! : Colors.grey[200]!,
-          width: 1.5,
-        ),
-        boxShadow: [
+        color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
+        borderRadius: BorderRadius.circular(25),
+        boxShadow: isDarkMode ? [
           BoxShadow(
-            color: Colors.black.withOpacity(isDarkMode ? 0.2 : 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 15,
+            offset: const Offset(0, 8),
+          ),
+        ] : [
+          BoxShadow(
+            color: Colors.grey[300]!,
+            offset: const Offset(8, 8),
+            blurRadius: 15,
+          ),
+          const BoxShadow(
+            color: Colors.white,
+            offset: Offset(-8, -8),
+            blurRadius: 15,
           ),
         ],
       ),
       child: Row(
         children: [
           Container(
-            width: 60,
-            height: 60,
+            width: 65,
+            height: 65,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFFFF6B9D), Color(0xFFC06C84)],
+                colors: [Color(0xFF9D50BB), Color(0xFF6E48AA)],
               ),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(18),
             ),
             child: const Icon(
               Icons.school_rounded,
               color: Colors.white,
-              size: 28,
+              size: 30,
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 18),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -482,34 +534,32 @@ class PortfolioSharedWidgets {
                 Text(
                   edu.degree ?? "Degree",
                   style: GoogleFonts.inter(
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
                   edu.school,
                   style: GoogleFonts.inter(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: isDarkMode ? Colors.grey[400] : const Color(0xFF666666),
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: isDarkMode
-                        ? Colors.grey[800]
-                        : const Color(0xFFF0F0F0),
-                    borderRadius: BorderRadius.circular(8),
+                    color: isDarkMode ? const Color(0xFF2D2D2D) : const Color(0xFFF0F0F0),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     "Class of ${edu.endYear}",
                     style: GoogleFonts.inter(
                       fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       color: isDarkMode ? Colors.grey[400] : const Color(0xFF666666),
                     ),
                   ),
@@ -522,4 +572,3 @@ class PortfolioSharedWidgets {
     );
   }
 }
-

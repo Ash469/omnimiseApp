@@ -1,6 +1,7 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:omnimise/screens/search_screen.dart';
 import 'package:omnimise/screens/verification_screen.dart';
 import 'package:omnimise/screens/organization_screen.dart';
@@ -11,6 +12,7 @@ import '../providers/education_provider.dart';
 import '../providers/experience_provider.dart';
 import '../providers/integration_provider.dart';
 import '../providers/project_provider.dart';
+import '../providers/theme_provider.dart';
 import '../providers/user_provider.dart';
 import '../providers/auth_provider.dart';
 import '../utils/colors.dart';
@@ -41,6 +43,10 @@ class ProfileScreen extends ConsumerStatefulWidget {
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   int _currentIndex = 3; // Profile tab selected by default
   int selectedIndex = 0; // first selected by default
+  bool get isDarkMode => ref.watch(themeProvider);
+  bool _showAllExperience = false;
+  bool _showAllEducation = false; // ✅ ADDED THIS
+
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +63,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final projects = ref.watch(projectListProvider);
     final integrations = ref.watch(integrationListProvider);
     final education = ref.watch(educationListProvider);
+    final displayExperiences =
+    _showAllExperience ? experiences : experiences.take(2).toList();
+
+    final displayEducation =
+    _showAllEducation ? education : education.take(2).toList();
 
     // Helper to check if item is in portfolio
     final selectedPortfolio =
@@ -100,10 +111,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: isDarkMode ? AppColors.darkBackground : AppColors.lightBackground,
       appBar: CustomAppBar(
         title: 'PROFILE',
         showBackButton: false,
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.menu, color: Colors.white),
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          ),
+        ),
         actions: [
           IconButton(
             onPressed: () {
@@ -114,17 +131,56 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               );
             },
-            icon:
-                const Icon(Icons.remove_red_eye_outlined, color: Colors.white),
-          ),
-          IconButton(
-            onPressed: () {
-              ref.read(authProvider.notifier).signOut();
-            },
-            icon: const Icon(Icons.logout, color: Colors.white),
+            icon: const Icon(
+              Icons.remove_red_eye_outlined,
+              color: Colors.white,
+            ),
           ),
         ],
       ),
+      drawer: Drawer(
+        child: SafeArea(
+          child: Column(
+            children: [
+              const DrawerHeader(
+                child: Center(
+                  child: Text(
+                    'PROFILE',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+
+              // 🌙 Dark Mode
+              ListTile(
+                leading: Icon(
+                  isDarkMode ? Icons.light_mode : Icons.dark_mode,
+                ),
+                title: const Text('Dark Mode'),
+                trailing: Switch(
+                  value: isDarkMode,
+                  onChanged: (value) {
+                    ref.read(themeProvider.notifier).state = value;
+                  },
+                ),
+              ),
+
+              const Divider(),
+
+              // 🚪 Logout
+              ListTile(
+                leading: const Icon(Icons.logout),
+                title: const Text('Logout'),
+                onTap: () {
+                  Navigator.pop(context); // close drawer
+                  ref.read(authProvider.notifier).signOut();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
@@ -147,10 +203,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+
                   // Profile Header replaced by CustomAppBar actions and a smaller profile info section if needed
                   // But the requirement is to keep the design same, so let's keep the ProfileHeader for info but remove its own app-bar like actions
                   ProfileHeader(user: user),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 15),
 
                   // Role Portfolios Section
                   _SectionHeader(
@@ -260,6 +317,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   _SectionHeader(
                     title: Row(
                       children: [
+
                         const Icon(
                           Icons.shopping_bag,
                           size: 20,
@@ -271,7 +329,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     action: _buildAddButton(
                       context,
-                      label: '+ ADD',
+                      label: 'ADD',
                       onTap: () async {
                         final result = await Navigator.push(
                           context,
@@ -291,8 +349,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  ...experiences.map((exp) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
+                  ...displayExperiences.map((exp) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
                         child: ExperienceCard(
                           experience: exp,
                           isInPortfolio:
@@ -301,6 +359,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               toggleItem(exp.id, 'experience'),
                         ),
                       )),
+                  if (experiences.length > 2)
+                    GestureDetector(
+                      onTap: () => setState(() => _showAllExperience = !_showAllExperience),
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(
+                          color: isDarkMode ? const Color(0xFF2D2D2D) : Colors.grey[100],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              _showAllExperience ? "View Less" : "View More",
+                              style: GoogleFonts.inter(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(
+                              _showAllExperience ? Icons.keyboard_double_arrow_up : Icons.keyboard_double_arrow_down,
+                              color: AppColors.primary,
+                              size: 20,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 12),
 
                   // Selected Projects Section
@@ -318,7 +407,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     action: _buildAddButton(
                       context,
-                      label: '+ ADD',
+                      label: 'ADD',
                       onTap: () async {
                         final result = await Navigator.push(
                           context,
@@ -376,7 +465,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     action: _buildAddButton(
                       context,
-                      label: '+ ADD',
+                      label: 'ADD',
                       onTap: () {
                         Navigator.push(
                           context,
@@ -414,7 +503,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     action: _buildAddButton(
                       context,
-                      label: '+ ADD',
+                      label: 'ADD',
                       onTap: () async {
                         final result = await Navigator.push(
                           context,
@@ -434,8 +523,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  ...education.map((edu) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
+
+                  ...displayEducation.map((edu) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
                         child: EducationCard(
                           education: edu,
                           isInPortfolio: isItemInPortfolio(edu.id, 'education'),
@@ -443,6 +533,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               toggleItem(edu.id, 'education'),
                         ),
                       )),
+                  if (education.length > 2)
+                    GestureDetector(
+                      onTap: () => setState(() => _showAllEducation = !_showAllEducation),
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(
+                          color: isDarkMode ? const Color(0xFF2D2D2D) : Colors.grey[100],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              _showAllEducation ? "View Less" : "View More",
+                              style: GoogleFonts.inter(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(
+                              _showAllEducation ? Icons.keyboard_double_arrow_up : Icons.keyboard_double_arrow_down,
+                              color: AppColors.primary,
+                              size: 20,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 20),
                 ],
               ),
@@ -639,45 +760,130 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
   }
+
   Widget _buildAddButton(BuildContext context,
       {required String label, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFF00e676), // WhatsApp/Vibrant Green
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          style: AppTextStyles.label.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
+          gradient: const LinearGradient(
+            colors: AppColors.accentGradient,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.lightAccent.withOpacity(0.3),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.add_rounded,
+              color: Colors.white,
+              size: 18,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: GoogleFonts.inter(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+
+  // Widget _buildAddButton(BuildContext context,
+  //     {required String label, required VoidCallback onTap}) {
+  //   return GestureDetector(
+  //     onTap: onTap,
+  //     child: Container(
+  //       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+  //       decoration: BoxDecoration(
+  //         color: const Color(0xFF00e676), // WhatsApp/Vibrant Green
+  //         borderRadius: BorderRadius.circular(20),
+  //       ),
+  //       child: Text(
+  //         label,
+  //         style: AppTextStyles.label.copyWith(
+  //           color: Colors.white,
+  //           fontWeight: FontWeight.bold,
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
+
+}
+
+class _SectionHeader extends ConsumerWidget {
+  final Widget title;
+  final Widget? action;
+
+  const _SectionHeader({
+    required this.title,
+    this.action,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDarkMode = ref.watch(themeProvider);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: isDarkMode
+                      ? [
+                    AppColors.darkCard,
+                    AppColors.darkCard.withOpacity(0.5),
+                  ]
+                      : [
+                    Colors.white,
+                    Colors.grey.shade50,
+                  ],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isDarkMode
+                      ? AppColors.darkBorder
+                      : AppColors.lightBorder,
+                  width: 1,
+                ),
+              ),
+              child: title,
+            ),
+          ),
+          if (action != null) ...[
+            const SizedBox(width: 12),
+            action!,
+          ],
+        ],
       ),
     );
   }
 }
 
-class _SectionHeader extends StatelessWidget {
-  final Widget title;
-  final Widget? action; // Changed to support custom widget
-
-  const _SectionHeader({
-    required this.title,
-    this.action,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        title,
-        if (action != null) action!,
-      ],
-    );
-  }
-}

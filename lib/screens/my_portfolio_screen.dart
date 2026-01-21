@@ -202,54 +202,6 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     );
   }
 
-  // Widget _buildHeader(String title, bool isDarkMode) {
-  //   return Container(
-  //     decoration: BoxDecoration(
-  //       gradient: const LinearGradient(
-  //         colors: [Color(0xFF128C7E), Color(0xFF0D6B5F)],
-  //         begin: Alignment.topLeft,
-  //         end: Alignment.bottomRight,
-  //       ),
-  //       boxShadow: [
-  //         BoxShadow(
-  //           color: const Color(0xFF128C7E).withOpacity(0.3),
-  //           blurRadius: 8,
-  //           offset: const Offset(0, 2),
-  //         ),
-  //       ],
-  //     ),
-  //     padding: const EdgeInsets.all(16),
-  //     child: Row(
-  //       children: [
-  //         const Icon(Icons.person, color: Colors.white, size: 22),
-  //         const SizedBox(width: 12),
-  //         Expanded(
-  //           child: Text(
-  //             title,
-  //             style: GoogleFonts.inter(
-  //               fontSize: 18,
-  //               fontWeight: FontWeight.w700,
-  //               color: Colors.white,
-  //               letterSpacing: 0.5,
-  //             ),
-  //           ),
-  //         ),
-  //         // Theme Toggle Button
-  //         IconButton(
-  //           icon: Icon(
-  //             isDarkMode ? Icons.light_mode : Icons.dark_mode,
-  //             color: Colors.white,
-  //             size: 22,
-  //           ),
-  //           onPressed: () {
-  //             ref.read(themeProvider.notifier).state = !isDarkMode;
-  //           },
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-
   Widget _buildHeader(bool isDarkMode) {
     return Container(
       padding: const EdgeInsets.only(bottom: 15), // 👈 IMPORTANT
@@ -856,29 +808,6 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     );
   }
 
-  //
-  // Widget _buildVerifiedAssetsSummary(
-  //     List<ExperienceModel> experiences,
-  //     List<ProjectModel> projects,
-  //     List<EducationModel> educations) {
-  //   return Container(
-  //     height: 95,  // Changed from 90 to 85
-  //     margin: const EdgeInsets.only(top: 16, bottom: 12),  // Reduced margins
-  //     child: ListView(
-  //       scrollDirection: Axis.horizontal,
-  //       padding: const EdgeInsets.symmetric(horizontal: 16),  // Changed from 20 to 16
-  //       children: [
-  //         PortfolioSharedWidgets.buildCompactSummaryCard(
-  //             "Experience", "${experiences.length} Roles", Icons.work_history),
-  //         PortfolioSharedWidgets.buildCompactSummaryCard(
-  //             "Projects", "${projects.length} Done", Icons.rocket_launch),
-  //         PortfolioSharedWidgets.buildCompactSummaryCard(
-  //             "Education", "${educations.length} Degrees", Icons.school_rounded),
-  //       ],
-  //     ),
-  //   );
-  // }
-
 
   Widget _buildSectionDivider(bool isDarkMode) {
     return Padding(
@@ -1076,118 +1005,6 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
       ],
     );
   }
-
-  // Widget _buildFormalItemCard(ExperienceModel exp) {
-  //   return PortfolioSharedWidgets.buildFormalCard(
-  //     title: exp.title,
-  //     subtitle: exp.company,
-  //     metaInfo: "${exp.startYear} - ${exp.currentlyWorking ? 'Present' : exp.endYear}",
-  //     location: exp.location ?? "Remote",
-  //   );
-  // }
-  //
-  // Widget _buildFormalProjectCard(ProjectModel proj) {
-  //   return PortfolioSharedWidgets.buildFormalCard(
-  //     title: proj.title,
-  //     subtitle: proj.description ?? "No description",
-  //     metaInfo: proj.url != null ? "View Project" : null,
-  //   );
-  // }
-  //
-  // Widget _buildFormalEducationCard(EducationModel edu) {
-  //   return PortfolioSharedWidgets.buildFormalCard(
-  //     title: edu.degree ?? "Degree",
-  //     subtitle: edu.school,
-  //     metaInfo: "Class of ${edu.endYear}",
-  //   );
-  // }
-  //
-  // Widget _buildItemVerifiedBadge() {
-  //   return Container(
-  //     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-  //     decoration: BoxDecoration(
-  //       color: const Color(0xFFF1F8E9),
-  //       borderRadius: BorderRadius.circular(4),
-  //     ),
-  //     child: Row(
-  //       mainAxisSize: MainAxisSize.min,
-  //       children: [
-  //         const Icon(Icons.verified, size: 12, color: Color(0xFF43A047)),
-  //         const SizedBox(width: 4),
-  //         Text(
-  //           "VERIFIED",
-  //           style: GoogleFonts.inter(
-  //             fontSize: 9,
-  //             fontWeight: FontWeight.w800,
-  //             color: const Color(0xFF2E7D32),
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-
-  // Widget _buildCompanyFooter() {
-  //   return Container(
-  //     width: double.infinity,
-  //     padding: const EdgeInsets.all(40),
-  //     color: const Color(0xFF1A1A1A),
-  //     child: Column(
-  //       children: [
-  //         Row(
-  //           mainAxisAlignment: MainAxisAlignment.center,
-  //           children: [
-  //             const Icon(Icons.shield_outlined,
-  //                 color: Colors.white70, size: 20),
-  //             const SizedBox(width: 10),
-  //             Text(
-  //               "AuthorityPort".toUpperCase(),
-  //               style: GoogleFonts.inter(
-  //                 color: Colors.white,
-  //                 fontWeight: FontWeight.w900,
-  //                 letterSpacing: 2,
-  //                 fontSize: 14,
-  //               ),
-  //             ),
-  //           ],
-  //         ),
-  //         const SizedBox(height: 20),
-  //         Text(
-  //           "© 2026 Omnimise Professional Network\nSecure • Verified • Portable",
-  //           textAlign: TextAlign.center,
-  //           style: GoogleFonts.inter(
-  //             color: Colors.white54,
-  //             fontSize: 12,
-  //             height: 1.6,
-  //           ),
-  //         ),
-  //         const SizedBox(height: 30),
-  //         Row(
-  //           mainAxisAlignment: MainAxisAlignment.center,
-  //           children: [
-  //             Text("LEGAL",
-  //                 style: GoogleFonts.inter(
-  //                     color: Colors.white38,
-  //                     fontSize: 10,
-  //                     fontWeight: FontWeight.w700)),
-  //             const SizedBox(width: 20),
-  //             Text("PRIVACY",
-  //                 style: GoogleFonts.inter(
-  //                     color: Colors.white38,
-  //                     fontSize: 10,
-  //                     fontWeight: FontWeight.w700)),
-  //             const SizedBox(width: 20),
-  //             Text("HELP",
-  //                 style: GoogleFonts.inter(
-  //                     color: Colors.white38,
-  //                     fontSize: 10,
-  //                     fontWeight: FontWeight.w700)),
-  //           ],
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
 
   void _showHighlights(BuildContext context, String category, List<dynamic> items, IconData icon) {
     if (items.isEmpty) {

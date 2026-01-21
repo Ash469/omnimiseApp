@@ -1,6 +1,49 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
+
+  // ===== LIGHT MODE =====
+  static const Color lightBackground = Color(0xFFFAFAFA);
+  static const Color lightCard = Color(0xFFFFFFFF);
+  static const Color lightPrimary = Color(0xFF128C7E);
+  static const Color lightAccent = Color(0xFF00E676);
+  static const Color lightText = Color(0xFF1A1A1A);
+  static const Color lightTextSecondary = Color(0xFF6B7280);
+  static const Color lightBorder = Color(0xFFE5E7EB);
+
+  // ===== DARK MODE =====
+  static const Color darkBackground = Color(0xFF0A0A0A);
+  static const Color darkCard = Color(0xFF1A1A1A);
+  static const Color darkPrimary = Color(0xFF16A191);
+  static const Color darkAccent = Color(0xFF00E676);
+  static const Color darkText = Color(0xFFF5F5F5);
+  static const Color darkTextSecondary = Color(0xFF9CA3AF);
+  static const Color darkBorder = Color(0xFF2D2D2D);
+
+  // ===== GRADIENT COLORS =====
+  static const List<Color> primaryGradient = [
+    Color(0xFF128C7E),
+    Color(0xFF0D7E71),
+  ];
+
+  static const List<Color> accentGradient = [
+    Color(0xFF00E676),
+    Color(0xFF00D9FF),
+  ];
+
+  static const List<Color> darkGradient = [
+    Color(0xFF1A1A1A),
+    Color(0xFF0A0A0A),
+  ];
+
+  // ===== GLASSMORPHISM =====
+  static Color glassLight = Colors.white.withOpacity(0.1);
+  static Color glassDark = Colors.black.withOpacity(0.2);
+
+  // ===== STATUS COLORS =====
+  static const Color warning = Color(0xFFF59E0B);
+  static const Color info = Color(0xFF3B82F6);
+
   // ===== PRIMARY COLORS =====
   static const Color primary = Color(0xFF128C7E); // Professional Teal
   static const Color primaryDark = Color(0xFF0D7E71);

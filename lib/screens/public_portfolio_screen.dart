@@ -14,6 +14,7 @@ import '../providers/user_provider.dart';
 import '../providers/public_profile_provider.dart';
 import '../utils/colors.dart';
 import '../widgets/chat_screen.dart';
+import '../widgets/contact_us_screen.dart';
 import '../widgets/custom_bottom_nav_bar.dart';
 import '../widgets/highlights/highlights_screen.dart';
 import '../widgets/portfolio_shared_widgets.dart';
@@ -247,10 +248,14 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
               );
             },
                 () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Document Request Sent')),
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ContactUsScreen(),
+                ),
               );
             },
+
             isDarkMode,
           ),
           const SizedBox(height: 24),

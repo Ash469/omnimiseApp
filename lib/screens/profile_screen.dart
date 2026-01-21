@@ -170,7 +170,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
-                    height: 100,
+                    height:120,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: portfolios.length + 1, // +1 for Add New

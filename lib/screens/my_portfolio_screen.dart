@@ -9,6 +9,7 @@ import '../models/user_model.dart';
 import '../models/experience_model.dart';
 import '../models/education_model.dart';
 import '../models/project_model.dart';
+import '../providers/theme_provider.dart';
 import '../providers/user_provider.dart';
 import '../providers/portfolio_provider.dart';
 import '../providers/experience_provider.dart';
@@ -21,6 +22,7 @@ import '../widgets/highlights/highlights_screen.dart';
 import '../widgets/portfolio_shared_widgets.dart';
 import '../widgets/posts/full_screen_image_viewer.dart';
 import '../widgets/custom_app_bar.dart';
+
 
 class MyPortfolioScreen extends ConsumerStatefulWidget {
   final String? roleSlug;
@@ -40,6 +42,8 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
   int _currentIndex = 0;
   int _selectedTab = 0; // 0=EXPERIENCE, 1=PROJECTS, 2=EDUCATION
   String? _activeRoleSlug;
+  bool _showAllExperience = false;
+  bool _showAllEducation = false; // ✅ ADDED THIS
 
   @override
   void initState() {
@@ -52,11 +56,12 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
   Widget build(BuildContext context) {
     final currentUser = ref.watch(currentUserProvider);
     final isSocialViewSelected = ref.watch(viewModeProvider);
+    final isDarkMode = ref.watch(themeProvider);
 
     if (currentUser == null) {
-      return const Scaffold(
-        backgroundColor: AppColors.background,
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        backgroundColor: isDarkMode ? const Color(0xFF121212) : AppColors.background,
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -66,19 +71,19 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     final allEducation = ref.watch(educationListProvider);
 
     if (portfolios.isEmpty) {
-      return const Scaffold(
-        backgroundColor: AppColors.background,
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        backgroundColor: isDarkMode ? const Color(0xFF121212) : AppColors.background,
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     final activePortfolio = _activeRoleSlug != null
         ? portfolios.firstWhere((p) => p.slug == _activeRoleSlug,
-            orElse: () => portfolios.firstWhere(
+        orElse: () => portfolios.firstWhere(
                 (p) => p.id == currentUser.defaultRoleId,
-                orElse: () => portfolios.first))
+            orElse: () => portfolios.first))
         : portfolios.firstWhere((p) => p.id == currentUser.defaultRoleId,
-            orElse: () => portfolios.first);
+        orElse: () => portfolios.first);
 
     final filteredExperience = allExperiences
         .where((exp) => activePortfolio.experienceIds.contains(exp.id))
@@ -91,66 +96,29 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
         .toList();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: isDarkMode ? const Color(0xFF121212) : AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
-            Container(
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF128C7E), Color(0xFF0D6B5F)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // HEADER
+                _buildHeader(isDarkMode),
+
+                // TOGGLE OVERLAPPING CURVE
+                Positioned(
+                  bottom: -22, // 👈 half outside curve
+                  left: 16,
+                  right: 16,
+                  child: _buildViewToggle(isDarkMode),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF128C7E).withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.verified_user, color: Colors.white, size: 20),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'My Portfolio',
-                    style: GoogleFonts.inter(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const Spacer(),
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: Colors.greenAccent,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.greenAccent.withOpacity(0.5),
-                          blurRadius: 4,
-                          spreadRadius: 1,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
-            const SizedBox(height: 10),
+
+            // SPACE AFTER OVERLAP
+            const SizedBox(height: 15),
+
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () async {
@@ -166,65 +134,34 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   child: Column(
                     children: [
-                      // const CustomAppBar(
-                      //     title: 'My Portfolio', showBackButton: false),
-                      // const SizedBox(height: 10),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: _buildViewToggle(),
-                      ),
-                      const SizedBox(height: 10),
                       isSocialViewSelected
-                          ? _buildProfileCard(
+                          ? _buildSocialView(
                         context,
                         currentUser,
-                        isSocialViewSelected,
+                        filteredExperience,
+                        filteredProjects,
+                        filteredEducation,
+                        isDarkMode,
                         activePortfolio.title,
                         activePortfolio.description ?? "",
                       )
-                          : Column(
-                        children: [
-                          _buildCompanyHeader(
-                              currentUser,
-                              activePortfolio.title,
-                              activePortfolio.description ?? ""),
-                          _buildActionButtons(),
-                          _buildVerifiedAssetsSummary(filteredExperience,
-                              filteredProjects, filteredEducation),
-                          _buildSectionDivider(),
-                          _buildProfessionalExperience(filteredExperience),
-                          _buildSectionDivider(),
-                          _buildProfessionalProjects(filteredProjects),
-                          _buildSectionDivider(),
-                          _buildProfessionalEducation(filteredEducation),
-                          _buildCompanyFooter(),
-                          const SizedBox(height: 80),
-                        ],
+                          : _buildCompanyView(
+                        context,
+                        currentUser,
+                        filteredExperience,
+                        filteredProjects,
+                        filteredEducation,
+                        isDarkMode,
+                        activePortfolio.title,
+                        activePortfolio.description ?? "",
                       ),
-                      if (isSocialViewSelected) ...[
-                        const SizedBox(height: 10),
-                        _buildCategoryIcons(
-                          filteredEducation,
-                          filteredExperience,
-                          filteredProjects,
-                        ),
-                        const Divider(color: Color(0x71ACA8A8)),
-                        const SizedBox(height: 5),
-                        _buildTabBar(),
-                        const SizedBox(height: 8),
-                        _buildTabContent(
-                          filteredEducation,
-                          filteredExperience,
-                          filteredProjects,
-                        ),
-                      ],
                       const SizedBox(height: 60),
                     ],
                   ),
                 ),
               ),
             ),
-          ]
+          ],
         ),
       ),
       bottomNavigationBar: CustomBottomNavBar(
@@ -234,7 +171,6 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
           setState(() => _currentIndex = index);
           switch (index) {
             case 0:
-              // Already on MyPortfolioScreen
               break;
             case 1:
               Navigator.pushReplacement(
@@ -263,6 +199,155 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
           }
         },
       ),
+    );
+  }
+
+  // Widget _buildHeader(String title, bool isDarkMode) {
+  //   return Container(
+  //     decoration: BoxDecoration(
+  //       gradient: const LinearGradient(
+  //         colors: [Color(0xFF128C7E), Color(0xFF0D6B5F)],
+  //         begin: Alignment.topLeft,
+  //         end: Alignment.bottomRight,
+  //       ),
+  //       boxShadow: [
+  //         BoxShadow(
+  //           color: const Color(0xFF128C7E).withOpacity(0.3),
+  //           blurRadius: 8,
+  //           offset: const Offset(0, 2),
+  //         ),
+  //       ],
+  //     ),
+  //     padding: const EdgeInsets.all(16),
+  //     child: Row(
+  //       children: [
+  //         const Icon(Icons.person, color: Colors.white, size: 22),
+  //         const SizedBox(width: 12),
+  //         Expanded(
+  //           child: Text(
+  //             title,
+  //             style: GoogleFonts.inter(
+  //               fontSize: 18,
+  //               fontWeight: FontWeight.w700,
+  //               color: Colors.white,
+  //               letterSpacing: 0.5,
+  //             ),
+  //           ),
+  //         ),
+  //         // Theme Toggle Button
+  //         IconButton(
+  //           icon: Icon(
+  //             isDarkMode ? Icons.light_mode : Icons.dark_mode,
+  //             color: Colors.white,
+  //             size: 22,
+  //           ),
+  //           onPressed: () {
+  //             ref.read(themeProvider.notifier).state = !isDarkMode;
+  //           },
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
+
+  Widget _buildHeader(bool isDarkMode) {
+    return Container(
+      padding: const EdgeInsets.only(bottom: 15), // 👈 IMPORTANT
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF128C7E), Color(0xFF0D6B5F)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(35),
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              const Icon(Icons.menu, color: Colors.white),
+              const Spacer(),
+              Text(
+                "MY PORTFOLIO",
+                style: GoogleFonts.inter(
+                  fontSize: 19,
+                  letterSpacing: 1,
+                  color: Colors.white,
+                ),
+              ),
+              const Spacer(),
+              IconButton(
+                icon: Icon(
+                  isDarkMode ? Icons.light_mode : Icons.dark_mode,
+                  color: Colors.white,
+                ),
+                onPressed: () {
+                  ref.read(themeProvider.notifier).state = !isDarkMode;
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+
+
+  Widget _buildSocialView(
+      BuildContext context,
+      UserModel user,
+      List<ExperienceModel> experiences,
+      List<ProjectModel> projects,
+      List<EducationModel> educations,
+      bool isDarkMode,
+      String roleTitle,
+      String roleDescription,
+      ) {
+    return Column(
+      children: [
+        const SizedBox(height: 10),
+        _buildProfileCard(context, user, isDarkMode, roleTitle, roleDescription),
+        const SizedBox(height: 20),
+        _buildCategoryIcons(educations, experiences, projects, isDarkMode),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Divider(color: isDarkMode ? Colors.grey[800] : const Color(0x71ACA8A8)),
+        ),
+        _buildTabBar(isDarkMode),
+        const SizedBox(height: 16),
+        _buildTabContent(educations, experiences, projects, isDarkMode),
+      ],
+    );
+  }
+
+  Widget _buildCompanyView(
+      BuildContext context,
+      UserModel user,
+      List<ExperienceModel> experiences,
+      List<ProjectModel> projects,
+      List<EducationModel> educations,
+      bool isDarkMode,
+      String roleTitle,
+      String roleDescription,
+      ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PortfolioSharedWidgets.buildCompactHeader(user, roleTitle, roleDescription, isDarkMode),
+        PortfolioSharedWidgets.buildCompactActionButtons(() {}, () {}, isDarkMode),
+        const SizedBox(height: 24),
+        _buildSectionDivider(isDarkMode),
+        _buildProfessionalExperience(experiences, isDarkMode),
+        _buildSectionDivider(isDarkMode),
+        _buildProfessionalProjects(projects, isDarkMode),
+        _buildSectionDivider(isDarkMode),
+        _buildProfessionalEducation(educations, isDarkMode),
+      ],
     );
   }
 
@@ -394,27 +479,21 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     );
   }
 
-  Widget _buildViewToggle() {
+  Widget _buildViewToggle(bool isDarkMode) {
     final isSocialView = ref.watch(viewModeProvider);
 
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.grey[200]!,
-            Colors.grey[100]!,
-          ],
-        ),
+        color: isDarkMode ? const Color(0xFF2D2D2D) : Colors.grey[200],
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: Colors.grey[300]!,
-          width: 0.5,
+          color: isDarkMode ? Colors.grey[700]! : Colors.grey[300]!,
+          width: 1,
         ),
       ),
       child: Stack(
         children: [
-          // Animated sliding background
           AnimatedAlign(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeInOut,
@@ -430,23 +509,15 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                       AppColors.primary,
                       AppColors.primary.withOpacity(0.8),
                     ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
                   )
                       : const LinearGradient(
-                    colors: [
-                      Color(0xFF128C7E),
-                      Color(0xFF0D6B5F),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF128C7E), Color(0xFF0D6B5F)],
                   ),
                   borderRadius: BorderRadius.circular(11),
                   boxShadow: [
                     BoxShadow(
-                      color: isSocialView
-                          ? AppColors.primary.withOpacity(0.3)
-                          : const Color(0xFF128C7E).withOpacity(0.3),
+                      color: (isSocialView ? AppColors.primary : const Color(0xFF128C7E))
+                          .withOpacity(0.3),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -455,7 +526,6 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
               ),
             ),
           ),
-          // Buttons
           Row(
             children: [
               Expanded(
@@ -463,16 +533,16 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                   onTap: () => ref.read(viewModeProvider.notifier).state = true,
                   child: Container(
                     height: 44,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(11),
-                    ),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(11)),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
                           Icons.people_outline,
                           size: 18,
-                          color: isSocialView ? Colors.white : AppColors.textSecondary,
+                          color: isSocialView
+                              ? Colors.white
+                              : (isDarkMode ? Colors.grey[400] : AppColors.textSecondary),
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -480,8 +550,9 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                           style: GoogleFonts.inter(
                             fontSize: 13,
                             fontWeight: isSocialView ? FontWeight.w700 : FontWeight.w500,
-                            color: isSocialView ? Colors.white : AppColors.textSecondary,
-                            letterSpacing: 0.3,
+                            color: isSocialView
+                                ? Colors.white
+                                : (isDarkMode ? Colors.grey[400] : AppColors.textSecondary),
                           ),
                         ),
                       ],
@@ -494,16 +565,16 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                   onTap: () => ref.read(viewModeProvider.notifier).state = false,
                   child: Container(
                     height: 44,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(11),
-                    ),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(11)),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
                           Icons.business_outlined,
                           size: 18,
-                          color: !isSocialView ? Colors.white : AppColors.textSecondary,
+                          color: !isSocialView
+                              ? Colors.white
+                              : (isDarkMode ? Colors.grey[400] : AppColors.textSecondary),
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -511,8 +582,9 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                           style: GoogleFonts.inter(
                             fontSize: 13,
                             fontWeight: !isSocialView ? FontWeight.w700 : FontWeight.w500,
-                            color: !isSocialView ? Colors.white : AppColors.textSecondary,
-                            letterSpacing: 0.3,
+                            color: !isSocialView
+                                ? Colors.white
+                                : (isDarkMode ? Colors.grey[400] : AppColors.textSecondary),
                           ),
                         ),
                       ],
@@ -527,41 +599,38 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     );
   }
 
-  Widget _buildCategoryIcons(List<EducationModel> educations,
-      List<ExperienceModel> experiences, List<ProjectModel> projects) {
+  Widget _buildCategoryIcons(
+      List<EducationModel> educations,
+      List<ExperienceModel> experiences,
+      List<ProjectModel> projects,
+      bool isDarkMode,
+      ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _buildCategoryIcon(
-                Icons.school,
-                'Education',
-                () => _showHighlights(
-                    context, 'Education', educations, Icons.school)),
-            _buildCategoryIcon(
-                Icons.work_outline,
-                'Experience',
-                () => _showHighlights(
-                    context, 'Experience', experiences, Icons.work_outline)),
-            _buildCategoryIcon(
-                Icons.person_pin_outlined,
-                'Projects',
-                () => _showHighlights(
-                    context, 'Projects', projects, Icons.person_pin_outlined)),
-            _buildCategoryIcon(
-                Icons.public,
-                'Coding',
-                () => _showHighlights(
-                    context, 'Publications', projects, Icons.public)),
+            _buildCategoryIcon(Icons.school, 'Education', isDarkMode,
+                    () => _showHighlights(context, 'Education', educations, Icons.school)),
+            _buildCategoryIcon(Icons.work_outline, 'Experience', isDarkMode,
+                    () => _showHighlights(context, 'Experience', experiences, Icons.work_outline)),
+            _buildCategoryIcon(Icons.person_pin_outlined, 'Projects', isDarkMode,
+                    () => _showHighlights(context, 'Projects', projects, Icons.person_pin_outlined)),
+            _buildCategoryIcon(Icons.public, 'Coding', isDarkMode,
+                    () => _showHighlights(context, 'Publications', projects, Icons.public)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildCategoryIcon(IconData icon, String label, VoidCallback onTap) {
+  Widget _buildCategoryIcon(
+      IconData icon,
+      String label,
+      bool isDarkMode,
+      VoidCallback onTap,
+      ) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -572,11 +641,20 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
               width: 70,
               height: 70,
               decoration: BoxDecoration(
-                color: AppColors.lightGreen,
+                color: isDarkMode
+                    ? const Color(0xFF2D2D2D)
+                    : AppColors.lightGreen,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border, width: 3),
+                border: Border.all(
+                  color: isDarkMode ? Colors.grey[700]! : AppColors.border,
+                  width: 2,
+                ),
               ),
-              child: Icon(icon, color: AppColors.primary, size: 24),
+              child: Icon(
+                icon,
+                color: isDarkMode ? Colors.white : AppColors.primary,
+                size: 24,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -584,7 +662,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
               style: GoogleFonts.inter(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: AppColors.textSecondary,
+                color: isDarkMode ? Colors.grey[400] : AppColors.textSecondary,
               ),
             ),
           ],
@@ -593,42 +671,48 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     );
   }
 
-  Widget _buildTabBar() {
+  Widget _buildTabBar(bool isDarkMode) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildTab(Icons.work_outline, 'EXPERIENCE', 0),
-          _buildTab(Icons.perm_contact_cal_sharp, 'PROJECTS', 1),
-          _buildTab(Icons.school, 'EDUCATION', 2),
+          _buildTab(Icons.work_outline, 'EXPERIENCE', 0, isDarkMode),
+          _buildTab(Icons.perm_contact_cal_sharp, 'PROJECTS', 1, isDarkMode),
+          _buildTab(Icons.school, 'EDUCATION', 2, isDarkMode),
         ],
       ),
     );
   }
 
-  Widget _buildTab(IconData icon, String label, int index) {
+  Widget _buildTab(IconData icon, String label, int index, bool isDarkMode) {
     final isActive = _selectedTab == index;
     return GestureDetector(
       onTap: () => setState(() => _selectedTab = index),
       child: Column(
         children: [
-          Icon(icon,
-              color: isActive ? AppColors.primary : AppColors.textSecondary,
-              size: 20),
-          const SizedBox(height: 2),
+          Icon(
+            icon,
+            color: isActive
+                ? AppColors.primary
+                : (isDarkMode ? Colors.grey[600] : AppColors.textSecondary),
+            size: 24,
+          ),
+          const SizedBox(height: 4),
           Text(
             label,
             style: GoogleFonts.inter(
               fontSize: 10,
               fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: isActive ? AppColors.primary : AppColors.textSecondary,
+              color: isActive
+                  ? AppColors.primary
+                  : (isDarkMode ? Colors.grey[600] : AppColors.textSecondary),
             ),
           ),
           if (isActive)
             Container(
               margin: const EdgeInsets.only(top: 4),
-              height: 3,
+              height: 2,
               width: 20,
               color: AppColors.primary,
             ),
@@ -637,73 +721,83 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     );
   }
 
-  Widget _buildTabContent(List<EducationModel> educations,
-      List<ExperienceModel> experiences, List<ProjectModel> projects) {
+  Widget _buildTabContent(
+      List<EducationModel> educations,
+      List<ExperienceModel> experiences,
+      List<ProjectModel> projects,
+      bool isDarkMode,
+      ) {
     if (_selectedTab == 0) {
       return Column(
         children: experiences
             .map((exp) => _buildItemCard(
-                  context,
-                  exp.title,
-                  exp.company,
-                  exp.location ?? 'Remote',
-                  exp.startYear ?? "N/A",
-                  exp.currentlyWorking ? "Present" : exp.endYear,
-                  exp.description ?? "",
-                  Icons.work_outline,
-                ))
+          context,
+          exp.title,
+          exp.company,
+          exp.location ?? 'Remote',
+          exp.startYear ?? "N/A",
+          exp.currentlyWorking ? "Present" : exp.endYear,
+          exp.description ?? "",
+          Icons.work_outline,
+          isDarkMode,
+        ))
             .toList(),
       );
     } else if (_selectedTab == 1) {
       return Column(
         children: projects
             .map((proj) => _buildItemCard(
-                  context,
-                  proj.title,
-                  proj.url ?? 'No Link',
-                  'Project',
-                  proj.startYear ?? "N/A",
-                  proj.currentlyWorking ? "Present" : proj.endYear,
-                  proj.description ?? "",
-                  Icons.rocket_launch_outlined,
-                ))
+          context,
+          proj.title,
+          proj.url ?? 'No Link',
+          'Project',
+          proj.startYear ?? "N/A",
+          proj.currentlyWorking ? "Present" : proj.endYear,
+          proj.description ?? "",
+          Icons.rocket_launch_outlined,
+          isDarkMode,
+        ))
             .toList(),
       );
     } else {
       return Column(
         children: educations
             .map((edu) => _buildItemCard(
-                  context,
-                  edu.degree ?? 'Degree',
-                  edu.school,
-                  'Education',
-                  edu.startYear ?? "N/A",
-                  edu.endYear ?? "N/A",
-                  edu.description ?? "",
-                  Icons.school_outlined,
-                ))
+          context,
+          edu.degree ?? 'Degree',
+          edu.school,
+          'Education',
+          edu.startYear ?? "N/A",
+          edu.endYear ?? "N/A",
+          edu.description ?? "",
+          Icons.school_outlined,
+          isDarkMode,
+        ))
             .toList(),
       );
     }
   }
 
   Widget _buildItemCard(
-    BuildContext context,
-    String title,
-    String subtitle,
-    String location,
-    String? start,
-    String? end,
-    String description,
-    IconData icon,
-  ) {
+      BuildContext context,
+      String title,
+      String subtitle,
+      String location,
+      String? start,
+      String? end,
+      String description,
+      IconData icon,
+      bool isDarkMode,
+      ) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(
+          color: isDarkMode ? Colors.grey[800]! : AppColors.border,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -719,14 +813,17 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                     Text(
                       title,
                       style: GoogleFonts.inter(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: isDarkMode ? Colors.white : AppColors.textPrimary,
+                      ),
                     ),
                     Text(
                       subtitle,
                       style: GoogleFonts.inter(
-                          fontSize: 14, color: AppColors.textSecondary),
+                        fontSize: 14,
+                        color: isDarkMode ? Colors.grey[400] : AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -738,7 +835,9 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
             Text(
               "$start - $end | $location",
               style: GoogleFonts.inter(
-                  fontSize: 12, color: AppColors.textTertiary),
+                fontSize: 12,
+                color: isDarkMode ? Colors.grey[500] : AppColors.textTertiary,
+              ),
             ),
           ],
           if (description.isNotEmpty) ...[
@@ -746,7 +845,10 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
             Text(
               description,
               style: GoogleFonts.inter(
-                  fontSize: 14, color: AppColors.textSecondary, height: 1.4),
+                fontSize: 14,
+                color: isDarkMode ? Colors.grey[400] : AppColors.textSecondary,
+                height: 1.4,
+              ),
             ),
           ],
         ],
@@ -754,51 +856,45 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     );
   }
 
-  Widget _buildCompanyHeader(UserModel user, String roleTitle, String roleDescription) {
-    return PortfolioSharedWidgets.buildCompactHeader(user, roleTitle, roleDescription);
-  }
-
-  Widget _buildActionButtons() {
-    return PortfolioSharedWidgets.buildCompactActionButtons(
-          () {},
-          () {},
-    );
-  }
-
-  Widget _buildVerifiedAssetsSummary(
-      List<ExperienceModel> experiences,
-      List<ProjectModel> projects,
-      List<EducationModel> educations) {
-    return Container(
-      height: 95,  // Changed from 90 to 85
-      margin: const EdgeInsets.only(top: 16, bottom: 12),  // Reduced margins
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),  // Changed from 20 to 16
-        children: [
-          PortfolioSharedWidgets.buildCompactSummaryCard(
-              "Experience", "${experiences.length} Roles", Icons.work_history),
-          PortfolioSharedWidgets.buildCompactSummaryCard(
-              "Projects", "${projects.length} Done", Icons.rocket_launch),
-          PortfolioSharedWidgets.buildCompactSummaryCard(
-              "Education", "${educations.length} Degrees", Icons.school_rounded),
-        ],
-      ),
-    );
-  }
+  //
+  // Widget _buildVerifiedAssetsSummary(
+  //     List<ExperienceModel> experiences,
+  //     List<ProjectModel> projects,
+  //     List<EducationModel> educations) {
+  //   return Container(
+  //     height: 95,  // Changed from 90 to 85
+  //     margin: const EdgeInsets.only(top: 16, bottom: 12),  // Reduced margins
+  //     child: ListView(
+  //       scrollDirection: Axis.horizontal,
+  //       padding: const EdgeInsets.symmetric(horizontal: 16),  // Changed from 20 to 16
+  //       children: [
+  //         PortfolioSharedWidgets.buildCompactSummaryCard(
+  //             "Experience", "${experiences.length} Roles", Icons.work_history),
+  //         PortfolioSharedWidgets.buildCompactSummaryCard(
+  //             "Projects", "${projects.length} Done", Icons.rocket_launch),
+  //         PortfolioSharedWidgets.buildCompactSummaryCard(
+  //             "Education", "${educations.length} Degrees", Icons.school_rounded),
+  //       ],
+  //     ),
+  //   );
+  // }
 
 
-  Widget _buildSectionDivider() {
+  Widget _buildSectionDivider(bool isDarkMode) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       child: Divider(
-        color: const Color(0xFF128C7E).withOpacity(0.15),
+        color: isDarkMode
+            ? Colors.grey[800]
+            : const Color(0xFF128C7E).withOpacity(0.15),
         thickness: 1.5,
       ),
     );
   }
 
-  Widget _buildProfessionalExperience(List<ExperienceModel> experiences) {
+  Widget _buildProfessionalExperience(List<ExperienceModel> experiences, bool isDarkMode) {
+    final displayExperiences = _showAllExperience ? experiences : experiences.take(2).toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -810,7 +906,9 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                 width: 4,
                 height: 20,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF128C7E),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF00D9FF), Color(0xFF0095FF)],
+                  ),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -820,18 +918,51 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                 style: GoogleFonts.inter(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF1A1A1A),
+                  color: isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
                 ),
               ),
             ],
           ),
         ),
         const SizedBox(height: 4),
-        ...experiences.map((exp) => _buildFormalItemCard(exp)),
+        ...displayExperiences.map((exp) => PortfolioSharedWidgets.buildExperienceCard(exp, isDarkMode)),
+        if (experiences.length > 2)
+          GestureDetector(
+            onTap: () => setState(() => _showAllExperience = !_showAllExperience),
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(
+                color: isDarkMode ? const Color(0xFF2D2D2D) : Colors.grey[100],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    _showAllExperience ? "View Less" : "View More",
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    _showAllExperience ? Icons.keyboard_double_arrow_up : Icons.keyboard_double_arrow_down,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }
-  Widget _buildProfessionalProjects(List<ProjectModel> projects) {
+
+
+  Widget _buildProfessionalProjects(List<ProjectModel> projects, bool isDarkMode) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -843,7 +974,9 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                 width: 4,
                 height: 20,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF128C7E),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFFF6B9D), Color(0xFFC06C84)],
+                  ),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -853,19 +986,31 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                 style: GoogleFonts.inter(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF1A1A1A),
+                  color: isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 4),
-        ...projects.map((proj) => _buildFormalProjectCard(proj)),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 210,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            itemCount: projects.length,
+            itemBuilder: (context, index) {
+              return PortfolioSharedWidgets.buildProjectCard(projects[index], isDarkMode);
+            },
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildProfessionalEducation(List<EducationModel> educations) {
+  Widget _buildProfessionalEducation(List<EducationModel> educations, bool isDarkMode) {
+    final displayEducations = _showAllEducation ? educations : educations.take(2).toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -877,7 +1022,9 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                 width: 4,
                 height: 20,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF128C7E),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF9D50BB), Color(0xFF6E48AA)],
+                  ),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -887,132 +1034,162 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                 style: GoogleFonts.inter(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF1A1A1A),
+                  color: isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
                 ),
               ),
             ],
           ),
         ),
         const SizedBox(height: 4),
-        ...educations.map((edu) => _buildFormalEducationCard(edu)),
+        ...displayEducations.map((edu) => PortfolioSharedWidgets.buildEducationCard(edu, isDarkMode)),
+        if (educations.length > 2)
+          GestureDetector(
+            onTap: () => setState(() => _showAllEducation = !_showAllEducation),
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(
+                color: isDarkMode ? const Color(0xFF2D2D2D) : Colors.grey[100],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    _showAllEducation ? "View Less" : "View More",
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    _showAllEducation ? Icons.keyboard_double_arrow_up : Icons.keyboard_double_arrow_down,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }
 
-  Widget _buildFormalItemCard(ExperienceModel exp) {
-    return PortfolioSharedWidgets.buildFormalCard(
-      title: exp.title,
-      subtitle: exp.company,
-      metaInfo: "${exp.startYear} - ${exp.currentlyWorking ? 'Present' : exp.endYear}",
-      location: exp.location ?? "Remote",
-    );
-  }
+  // Widget _buildFormalItemCard(ExperienceModel exp) {
+  //   return PortfolioSharedWidgets.buildFormalCard(
+  //     title: exp.title,
+  //     subtitle: exp.company,
+  //     metaInfo: "${exp.startYear} - ${exp.currentlyWorking ? 'Present' : exp.endYear}",
+  //     location: exp.location ?? "Remote",
+  //   );
+  // }
+  //
+  // Widget _buildFormalProjectCard(ProjectModel proj) {
+  //   return PortfolioSharedWidgets.buildFormalCard(
+  //     title: proj.title,
+  //     subtitle: proj.description ?? "No description",
+  //     metaInfo: proj.url != null ? "View Project" : null,
+  //   );
+  // }
+  //
+  // Widget _buildFormalEducationCard(EducationModel edu) {
+  //   return PortfolioSharedWidgets.buildFormalCard(
+  //     title: edu.degree ?? "Degree",
+  //     subtitle: edu.school,
+  //     metaInfo: "Class of ${edu.endYear}",
+  //   );
+  // }
+  //
+  // Widget _buildItemVerifiedBadge() {
+  //   return Container(
+  //     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+  //     decoration: BoxDecoration(
+  //       color: const Color(0xFFF1F8E9),
+  //       borderRadius: BorderRadius.circular(4),
+  //     ),
+  //     child: Row(
+  //       mainAxisSize: MainAxisSize.min,
+  //       children: [
+  //         const Icon(Icons.verified, size: 12, color: Color(0xFF43A047)),
+  //         const SizedBox(width: 4),
+  //         Text(
+  //           "VERIFIED",
+  //           style: GoogleFonts.inter(
+  //             fontSize: 9,
+  //             fontWeight: FontWeight.w800,
+  //             color: const Color(0xFF2E7D32),
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
-  Widget _buildFormalProjectCard(ProjectModel proj) {
-    return PortfolioSharedWidgets.buildFormalCard(
-      title: proj.title,
-      subtitle: proj.description ?? "No description",
-      metaInfo: proj.url != null ? "View Project" : null,
-    );
-  }
+  // Widget _buildCompanyFooter() {
+  //   return Container(
+  //     width: double.infinity,
+  //     padding: const EdgeInsets.all(40),
+  //     color: const Color(0xFF1A1A1A),
+  //     child: Column(
+  //       children: [
+  //         Row(
+  //           mainAxisAlignment: MainAxisAlignment.center,
+  //           children: [
+  //             const Icon(Icons.shield_outlined,
+  //                 color: Colors.white70, size: 20),
+  //             const SizedBox(width: 10),
+  //             Text(
+  //               "AuthorityPort".toUpperCase(),
+  //               style: GoogleFonts.inter(
+  //                 color: Colors.white,
+  //                 fontWeight: FontWeight.w900,
+  //                 letterSpacing: 2,
+  //                 fontSize: 14,
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //         const SizedBox(height: 20),
+  //         Text(
+  //           "© 2026 Omnimise Professional Network\nSecure • Verified • Portable",
+  //           textAlign: TextAlign.center,
+  //           style: GoogleFonts.inter(
+  //             color: Colors.white54,
+  //             fontSize: 12,
+  //             height: 1.6,
+  //           ),
+  //         ),
+  //         const SizedBox(height: 30),
+  //         Row(
+  //           mainAxisAlignment: MainAxisAlignment.center,
+  //           children: [
+  //             Text("LEGAL",
+  //                 style: GoogleFonts.inter(
+  //                     color: Colors.white38,
+  //                     fontSize: 10,
+  //                     fontWeight: FontWeight.w700)),
+  //             const SizedBox(width: 20),
+  //             Text("PRIVACY",
+  //                 style: GoogleFonts.inter(
+  //                     color: Colors.white38,
+  //                     fontSize: 10,
+  //                     fontWeight: FontWeight.w700)),
+  //             const SizedBox(width: 20),
+  //             Text("HELP",
+  //                 style: GoogleFonts.inter(
+  //                     color: Colors.white38,
+  //                     fontSize: 10,
+  //                     fontWeight: FontWeight.w700)),
+  //           ],
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
-  Widget _buildFormalEducationCard(EducationModel edu) {
-    return PortfolioSharedWidgets.buildFormalCard(
-      title: edu.degree ?? "Degree",
-      subtitle: edu.school,
-      metaInfo: "Class of ${edu.endYear}",
-    );
-  }
-
-  Widget _buildItemVerifiedBadge() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF1F8E9),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.verified, size: 12, color: Color(0xFF43A047)),
-          const SizedBox(width: 4),
-          Text(
-            "VERIFIED",
-            style: GoogleFonts.inter(
-              fontSize: 9,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF2E7D32),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCompanyFooter() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(40),
-      color: const Color(0xFF1A1A1A),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.shield_outlined,
-                  color: Colors.white70, size: 20),
-              const SizedBox(width: 10),
-              Text(
-                "AuthorityPort".toUpperCase(),
-                style: GoogleFonts.inter(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 2,
-                  fontSize: 14,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Text(
-            "© 2026 Omnimise Professional Network\nSecure • Verified • Portable",
-            textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
-              color: Colors.white54,
-              fontSize: 12,
-              height: 1.6,
-            ),
-          ),
-          const SizedBox(height: 30),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text("LEGAL",
-                  style: GoogleFonts.inter(
-                      color: Colors.white38,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700)),
-              const SizedBox(width: 20),
-              Text("PRIVACY",
-                  style: GoogleFonts.inter(
-                      color: Colors.white38,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700)),
-              const SizedBox(width: 20),
-              Text("HELP",
-                  style: GoogleFonts.inter(
-                      color: Colors.white38,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showHighlights(BuildContext context, String category,
-      List<dynamic> items, IconData icon) {
+  void _showHighlights(BuildContext context, String category, List<dynamic> items, IconData icon) {
     if (items.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('No $category items to show')),

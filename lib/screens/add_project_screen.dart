@@ -283,7 +283,7 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
                         year: _startYear,
                         onMonthChanged: (val) => setState(() => _startMonth = val),
                         onYearChanged: (val) => setState(() => _startYear = val),
-                        allowFuture: true, // Projects can start in future
+                        allowFuture: false,
                         allowPast: true,
                       ),
                     ],
@@ -304,7 +304,7 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
                           year: _endYear,
                           onMonthChanged: (val) => setState(() => _endMonth = val),
                           onYearChanged: (val) => setState(() => _endYear = val),
-                          allowFuture: true, // Projects can end in future
+                          allowFuture: false,
                           allowPast: true,
                         ),
                       ],

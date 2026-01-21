@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../utils/colors.dart';
 import '../utils/text_styles.dart';
 
@@ -58,7 +59,7 @@ class _DocumentUploadState extends State<DocumentUpload> {
               borderRadius: BorderRadius.circular(16),
             ),
             child: _selectedFile == null
-                ? _uploadPlaceholder()
+                ? _buildAuroraDocumentUpload()
                 : _filePreview(),
           ),
         ),
@@ -66,37 +67,57 @@ class _DocumentUploadState extends State<DocumentUpload> {
     );
   }
 
-  Widget _uploadPlaceholder() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppColors.primary.withOpacity(0.15),
-          ),
-          child: const Icon(
-            Icons.cloud_upload_outlined,
-            color: AppColors.primary,
-            size: 32,
-          ),
+  Widget _buildAuroraDocumentUpload() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            const Color(0xFFBBECE8).withOpacity(0.5),
+            const Color(0xFFB9F4E9).withOpacity(0.5),
+          ],
         ),
-        const SizedBox(height: 12),
-        Text(
-          'Upload Degree / Transcript',
-          style: AppTextStyles.bodyMedium.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.5),
+          width: 1.5,
         ),
-        const SizedBox(height: 4),
-        Text(
-          'PDF, JPG or PNG (max. 5MB)',
-          style: AppTextStyles.bodySmall.copyWith(
-            color: AppColors.textSecondary,
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.7),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.cloud_upload_rounded,
+              size: 40,
+              color: AppColors.primary,
+            ),
           ),
-        ),
-      ],
+          const SizedBox(height: 16),
+          Text(
+            'Upload Degree / Transcript',
+            style: GoogleFonts.inter(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF1A1A1A),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'PDF, JPG or PNG (max. 8MB)',
+            style: GoogleFonts.inter(
+              fontSize: 13,
+              color: Colors.grey[600],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

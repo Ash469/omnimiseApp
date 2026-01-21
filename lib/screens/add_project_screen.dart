@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:omnimise/widgets/documents_upload.dart';
 import 'package:uuid/uuid.dart';
 import '../providers/project_provider.dart';
@@ -29,7 +30,7 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
   final _urlController = TextEditingController();
   final _verifierNameController = TextEditingController();
   final _verifierEmailController = TextEditingController();
-
+  bool _isCurrentRole = false;
   String? _startMonth;
   String? _startYear;
   String? _endMonth;
@@ -175,215 +176,461 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Project Title
-            CustomTextField(
-              label: 'Project Title',
-              hint: 'e.g. Mobile Banking App',
-              controller: _titleController,
-              required: true,
-              autoValidate: true,
-              validator: (value) => Validators.validateRequired(value, 'Project title'),
-            ),
-            const SizedBox(height: 16),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              const Color(0xFFFCE4EC).withOpacity(0.3),
+              const Color(0xFFF3E5F5).withOpacity(0.3),
+              const Color(0xFFE3F2FD).withOpacity(0.3),
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              // Aurora Header
+              //_buildAuroraHeader(context),
 
-            // Description
-            CustomTextField(
-              label: 'Description',
-              hint: 'What was your specific contribution?',
-              controller: _descriptionController,
-              maxLines: 5,
-              maxLength: 2000,
-              required: true,
-              autoValidate: true,
-              validator: (value) => Validators.validateRequired(value, 'Description'),
-            ),
-            const SizedBox(height: 16),
-
-            // Project Link
-            CustomTextField(
-              label: 'Project Link',
-              hint: 'https://github.com/project',
-              controller: _urlController,
-              keyboardType: TextInputType.url,
-              autoValidate: true,
-              validator: (value) => Validators.validateUrl(value, required: false),
-            ),
-            const SizedBox(height: 16),
-
-            // Tech Stack
-            Text('Tech Stack',
-                style: AppTextStyles.bodyMedium
-                    .copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                ..._techStack.map((tech) => Chip(
-                      label: Text(tech, style: AppTextStyles.bodySmall),
-                      deleteIcon: const Icon(Icons.close, size: 18),
-                      onDeleted: () => _removeTechStack(tech),
-                      backgroundColor: AppColors.lightGreen,
-                    )),
-                ActionChip(
-                  label: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.add, size: 18, color: AppColors.primary),
-                      const SizedBox(width: 4),
-                      Text('Add',
-                          style: AppTextStyles.bodySmall
-                              .copyWith(color: AppColors.primary)),
-                    ],
-                  ),
-                  onPressed: () => _showTechStackDialog(),
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(color: AppColors.primary),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Currently Working Checkbox
-            CheckboxListTile(
-              value: _currentlyWorking,
-              onChanged: (val) => setState(() {
-                _currentlyWorking = val!;
-                if (_currentlyWorking) {
-                  _endMonth = null;
-                  _endYear = null;
-                }
-              }),
-              title: Text('I am currently working on this project',
-                  style: AppTextStyles.bodyMedium),
-              controlAffinity: ListTileControlAffinity.leading,
-              contentPadding: EdgeInsets.zero,
-              activeColor: AppColors.primary,
-            ),
-            const SizedBox(height: 16),
-
-            // Start and End Date
-            Row(
-              children: [
-                Expanded(
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Start Date',
-                          style: AppTextStyles.bodyMedium
-                              .copyWith(fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 8),
-                      MonthYearPicker(
-                        month: _startMonth,
-                        year: _startYear,
-                        onMonthChanged: (val) => setState(() => _startMonth = val),
-                        onYearChanged: (val) => setState(() => _startYear = val),
-                        allowFuture: false,
-                        allowPast: true,
+                      // Project Title
+                      CustomTextField(
+                        label: 'Project Title',
+                        hint: 'e.g. Mobile Banking App',
+                        controller: _titleController,
+                        icon: Icons.rocket_launch_rounded,
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Description
+                      CustomTextField(
+                        label: 'Description',
+                        hint: 'What was your specific contribution?',
+                        controller: _descriptionController,
+                        maxLines: 5,
+                        icon: Icons.description_rounded,
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Project Link
+                      CustomTextField(
+                        label: 'Project Link',
+                        hint: 'https://github.com/project',
+                        controller: _urlController,
+                        icon: Icons.link_rounded,
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Tech Stack with Aurora Style
+                      _buildAuroraTechStack(),
+                      const SizedBox(height: 20),
+
+                      // Currently Working Checkbox
+                      _buildAuroraCheckbox(
+                        value: _currentlyWorking,
+                        label: 'I am currently working on this project',
+                        onChanged: (val) => setState(() {
+                          _currentlyWorking = val!;
+                          if (_currentlyWorking) {
+                            _endMonth = null;
+                            _endYear = null;
+                          }
+                        }),
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Date Section
+                      _buildAuroraDateSection(),
+                      const SizedBox(height: 30),
+
+                      // Verification Section
+                      _buildAuroraVerificationSection(),
+                      const SizedBox(height: 30),
+
+                      // Document Upload
+                      DocumentUpload(),
+                      const SizedBox(height: 40),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAuroraCheckbox({
+    required bool value,
+    required String label,
+    required Function(bool?) onChanged,
+  }) {
+    return GestureDetector(
+      onTap: () => onChanged(!value),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey[200]!,
+              blurRadius: 15,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                gradient: value
+                    ? LinearGradient(
+                  colors: [AppColors.primary, AppColors.primary.withOpacity(0.7)],
+                )
+                    : null,
+                color: value ? null : Colors.grey[300],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: value
+                  ? const Icon(Icons.check_rounded, color: Colors.white, size: 18)
+                  : null,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                label,
+                style: GoogleFonts.inter(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF1A1A1A),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAuroraDateSection() {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Start Date',
+                style: GoogleFonts.inter(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF1A1A1A),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey[200]!,
+                      blurRadius: 15,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: MonthYearPicker(
+                  month: _startMonth,
+                  year: _startYear,
+                  onMonthChanged: (val) => setState(() => _startMonth = val),
+                  onYearChanged: (val) => setState(() => _startYear = val),
+                  allowFuture: false,
+                  allowPast: true,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 16),
+        if (!_isCurrentRole)
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'End Date',
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF1A1A1A),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey[200]!,
+                        blurRadius: 15,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
+                  ),
+                  child: MonthYearPicker(
+                    month: _endMonth,
+                    year: _endYear,
+                    onMonthChanged: (val) => setState(() => _endMonth = val),
+                    onYearChanged: (val) => setState(() => _endYear = val),
+                    allowFuture: false,
+                    allowPast: true,
+                    startMonth: _startMonth,
+                    startYear: _startYear,
+                    isEndDate: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildAuroraTechStack() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Tech Stack',
+          style: GoogleFonts.inter(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF1A1A1A),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey[200]!,
+                blurRadius: 15,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              ..._techStack.map((tech) => Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.primary.withOpacity(0.2),
+                      const Color(0xFF5CB6B0).withOpacity(0.2),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      tech,
+                      style: GoogleFonts.inter(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF1A1A1A),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    GestureDetector(
+                      onTap: () => _removeTechStack(tech),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        size: 16,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              )),
+              GestureDetector(
+                onTap: _showTechStackDialog,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        AppColors.primary,
+                        const Color(0xFF5EAA9F),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF5EAA9F).withOpacity(0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.add_rounded, size: 18, color: Colors.white),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Add Tech',
+                        style: GoogleFonts.inter(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                if (!_currentlyWorking)
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('End Date',
-                            style: AppTextStyles.bodyMedium
-                                .copyWith(fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 8),
-                        MonthYearPicker(
-                          month: _endMonth,
-                          year: _endYear,
-                          onMonthChanged: (val) => setState(() => _endMonth = val),
-                          onYearChanged: (val) => setState(() => _endYear = val),
-                          allowFuture: false,
-                          allowPast: true,
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
-            // Verify Project Section
-            Text('Verify this Project', style: AppTextStyles.h3),
-            const SizedBox(height: 12),
-
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.lightGreen.withAlpha(128),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.verified,
-                      color: AppColors.primary, size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'OPTIONAL: REQUEST CONFIRMATION',
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Verification Tabs
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: VerificationTab(
-                          label: 'TruePortMe',
-                          isSelected: _selectedVerificationTab == 0,
-                          onTap: () =>
-                              setState(() => _selectedVerificationTab = 0),
-                        ),
-                      ),
-                      Expanded(
-                        child: VerificationTab(
-                          label: 'Via Email',
-                          isSelected: _selectedVerificationTab == 1,
-                          onTap: () =>
-                              setState(() => _selectedVerificationTab = 1),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Divider(height: 1),
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: _buildVerificationContent(),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            const DocumentUpload(),
-            const SizedBox(height: 20),
+  Widget _buildAuroraVerificationSection() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            const Color(0xFFE8F5E9).withOpacity(0.5),
+            const Color(0xFFE3F2FD).withOpacity(0.5),
           ],
         ),
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.5),
+          width: 1.5,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Info Banner
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'OPTIONAL: REQUEST CONFIRMATION',
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Verification Tabs
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.7),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => setState(() => _selectedVerificationTab = 0),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      decoration: BoxDecoration(
+                        gradient: _selectedVerificationTab == 0
+                            ? LinearGradient(
+                          colors: [AppColors.primary, AppColors.primary.withOpacity(0.7)],
+                        )
+                            : null,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        'TruePortMe',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: _selectedVerificationTab == 0 ? Colors.white : Colors.grey[600],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => setState(() => _selectedVerificationTab = 1),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      decoration: BoxDecoration(
+                        gradient: _selectedVerificationTab == 1
+                            ? LinearGradient(
+                          colors: [AppColors.primary, AppColors.primary.withOpacity(0.7)],
+                        )
+                            : null,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        'Via Email',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: _selectedVerificationTab == 1 ? Colors.white : Colors.grey[600],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          _buildVerificationContent(),
+        ],
       ),
     );
   }
@@ -413,6 +660,7 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
         return const SizedBox.shrink();
     }
   }
+
 
   void _showTechStackDialog() {
     final controller = TextEditingController();
@@ -445,55 +693,3 @@ class _AddProjectScreenState extends ConsumerState<AddProjectScreen> {
   }
 }
 
-//
-// class _ManagerVerification extends StatelessWidget {
-//   final TextEditingController nameController;
-//   final TextEditingController emailController;
-//
-//   const _ManagerVerification({
-//     required this.nameController,
-//     required this.emailController,
-//   });
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Column(
-//       crossAxisAlignment: CrossAxisAlignment.start,
-//       children: [
-//         Text('MANAGER/LEAD NAME', style: AppTextStyles.label),
-//         const SizedBox(height: 8),
-//         CustomTextField(hint: 'Enter full name', controller: nameController),
-//         const SizedBox(height: 16),
-//         Text('WORK EMAIL ADDRESS', style: AppTextStyles.label),
-//         const SizedBox(height: 8),
-//         CustomTextField(
-//           hint: 'email@company.com',
-//           controller: emailController,
-//           keyboardType: TextInputType.emailAddress,
-//         ),
-//       ],
-//     );
-//   }
-// }
-//
-// class _OrganizationVerification extends StatelessWidget {
-//   final TextEditingController emailController;
-//
-//   const _OrganizationVerification({required this.emailController});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Column(
-//       crossAxisAlignment: CrossAxisAlignment.start,
-//       children: [
-//         Text('LINK HR EMAIL', style: AppTextStyles.label),
-//         const SizedBox(height: 8),
-//         CustomTextField(
-//           hint: 'Official company/institution',
-//           controller: emailController,
-//           keyboardType: TextInputType.emailAddress,
-//         ),
-//       ],
-//     );
-//   }
-// }

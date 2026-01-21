@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:uuid/uuid.dart';
 import '../providers/experience_provider.dart';
 import '../providers/user_provider.dart';
@@ -141,7 +142,7 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: const Color(0xFFF5F7FA),
       appBar: CustomAppBar(
         title: 'Add Experience',
         showBackButton: true,
@@ -159,7 +160,7 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
                 backgroundColor: Colors.white,
                 foregroundColor: AppColors.primary,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20)),
               ),
@@ -169,234 +170,462 @@ class _AddExperienceScreenState extends ConsumerState<AddExperienceScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Title
-            CustomTextField(
-              label: 'Title',
-              hint: 'e.g. Senior Product Designer',
-              controller: _titleController,
-              required: true,
-              autoValidate: true,
-              validator: (value) => Validators.validateRequired(value, 'Title'),
-            ),
-            const SizedBox(height: 16),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              const Color(0xFFE8F5E9).withOpacity(0.3),
+              const Color(0xFFE3F2FD).withOpacity(0.3),
+              const Color(0xFFFCE4EC).withOpacity(0.3),
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              // Custom Aurora Header
+              //_buildAuroraHeader(context),
 
-            // Employment Type
-            Text('Employment Type',
-                style: AppTextStyles.bodyMedium
-                    .copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: AppColors.border),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: _employmentType,
-                  isExpanded: true,
-                  items: [
-                    'Full-time',
-                    'Part-time',
-                    'Self-employed',
-                    'Freelance',
-                    'Contract',
-                    'Internship',
-                    'Apprenticeship',
-                    'Seasonal'
-                  ].map((type) {
-                    return DropdownMenuItem(
-                      value: type,
-                      child: Text(type),
-                    );
-                  }).toList(),
-                  onChanged: (val) => setState(() => _employmentType = val!),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Company
-            CustomTextField(
-              label: 'Company or Organization',
-              hint: 'e.g. Stripe',
-              controller: _companyController,
-              required: true,
-              autoValidate: true,
-              validator: (value) => Validators.validateRequired(value, 'Company'),
-            ),
-            const SizedBox(height: 16),
-
-            // Current Role Checkbox
-            CheckboxListTile(
-              value: _isCurrentRole,
-              onChanged: (val) => setState(() {
-                _isCurrentRole = val!;
-                if (_isCurrentRole) {
-                  _endMonth = null;
-                  _endYear = null;
-                }
-              }),
-              title: Text('I am currently working in this role',
-                  style: AppTextStyles.bodyMedium),
-              controlAffinity: ListTileControlAffinity.leading,
-              contentPadding: EdgeInsets.zero,
-              activeColor: AppColors.primary,
-            ),
-            const SizedBox(height: 16),
-
-            // Start and End Date
-            Row(
-              children: [
-                Expanded(
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Start Date',
-                          style: AppTextStyles.bodyMedium
-                              .copyWith(fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 8),
-                      MonthYearPicker(
-                        month: _startMonth,
-                        year: _startYear,
-                        onMonthChanged: (val) => setState(() => _startMonth = val),
-                        onYearChanged: (val) => setState(() => _startYear = val),
-                        allowFuture: false,
-                        allowPast: true,
+                      // Title Field with Aurora Style
+                      CustomTextField(
+                        label: 'Title',
+                        hint: 'e.g. Senior Product Designer',
+                        controller: _titleController,
+                        icon: Icons.work_outline_rounded,
                       ),
+                      const SizedBox(height: 20),
+
+                      // Employment Type with Aurora Dropdown
+                      _buildAuroraDropdown(
+                        label: 'Employment Type',
+                        value: _employmentType,
+                        items: [
+                          'Full-time',
+                          'Part-time',
+                          'Self-employed',
+                          'Freelance',
+                          'Contract',
+                          'Internship',
+                          'Apprenticeship',
+                          'Seasonal'
+                        ],
+                        onChanged: (val) => setState(() => _employmentType = val!),
+                        icon: Icons.business_center_rounded,
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Company Field
+                      CustomTextField(
+                        label: 'Company or Organization',
+                        hint: 'e.g. Stripe',
+                        controller: _companyController,
+                        icon: Icons.apartment_rounded,
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Current Role Aurora Checkbox
+                      _buildAuroraCheckbox(
+                        value: _isCurrentRole,
+                        label: 'I am currently working in this role',
+                        onChanged: (val) => setState(() {
+                          _isCurrentRole = val!;
+                          if (_isCurrentRole) {
+                            _endMonth = null;
+                            _endYear = null;
+                          }
+                        }),
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Date Pickers with Aurora Style
+                      _buildAuroraDateSection(),
+                      const SizedBox(height: 20),
+
+                      // Location Field
+                      CustomTextField(
+                        label: 'Location',
+                        hint: 'e.g. San Francisco, CA',
+                        controller: _locationController,
+                        icon: Icons.location_on_rounded,
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Location Type Dropdown
+                      _buildAuroraDropdown(
+                        label: 'Location Type',
+                        value: _locationType,
+                        items: ['On-site', 'Hybrid', 'Remote'],
+                        onChanged: (val) => setState(() => _locationType = val!),
+                        icon: Icons.place_rounded,
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Description Field
+                      CustomTextField(
+                        label: 'Description',
+                        hint: 'Describe your responsibilities and achievements',
+                        controller: _descriptionController,
+                        maxLines: 5,
+                        icon: Icons.description_rounded,
+                      ),
+                      const SizedBox(height: 30),
+
+                      // Verification Section with Aurora Style
+                      _buildAuroraVerificationSection(),
+                      const SizedBox(height: 30),
+
+                      // Document Upload with Aurora Style
+                      DocumentUpload(),
+                      const SizedBox(height: 40),
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                if (!_isCurrentRole)
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('End Date',
-                            style: AppTextStyles.bodyMedium
-                                .copyWith(fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 8),
-                          MonthYearPicker(
-                            month: _endMonth,
-                            year: _endYear,
-                            onMonthChanged: (val) => setState(() => _endMonth = val),
-                            onYearChanged: (val) => setState(() => _endYear = val),
-                            allowFuture: false,
-                            allowPast: true,
-                            startMonth: _startMonth,
-                            startYear: _startYear,
-                            isEndDate: true, // Important!
-                          ),
-                      ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAuroraDropdown({
+    required String label,
+    required String value,
+    required List<String> items,
+    required Function(String?) onChanged,
+    required IconData icon,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: GoogleFonts.inter(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: const Color(0xFF1A1A1A),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey[200]!,
+                blurRadius: 15,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: AppColors.primary, size: 22),
+              const SizedBox(width: 12),
+              Expanded(
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: value,
+                    isExpanded: true,
+                    icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                    style: GoogleFonts.inter(
+                      fontSize: 15,
+                      color: const Color(0xFF1A1A1A),
                     ),
+                    items: items.map((type) {
+                      return DropdownMenuItem(
+                        value: type,
+                        child: Text(type),
+                      );
+                    }).toList(),
+                    onChanged: onChanged,
                   ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Location
-            CustomTextField(
-              label: 'Location',
-              hint: 'e.g. San Francisco, CA',
-              controller: _locationController,
-              required: true,
-              autoValidate: true,
-              validator: (value) => Validators.validateRequired(value, 'Location'),
-            ),
-            const SizedBox(height: 16),
-
-            // Location Type
-            Text('Location Type',
-                style: AppTextStyles.bodyMedium
-                    .copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: AppColors.border),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: _locationType,
-                  isExpanded: true,
-                  items: ['On-site', 'Hybrid', 'Remote'].map((type) {
-                    return DropdownMenuItem(
-                      value: type,
-                      child: Text(type),
-                    );
-                  }).toList(),
-                  onChanged: (val) => setState(() => _locationType = val!),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
-            // Description
-            CustomTextField(
-              label: 'Description',
-              hint: 'Describe your responsibilities and achievements',
-              controller: _descriptionController,
-              maxLines: 5,
-              maxLength: 2000,
-              required: true,
-              autoValidate: true,
-              validator: (value) => Validators.validateRequired(value, 'Description'),
+// Aurora Checkbox Widget
+  Widget _buildAuroraCheckbox({
+    required bool value,
+    required String label,
+    required Function(bool?) onChanged,
+  }) {
+    return GestureDetector(
+      onTap: () => onChanged(!value),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey[200]!,
+              blurRadius: 15,
+              offset: const Offset(0, 5),
             ),
-            const SizedBox(height: 16),
-            // Verify Experience Section
-            Text('Request Verification', style: AppTextStyles.h3),
-            const SizedBox(height: 12),
-
-            // Verification Tabs
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: VerificationTab(
-                          label: 'TruePortMe',
-                          isSelected: _selectedVerificationTab == 0,
-                          onTap: () =>
-                              setState(() => _selectedVerificationTab = 0),
-                        ),
-                      ),
-                      Expanded(
-                        child: VerificationTab(
-                          label: 'Via Email',
-                          isSelected: _selectedVerificationTab == 1,
-                          onTap: () =>
-                              setState(() => _selectedVerificationTab = 1),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Divider(height: 1),
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: _buildVerificationContent(),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            DocumentUpload(),
-            const SizedBox(height: 20),
           ],
         ),
+        child: Row(
+          children: [
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                gradient: value
+                    ? LinearGradient(
+                  colors: [AppColors.primary, AppColors.primary.withOpacity(0.7)],
+                )
+                    : null,
+                color: value ? null : Colors.grey[300],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: value
+                  ? const Icon(Icons.check_rounded, color: Colors.white, size: 18)
+                  : null,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                label,
+                style: GoogleFonts.inter(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF1A1A1A),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+// Aurora Date Section Widget
+  Widget _buildAuroraDateSection() {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Start Date',
+                style: GoogleFonts.inter(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF1A1A1A),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey[200]!,
+                      blurRadius: 15,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: MonthYearPicker(
+                  month: _startMonth,
+                  year: _startYear,
+                  onMonthChanged: (val) => setState(() => _startMonth = val),
+                  onYearChanged: (val) => setState(() => _startYear = val),
+                  allowFuture: false,
+                  allowPast: true,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 16),
+        if (!_isCurrentRole)
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'End Date',
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF1A1A1A),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey[200]!,
+                        blurRadius: 15,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
+                  ),
+                  child: MonthYearPicker(
+                    month: _endMonth,
+                    year: _endYear,
+                    onMonthChanged: (val) => setState(() => _endMonth = val),
+                    onYearChanged: (val) => setState(() => _endYear = val),
+                    allowFuture: false,
+                    allowPast: true,
+                    startMonth: _startMonth,
+                    startYear: _startYear,
+                    isEndDate: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+// Aurora Verification Section
+  Widget _buildAuroraVerificationSection() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            const Color(0xFFE8F5E9).withOpacity(0.5),
+            const Color(0xFFE3F2FD).withOpacity(0.5),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.5),
+          width: 1.5,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.primary,
+                      AppColors.primary.withOpacity(0.7)
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                    Icons.verified_rounded, color: Colors.white, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                'Request Verification',
+                style: GoogleFonts.inter(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF1A1A1A),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          // Verification Tabs
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.7),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => setState(() => _selectedVerificationTab = 0),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      decoration: BoxDecoration(
+                        gradient: _selectedVerificationTab == 0
+                            ? LinearGradient(
+                          colors: [AppColors.primary, AppColors.primary
+                              .withOpacity(0.7)
+                          ],
+                        )
+                            : null,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        'TruePortMe',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: _selectedVerificationTab == 0
+                              ? Colors.white
+                              : Colors.grey[600],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => setState(() => _selectedVerificationTab = 1),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      decoration: BoxDecoration(
+                        gradient: _selectedVerificationTab == 1
+                            ? LinearGradient(
+                          colors: [AppColors.primary, AppColors.primary
+                              .withOpacity(0.7)
+                          ],
+                        )
+                            : null,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        'Via Email',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: _selectedVerificationTab == 1
+                              ? Colors.white
+                              : Colors.grey[600],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          _buildVerificationContent(),
+        ],
       ),
     );
   }

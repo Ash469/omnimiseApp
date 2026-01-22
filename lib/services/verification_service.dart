@@ -15,7 +15,8 @@ class VerificationService {
       final List<dynamic> list = response.data is List
           ? response.data
           : response.data['requests'] ?? [];
-      return list.map((e) => VerificationRequestModel.fromJson(e)).toList();
+      final result = list.map((e) => VerificationRequestModel.fromJson(e)).toList();
+      return result;
     } catch (e) {
       rethrow;
     }
@@ -26,7 +27,9 @@ class VerificationService {
     try {
       final response =
           await _dio.get('organizations/$orgId/verification-requests');
-      final List<dynamic> list = response.data is List ? response.data : [];
+      final List<dynamic> list = response.data is List
+          ? response.data
+          : response.data['requests'] ?? [];
       return list.map((e) => VerificationRequestModel.fromJson(e)).toList();
     } catch (e) {
       rethrow;

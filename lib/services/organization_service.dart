@@ -61,4 +61,65 @@ class OrganizationService {
       rethrow;
     }
   }
+
+  Future<void> addMember(String orgId, String email, String role) async {
+    try {
+      await _dio.post('organizations/$orgId/roles', data: {
+        'email': email,
+        'role': role,
+      });
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> removeMember(String orgId, String membershipId) async {
+    try {
+      await _dio.delete(
+        'organizations/$orgId/roles',
+        queryParameters: {'membershipId': membershipId},
+      );
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<List<dynamic>> getVerificationRequests(String orgId) async {
+    try {
+      final response =
+          await _dio.get('organizations/$orgId/verification-requests');
+      return response.data is List ? response.data : [];
+      // Note: Ideally map to a VerificationRequestModel if available
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> getAnalytics(String orgId) async {
+    try {
+      final response = await _dio.get('organizations/$orgId/analytics');
+      return response.data;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> getFollowStatus(String orgId) async {
+    try {
+      final response = await _dio.get('organizations/$orgId/follow');
+      return response.data;
+    } catch (e) {
+      print('Error checking follow status: $e');
+      // Return default guest status on error or 401
+      return {'isFollowing': false, 'role': 'guest'};
+    }
+  }
+
+  Future<void> toggleFollow(String orgId) async {
+    try {
+      await _dio.post('organizations/$orgId/follow');
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

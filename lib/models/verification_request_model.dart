@@ -52,6 +52,7 @@ class VerificationRequestModel {
   factory VerificationRequestModel.fromJson(Map<String, dynamic> json) {
     final requesterObj = json['requesterId'];
     final verifierObj = json['verifierId'];
+    final orgObj = json['organizationId'];
 
     return VerificationRequestModel(
       id: json['_id'] ?? '',
@@ -71,7 +72,7 @@ class VerificationRequestModel {
       ),
       message: json['message'] ?? 'Please verify this item.',
       documentUrl: json['documentUrl'],
-      organizationId: json['organizationId'],
+      organizationId: orgObj is Map ? orgObj['_id'] : orgObj,
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'])
           : DateTime.now(),

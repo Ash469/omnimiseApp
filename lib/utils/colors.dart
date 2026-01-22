@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-
   // ===== LIGHT MODE =====
   static const Color lightBackground = Color(0xFFFAFAFA);
   static const Color lightCard = Color(0xFFFFFFFF);
@@ -91,4 +90,18 @@ class AppColors {
   // ===== ROLE PORTFOLIO COLORS =====
   static const Color productDesignerBg = Color(0xFFF0FDFA);
   static const Color frontendDevBg = Color(0xFFF8FAFC);
+
+  // ===== MISSING DESIGN HELPERS COLORS =====
+  static Color glassBackground = Colors.white.withOpacity(0.1);
+  static Color glassBorder = Colors.white.withOpacity(0.2);
+
+  static const Color neumorphicBase = Color(0xFFE0E5EC);
+  static const Color neumorphicShadowLight = Colors.white;
+  static const Color neumorphicShadowDark = Color(0xFFA3B1C6);
+
+  static const List<Color> holoGradient = [
+    Color(0xFFD602E6), // Purple
+    Color(0xFF00E676), // Green
+    Color(0xFF00D9FF), // Cyan
+  ];
 }

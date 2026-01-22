@@ -1,10 +1,7 @@
 import 'package:google_fonts/google_fonts.dart';
-
 import '../../models/project_model.dart';
-import '../../screens/edit_project_screen.dart';
+import '../../widgets/forms/edit_project_screen.dart';
 import '../../services/api_service.dart';
-import '../../utils/colors.dart';
-import '../../utils/text_styles.dart';
 import '../../widgets/common/proof_dialog.dart';
 import 'package:flutter/material.dart';
 

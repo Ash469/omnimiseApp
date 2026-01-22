@@ -10,14 +10,10 @@ class AuthService {
       Map<String, dynamic> userData) async {
     try {
       final response = await _dio.post('auth/firebase/sync', data: userData);
-
-      // Check for backend token and save it
       if (response.data != null && response.data['token'] != null) {
         final String token = response.data['token'];
-        print('Backend Token Received: $token'); // Debug
         await _storage.write(key: 'backend_token', value: token);
       }
-
       return response.data;
     } catch (e) {
       if (e is DioException) {
@@ -35,8 +31,6 @@ class AuthService {
   }
 
   Future<void> logout() async {
-    // No need to delete tokens, Firebase handles this
-    // Just clear any local storage if needed
     await _storage.deleteAll();
   }
 }

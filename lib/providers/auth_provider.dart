@@ -8,6 +8,10 @@ final authProvider = StateNotifierProvider<AuthNotifier, UserModel?>((ref) {
   return AuthNotifier();
 });
 
+final currentUserProvider = Provider<UserModel?>((ref) {
+  return ref.watch(authProvider);
+});
+
 class AuthNotifier extends StateNotifier<UserModel?> {
   final ApiService _api = ApiService();
   final FirebaseAuthService _firebaseAuth = FirebaseAuthService();
@@ -18,18 +22,13 @@ class AuthNotifier extends StateNotifier<UserModel?> {
     _listenToAuthChanges();
   }
 
-  // Listen to Firebase auth state changes
   void _listenToAuthChanges() {
     _firebaseAuth.authStateChanges.listen((User? user) async {
       if (user != null) {
-        // User is signed in, fetch user data from backend
         try {
           final userData = await _api.getMe();
           state = userData;
         } catch (e) {
-          print('Error fetching user data: $e');
-          // If user doesn't exist in backend, sync from Firebase
-          // ONLY if we are not currently in a signup flow
           if (!_isSigningUp) {
             await _syncUserToBackend(user);
           }
@@ -79,7 +78,6 @@ class AuthNotifier extends StateNotifier<UserModel?> {
       final userData = await _api.getMe();
       state = userData;
     } catch (e) {
-      print('Error syncing user to backend: $e');
       throw e.toString();
     }
   }
@@ -113,7 +111,6 @@ class AuthNotifier extends StateNotifier<UserModel?> {
   Future<void> signIn(String email, String password) async {
     try {
       await _firebaseAuth.signInWithEmailPassword(email, password);
-      // Auth state listener will handle fetching user data
     } catch (e) {
       throw e.toString();
     }
@@ -126,7 +123,6 @@ class AuthNotifier extends StateNotifier<UserModel?> {
       if (userCredential == null) {
         throw 'Google Sign-In was cancelled';
       }
-      // Auth state listener will handle fetching/syncing user data
     } catch (e) {
       throw e.toString();
     }
@@ -136,11 +132,10 @@ class AuthNotifier extends StateNotifier<UserModel?> {
   Future<void> signOut() async {
     try {
       await _firebaseAuth.signOut();
-      await _api.logout(); // Clears secure storage/tokens
+      await _api.logout(); 
       state = null;
     } catch (e) {
-      print('Error during sign out: $e');
-      state = null; // Still clear state locally
+      state = null; 
     }
   }
 }

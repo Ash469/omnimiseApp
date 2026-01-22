@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/experience_model.dart';
-import '../../screens/edit_exprience_screen.dart';
 import '../../services/api_service.dart';
-import '../../utils/colors.dart';
-import '../../utils/text_styles.dart';
+import '../../widgets/forms/edit_exprience_screen.dart';
 import '../../widgets/common/proof_dialog.dart';
 
 class ExperienceCard extends StatefulWidget {

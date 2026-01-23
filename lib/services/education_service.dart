@@ -8,7 +8,6 @@ class EducationService {
   Future<List<EducationModel>> getEducations() async {
     try {
       final response = await _dio.get('users/me/education');
-      print('getEducations Response: ${response.data}'); // DEBUG LOG
       final List<dynamic> list = response.data is List
           ? response.data
           : response.data['education'] ?? [];

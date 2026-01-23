@@ -76,11 +76,8 @@ class ApiClient {
             if (user != null) {
               final newToken = await user.getIdToken(true);
               if (newToken != null) {
-                // Update headers with new token
                 e.requestOptions.headers['Authorization'] = 'Bearer $newToken';
-                // Mark request as retried
                 e.requestOptions.extra['retried'] = true;
-                // Retry request
                 final response = await dio.fetch(e.requestOptions);
                 return handler.resolve(response);
               }

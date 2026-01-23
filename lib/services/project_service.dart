@@ -8,7 +8,6 @@ class ProjectService {
   Future<List<ProjectModel>> getProjects() async {
     try {
       final response = await _dio.get('users/me/projects');
-      print('getProjects Response: ${response.data}'); // DEBUG LOG
       final List<dynamic> list = response.data is List
           ? response.data
           : response.data['projects'] ?? [];

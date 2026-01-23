@@ -13,6 +13,10 @@ class OrganizationModel {
   final String kycStatus;
   final String creatorId;
   final DateTime createdAt;
+  final String? industry;
+  final String? phone;
+  final int followersCount;
+  final int membersCount;
 
   OrganizationModel({
     required this.id,
@@ -29,6 +33,10 @@ class OrganizationModel {
     required this.kycStatus,
     required this.creatorId,
     required this.createdAt,
+    this.industry,
+    this.phone,
+    this.followersCount = 0,
+    this.membersCount = 0,
   });
 
   factory OrganizationModel.fromJson(Map<String, dynamic> json) {
@@ -49,6 +57,10 @@ class OrganizationModel {
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'])
           : DateTime.now(),
+      industry: json['industry'],
+      phone: json['phone'],
+      followersCount: json['followersCount'] ?? 0,
+      membersCount: json['membersCount'] ?? 0,
     );
   }
 
@@ -63,5 +75,7 @@ class OrganizationModel {
         'website': website,
         'email': email,
         'location': location,
+        'industry': industry,
+        'phone': phone,
       };
 }

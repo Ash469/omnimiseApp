@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/education_model.dart';
 import '../../services/api_service.dart';
-import '../../utils/colors.dart';
-import '../../utils/text_styles.dart';
-import '../../screens/edit_education_screen.dart';
+import '../../widgets/forms/edit_education_screen.dart';
 import '../../widgets/common/proof_dialog.dart';
 
 class EducationCard extends StatefulWidget {

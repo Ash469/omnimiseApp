@@ -5,7 +5,7 @@ import '../models/org_membership_model.dart';
 import '../models/verification_request_model.dart';
 import '../services/organization_service.dart';
 import '../services/verification_service.dart';
-import 'user_provider.dart';
+import './auth_provider.dart';
 
 class OrganizationFormState {
   final int currentStep;
@@ -138,7 +138,6 @@ class OrganizationFormNotifier extends StateNotifier<OrganizationFormState> {
     switch (field) {
       case 'name':
         state = state.copyWith(name: value);
-        // Auto-generate URL from name
         final url = value
             .toString()
             .toLowerCase()
@@ -266,3 +265,13 @@ final organizationFormProvider =
     StateNotifierProvider<OrganizationFormNotifier, OrganizationFormState>(
   (ref) => OrganizationFormNotifier(),
 );
+
+final orgAnalyticsProvider =
+    FutureProvider.family<Map<String, dynamic>, String>((ref, orgId) async {
+  return OrganizationService().getAnalytics(orgId);
+});
+
+final orgFollowStatusProvider =
+    FutureProvider.family<Map<String, dynamic>, String>((ref, orgId) async {
+  return OrganizationService().getFollowStatus(orgId);
+});

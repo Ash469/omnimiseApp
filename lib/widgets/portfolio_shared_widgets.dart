@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/education_model.dart';
 import '../models/experience_model.dart';
 import '../models/project_model.dart';
 import '../models/user_model.dart';
+import '../providers/follow_provider.dart';
 
 class PortfolioSharedWidgets {
   static Widget buildCompactHeader(
@@ -245,6 +247,98 @@ class PortfolioSharedWidgets {
                   ),
                 ),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Widget buildFollowButtonOnly(
+      String userId,
+      bool isDarkMode,
+      WidgetRef ref,
+      ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: SizedBox(
+        width: double.infinity,
+        child: _FollowButton(
+          userId: userId,
+          isDarkMode: isDarkMode,
+          ref: ref,
+        ),
+      ),
+    );
+  }
+
+  static Widget buildCompactActionButtonsWithFollow(
+      VoidCallback onConnect,
+      VoidCallback onDocument,
+      String userId,
+      bool isDarkMode,
+      WidgetRef ref,
+      ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: isDarkMode ? const Color(0xFF2D2D2D) : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: isDarkMode ? [] : [
+                  BoxShadow(
+                    color: Colors.grey[300]!,
+                    offset: const Offset(6, 6),
+                    blurRadius: 12,
+                  ),
+                  const BoxShadow(
+                    color: Colors.white,
+                    offset: Offset(-6, -6),
+                    blurRadius: 12,
+                  ),
+                ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onConnect,
+                  borderRadius: BorderRadius.circular(20),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          size: 20,
+                          color: isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          "Connect",
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            color: isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          // Follow Button
+          Expanded(
+            child: _FollowButton(
+              userId: userId,
+              isDarkMode: isDarkMode,
+              ref: ref,
             ),
           ),
         ],
@@ -568,6 +662,116 @@ class PortfolioSharedWidgets {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FollowButton extends ConsumerWidget {
+  final String userId;
+  final bool isDarkMode;
+  final WidgetRef ref;
+
+  const _FollowButton({
+    required this.userId,
+    required this.isDarkMode,
+    required this.ref,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final followState = ref.watch(followProvider(
+      (targetId: userId, targetType: 'User'),
+    ));
+
+    return GestureDetector(
+      onTap: followState.isLoading
+          ? null
+          : () async {
+              try {
+                await ref
+                    .read(followProvider(
+                      (targetId: userId, targetType: 'User'),
+                    ).notifier)
+                    .toggleFollow();
+              } catch (e) {
+                print('Error toggling follow: $e');
+              }
+            },
+      child: Container(
+        decoration: BoxDecoration(
+          color: followState.isFollowing
+              ? (isDarkMode ? const Color(0xFF2D2D2D) : Colors.white)
+              : const Color(0xFF10B981),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: isDarkMode ? [] : [
+            BoxShadow(
+              color: followState.isFollowing
+                  ? Colors.grey[300]!
+                  : Colors.green[300]!,
+              offset: const Offset(6, 6),
+              blurRadius: 12,
+            ),
+            BoxShadow(
+              color: followState.isFollowing
+                  ? Colors.white
+                  : Colors.green[100]!,
+              offset: const Offset(-6, -6),
+              blurRadius: 12,
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Center(
+            child: followState.isLoading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation(
+                        followState.isFollowing
+                            ? (isDarkMode
+                                ? Colors.white
+                                : const Color(0xFF1A1A1A))
+                            : Colors.white,
+                      ),
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        followState.isFollowing
+                            ? Icons.check_circle
+                            : Icons.person_add_rounded,
+                        size: 20,
+                        color: followState.isFollowing
+                            ? (isDarkMode
+                                ? Colors.white
+                                : const Color(0xFF1A1A1A))
+                            : Colors.white,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        followState.isFollowing
+                            ? "Following"
+                            : "Follow",
+                        style: GoogleFonts.inter(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          color: followState.isFollowing
+                              ? (isDarkMode
+                                  ? Colors.white
+                                  : const Color(0xFF1A1A1A))
+                              : Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
       ),
     );
   }

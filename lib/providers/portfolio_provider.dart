@@ -24,7 +24,7 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
       final list = await _api.getPortfolioRoles();
       state = list;
     } catch (e) {
-      // print('Error fetching portfolios: $e');
+      print('Error fetching portfolios: $e');
     }
   }
 
@@ -50,8 +50,6 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
   Future<void> setDefaultPortfolio(String portfolioId) async {
     try {
       await _api.updateMe({'defaultRoleId': portfolioId});
-      // Optionally refresh user or just assume success if we want purely optimistic,
-      // but refreshing user is safer to sync UI
     } catch (e) {
       rethrow;
     }
@@ -164,7 +162,6 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
         rethrow;
       }
     } catch (e) {
-      // Revert on failure (reload from server)
       await fetchPortfolios();
       rethrow;
     }

@@ -62,7 +62,6 @@ class VerificationNotifier extends StateNotifier<VerificationState> {
     try {
       await _verificationService.updateVerificationRequest(id, 'approved',
           remarks: remarks);
-      // Refresh list after change
       await fetchRequests();
     } catch (e) {
       state = state.copyWith(error: e.toString());
@@ -73,7 +72,6 @@ class VerificationNotifier extends StateNotifier<VerificationState> {
     try {
       await _verificationService.updateVerificationRequest(id, 'rejected',
           remarks: remarks);
-      // Refresh list after change
       await fetchRequests();
     } catch (e) {
       state = state.copyWith(error: e.toString());
@@ -82,7 +80,6 @@ class VerificationNotifier extends StateNotifier<VerificationState> {
 
   Future<void> cancelOutgoingRequest(String id) async {
     try {
-      // Assuming rejection on outgoing also works or if we have a specific delete/cancel
       await _verificationService.updateVerificationRequest(id, 'rejected');
       await fetchRequests();
     } catch (e) {

@@ -42,6 +42,8 @@ class UserModel {
   final List<String> portfolioRoles;
   final SocialLinks? socialLinks;
   final DateTime createdAt;
+  final int followersCount;
+  final int followingCount;
 
   UserModel({
     required this.id,
@@ -55,11 +57,13 @@ class UserModel {
     this.portfolioRoles = const ['General'],
     this.socialLinks,
     required this.createdAt,
+    this.followersCount = 0,
+    this.followingCount = 0,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
-      id: json['_id'] ?? '',
+      id: json['_id'] ?? json['id'] ?? '',
       email: json['email'] ?? '',
       firebaseUid: json['firebaseUid'],
       username: json['username'] ?? '',
@@ -77,6 +81,8 @@ class UserModel {
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'])
           : DateTime.now(),
+      followersCount: json['followersCount'] ?? 0,
+      followingCount: json['followingCount'] ?? 0,
     );
   }
 
@@ -93,6 +99,8 @@ class UserModel {
       'portfolioRoles': portfolioRoles,
       'socialLinks': socialLinks?.toJson(),
       'createdAt': createdAt.toIso8601String(),
+      'followersCount': followersCount,
+      'followingCount': followingCount,
     };
   }
 
@@ -108,6 +116,8 @@ class UserModel {
     List<String>? portfolioRoles,
     SocialLinks? socialLinks,
     DateTime? createdAt,
+    int? followersCount,
+    int? followingCount,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -121,6 +131,8 @@ class UserModel {
       portfolioRoles: portfolioRoles ?? this.portfolioRoles,
       socialLinks: socialLinks ?? this.socialLinks,
       createdAt: createdAt ?? this.createdAt,
+      followersCount: followersCount ?? this.followersCount,
+      followingCount: followingCount ?? this.followingCount,
     );
   }
 }

@@ -10,6 +10,8 @@ class OrgMembershipModel {
   final String status;
   final DateTime joinedAt;
   final OrganizationModel? organization; // For populated requests
+  final String? title;
+  final String? createdBy;
 
   OrgMembershipModel({
     required this.id,
@@ -20,6 +22,8 @@ class OrgMembershipModel {
     required this.status,
     required this.joinedAt,
     this.organization,
+    this.title,
+    this.createdBy,
   });
 
   factory OrgMembershipModel.fromJson(Map<String, dynamic> json) {
@@ -42,6 +46,10 @@ class OrgMembershipModel {
       organization: json['organizationId'] is Map
           ? OrganizationModel.fromJson(json['organizationId'])
           : null,
+      title: json['title'],
+      createdBy: json['createdBy'] is Map
+          ? json['createdBy']['_id']
+          : (json['createdBy'] ?? ''),
     );
   }
 
@@ -51,6 +59,7 @@ class OrgMembershipModel {
       'userId': userId,
       'role': role,
       'status': status,
+      'title': title,
     };
   }
 }

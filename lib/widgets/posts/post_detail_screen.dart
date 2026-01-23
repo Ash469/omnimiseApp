@@ -1,4 +1,3 @@
-
 // Post Detail Screen (Instagram-like)
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -44,7 +43,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           return Stack(
             children: [
               Center(
-                  child: Image.network(post.imageUrl,
+                  child: Image.network(post.imageUrl ?? '',
                       fit: BoxFit.cover, width: double.infinity)),
               SafeArea(
                 child: Column(
@@ -70,7 +69,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                               onPressed: () {}),
                           IconButton(
                               icon:
-                              const Icon(Icons.close, color: Colors.white),
+                                  const Icon(Icons.close, color: Colors.white),
                               onPressed: () => Navigator.pop(context)),
                         ],
                       ),
@@ -86,7 +85,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(post.caption,
+                                Text(post.content,
                                     style: GoogleFonts.inter(
                                         color: Colors.white, fontSize: 14)),
                                 const SizedBox(height: 4),
@@ -110,7 +109,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                                         : Colors.white,
                                     size: 28),
                                 onPressed: () => setState(() =>
-                                _likedPosts[index] = !_likedPosts[index]),
+                                    _likedPosts[index] = !_likedPosts[index]),
                               ),
                               IconButton(
                                   icon: const Icon(Icons.chat_bubble_outline,

@@ -6,7 +6,6 @@ import 'portfolio_provider.dart';
 
 final educationListProvider =
     StateNotifierProvider<EducationListNotifier, List<EducationModel>>((ref) {
-  // Reset or re-fetch when auth changes
   final user = ref.watch(authProvider);
   final notifier = EducationListNotifier(ref);
   if (user != null) {
@@ -26,15 +25,12 @@ class EducationListNotifier extends StateNotifier<List<EducationModel>> {
       final list = await _api.getEducations();
       state = list;
     } catch (e) {
-      // Handle error (maybe log or set empty)
       print('Error fetching educations: $e');
     }
   }
 
   Future<EducationModel> addEducation(EducationModel education) async {
     try {
-      // Backend generates ID, so we send the data (excluding ID if new, but model has ID required)
-      // We pass the fields.
       final newEdu = await _api.addEducation(education.toJson());
       state = [...state, newEdu];
       ref.read(portfolioListProvider.notifier).fetchPortfolios();

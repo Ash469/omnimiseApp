@@ -15,6 +15,15 @@ class UserService {
     }
   }
 
+  Future<UserModel?> getUserById(String idOrUsername) async {
+    try {
+      final response = await _dio.get('users/$idOrUsername');
+      return UserModel.fromJson(response.data);
+    } catch (e) {
+      return null;
+    }
+  }
+
   Future<UserModel> updateMe(Map<String, dynamic> data) async {
     try {
       final response = await _dio.patch('users/me', data: data);
@@ -47,6 +56,56 @@ class UserService {
       return list.map((e) => UserModel.fromJson(e)).toList();
     } catch (e) {
       print('Search Users Error: $e');
+      return [];
+    }
+  }
+
+  Future<List<UserModel>> getFollowers(String userId) async {
+    try {
+      final response = await _dio.get('/users/$userId/followers');
+      print('Followers Response: ${response.data}');
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        final list = data is List ? data : (data['followers'] ?? []);
+
+        return (list as List)
+            .map((json) {
+              // Extract the nested followerId object
+              final userData = json is Map ? (json['followerId'] ?? json) : json;
+              print('Follower User Data: $userData');
+              return UserModel.fromJson(userData as Map<String, dynamic>);
+            })
+            .toList();
+      }
+      return [];
+    } catch (e) {
+      print('Error fetching followers: $e');
+      return [];
+    }
+  }
+
+  Future<List<UserModel>> getFollowing(String userId) async {
+    try {
+      final response = await _dio.get('/users/$userId/following');
+      print('Following Response: ${response.data}');
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        final list = data is List ? data : (data['following'] ?? []);
+
+        return (list as List)
+            .map((json) {
+              // Extract the nested followingId object
+              final userData = json is Map ? (json['followingId'] ?? json) : json;
+              print('Following User Data: $userData');
+              return UserModel.fromJson(userData as Map<String, dynamic>);
+            })
+            .toList();
+      }
+      return [];
+    } catch (e) {
+      print('Error fetching following: $e');
       return [];
     }
   }

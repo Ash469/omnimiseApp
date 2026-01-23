@@ -64,19 +64,19 @@ class _ProjectCardState extends State<ProjectCard> {
           borderRadius: BorderRadius.circular(24),
           boxShadow: isActive
               ? [
-            BoxShadow(
-              color: const Color(0xFFFF6B9D).withOpacity(0.3),
-              blurRadius: 25,
-              offset: const Offset(0, 12),
-            ),
-          ]
+                  BoxShadow(
+                    color: const Color(0xFFFF6B9D).withOpacity(0.3),
+                    blurRadius: 25,
+                    offset: const Offset(0, 12),
+                  ),
+                ]
               : [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
-            ),
-          ],
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 12,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),
@@ -111,18 +111,41 @@ class _ProjectCardState extends State<ProjectCard> {
                         ),
                       ),
                       child: Center(
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: const Icon(
-                            Icons.rocket_launch_rounded,
-                            size: 48,
-                            color: Colors.white,
-                          ),
-                        ),
+                        child: (widget.project.media.isNotEmpty ||
+                                widget.project.image != null)
+                            ? Image.network(
+                                widget.project.media.isNotEmpty
+                                    ? widget.project.media[0]
+                                    : widget.project.image!,
+                                width: double.infinity,
+                                height: double.infinity,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.2),
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: const Icon(
+                                    Icons.rocket_launch_rounded,
+                                    size: 48,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              )
+                            : Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.2),
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: const Icon(
+                                  Icons.rocket_launch_rounded,
+                                  size: 48,
+                                  color: Colors.white,
+                                ),
+                              ),
                       ),
                     ),
 
@@ -131,76 +154,76 @@ class _ProjectCardState extends State<ProjectCard> {
                       top: 12,
                       left: 12,
                       child: (widget.project.verificationStatus.toLowerCase() ==
-                          'approved' ||
-                          widget.project.verificationStatus.toLowerCase() ==
-                              'verified')
+                                  'approved' ||
+                              widget.project.verificationStatus.toLowerCase() ==
+                                  'verified')
                           ? GestureDetector(
-                        onTap: () {
-                          showDialog(
-                            context: context,
-                            builder: (context) => ProofDialog(
-                              itemId: widget.project.id,
-                            ),
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [
-                                Color(0xFFFFFFFF),
-                                Color(0xFFF5F5F5),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
+                              onTap: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (context) => ProofDialog(
+                                    itemId: widget.project.id,
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Color(0xFFFFFFFF),
+                                      Color(0xFFF5F5F5),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(20),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.verified,
+                                      size: 14,
+                                      color: Color(0xFFFF6B9D),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'VERIFIED',
+                                      style: GoogleFonts.inter(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: const Color(0xFFFF6B9D),
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.verified,
-                                size: 14,
-                                color: Color(0xFFFF6B9D),
+                            )
+                          : Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.9),
+                                borderRadius: BorderRadius.circular(20),
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'VERIFIED',
+                              child: Text(
+                                widget.project.verificationStatus.toUpperCase(),
                                 style: GoogleFonts.inter(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  color: const Color(0xFFFF6B9D),
+                                  color: Colors.grey.shade700,
                                   letterSpacing: 0.5,
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                      )
-                          : Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.9),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          widget.project.verificationStatus.toUpperCase(),
-                          style: GoogleFonts.inter(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.grey.shade700,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
+                            ),
                     ),
 
                     // Action Icons
@@ -213,7 +236,7 @@ class _ProjectCardState extends State<ProjectCard> {
                           // Visibility Toggle
                           GestureDetector(
                             onTap: widget.onVisibilityToggle ??
-                                    () async {
+                                () async {
                                   setState(() => isVisible = !isVisible);
                                   try {
                                     await ApiService().updateProject(
@@ -222,7 +245,8 @@ class _ProjectCardState extends State<ProjectCard> {
                                   } catch (e) {
                                     setState(() => isVisible = !isVisible);
                                     if (mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
                                         SnackBar(
                                             content: Text(
                                                 'Failed to update visibility: $e')),
@@ -358,7 +382,6 @@ class _ProjectCardState extends State<ProjectCard> {
       ),
     );
   }
-
 
   // @override
   // Widget build(BuildContext context) {
@@ -566,8 +589,4 @@ class _ProjectCardState extends State<ProjectCard> {
   //     ),
   //   );
   // }
-
-
 }
-
-

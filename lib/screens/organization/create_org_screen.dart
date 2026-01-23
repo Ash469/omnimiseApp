@@ -32,6 +32,7 @@ class _CreateOrgFormScreenState extends ConsumerState<CreateOrgFormScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             _Header(

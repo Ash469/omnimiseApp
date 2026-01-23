@@ -8,6 +8,7 @@ class PostService {
   Future<PostModel> createPost({
     required String content,
     List<String>? media,
+    List<String>? tags,
     String? orgId,
   }) async {
     try {
@@ -16,6 +17,7 @@ class PostService {
         data: {
           'content': content,
           if (media != null && media.isNotEmpty) 'media': media,
+          if (tags != null && tags.isNotEmpty) 'tags': tags,
           if (orgId != null) 'orgId': orgId,
         },
       );

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -6,6 +7,7 @@ import '../../providers/auth_provider.dart';
 import '../../models/education_model.dart';
 import '../../models/user_model.dart';
 import '../../services/api_service.dart';
+import '../../services/upload_service.dart';
 import '../../utils/validators.dart';
 import '../documents_upload.dart';
 import 'form_components.dart';
@@ -40,6 +42,7 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
   String? _endYear;
   int _selectedVerificationTab = 0;
   UserModel? _selectedVerifierUser;
+  File? _selectedDocument;
   bool _isLoading = false;
 
   @override
@@ -68,32 +71,50 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
       return;
     }
 
+    if (_selectedDocument == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text(
+                'Please upload a supporting document (Diploma/Transcript)')),
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
 
-    final education = EducationModel(
-      id: const Uuid().v4(),
-      userId: user.id,
-      school: _schoolController.text,
-      degree: _degreeController.text.isNotEmpty ? _degreeController.text : null,
-      fieldOfStudy:
-          _fieldController.text.isNotEmpty ? _fieldController.text : null,
-      grade: _gradeController.text.isNotEmpty ? _gradeController.text : null,
-      startMonth: _startMonth,
-      startYear: _startYear,
-      endMonth: _endMonth,
-      endYear: _endYear,
-      activities: _activitiesController.text.isNotEmpty
-          ? _activitiesController.text
-          : null,
-      description: _descriptionController.text.isNotEmpty
-          ? _descriptionController.text
-          : null,
-      skills: [],
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-    );
-
     try {
+      // First, upload the document
+      final mediaUrl = await UploadService().uploadFile(_selectedDocument!);
+      if (mediaUrl.isEmpty) {
+        throw Exception('Failed to upload document');
+      }
+
+      final education = EducationModel(
+        id: const Uuid().v4(),
+        userId: user.id,
+        school: _schoolController.text,
+        degree:
+            _degreeController.text.isNotEmpty ? _degreeController.text : null,
+        fieldOfStudy:
+            _fieldController.text.isNotEmpty ? _fieldController.text : null,
+        grade: _gradeController.text.isNotEmpty ? _gradeController.text : null,
+        startMonth: _startMonth,
+        startYear: _startYear,
+        endMonth: _endMonth,
+        endYear: _endYear,
+        activities: _activitiesController.text.isNotEmpty
+            ? _activitiesController.text
+            : null,
+        description: _descriptionController.text.isNotEmpty
+            ? _descriptionController.text
+            : null,
+        media: [mediaUrl],
+        logo: mediaUrl,
+        skills: [],
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+
       final savedEdu = await ref
           .read(educationListProvider.notifier)
           .addEducation(education);
@@ -105,6 +126,7 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
           'itemType': 'education',
           'verifierId': _selectedVerifierUser!.id,
           'message': 'Please verify my education at ${_schoolController.text}',
+          'documentUrl': mediaUrl,
         });
       } else if (_selectedVerificationTab == 1 &&
           _verifierEmailController.text.isNotEmpty) {
@@ -114,6 +136,7 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
           'verifierName': _verifierNameController.text,
           'verifierEmail': _verifierEmailController.text,
           'message': 'Please verify my education at ${_schoolController.text}',
+          'documentUrl': mediaUrl,
         });
       }
 
@@ -238,10 +261,12 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
         const SizedBox(height: 30),
 
         // Documents
-        const AuroraSection(
+        AuroraSection(
           title: 'Documents',
           icon: Icons.upload_file_rounded,
-          child: DocumentUpload(),
+          child: DocumentUpload(
+            onFileSelected: (file) => setState(() => _selectedDocument = file),
+          ),
         ),
       ],
     );

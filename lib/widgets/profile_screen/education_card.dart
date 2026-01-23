@@ -53,13 +53,13 @@ class _EducationCardState extends State<EducationCard> {
         decoration: BoxDecoration(
           gradient: isActive
               ? LinearGradient(
-            colors: [
-              const Color(0xFFF3E5F5),
-              const Color(0xFFE1BEE7),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          )
+                  colors: [
+                    const Color(0xFFF3E5F5),
+                    const Color(0xFFE1BEE7),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
               : null,
           color: isActive ? null : Colors.white.withOpacity(0.5),
           borderRadius: BorderRadius.circular(20),
@@ -71,19 +71,19 @@ class _EducationCardState extends State<EducationCard> {
           ),
           boxShadow: isActive
               ? [
-            BoxShadow(
-              color: const Color(0xFF9D50BB).withOpacity(0.2),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ]
+                  BoxShadow(
+                    color: const Color(0xFF9D50BB).withOpacity(0.2),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ]
               : [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.03),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.03),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20),
@@ -119,31 +119,53 @@ class _EducationCardState extends State<EducationCard> {
                         gradient: LinearGradient(
                           colors: isActive
                               ? [
-                            const Color(0xFF9D50BB),
-                            const Color(0xFF6E48AA),
-                          ]
+                                  const Color(0xFF9D50BB),
+                                  const Color(0xFF6E48AA),
+                                ]
                               : [
-                            Colors.grey.shade200,
-                            Colors.grey.shade300,
-                          ],
+                                  Colors.grey.shade200,
+                                  Colors.grey.shade300,
+                                ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: isActive
                             ? [
-                          BoxShadow(
-                            color: const Color(0xFF9D50BB).withOpacity(0.3),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ]
+                                BoxShadow(
+                                  color:
+                                      const Color(0xFF9D50BB).withOpacity(0.3),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ]
                             : [],
                       ),
-                      child: Icon(
-                        Icons.school_rounded,
-                        size: 28,
-                        color: isActive ? Colors.white : Colors.grey.shade600,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: (widget.education.media.isNotEmpty ||
+                                widget.education.logo != null)
+                            ? Image.network(
+                                widget.education.media.isNotEmpty
+                                    ? widget.education.media[0]
+                                    : widget.education.logo!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Icon(
+                                  Icons.school_rounded,
+                                  size: 28,
+                                  color: isActive
+                                      ? Colors.white
+                                      : Colors.grey.shade600,
+                                ),
+                              )
+                            : Icon(
+                                Icons.school_rounded,
+                                size: 28,
+                                color: isActive
+                                    ? Colors.white
+                                    : Colors.grey.shade600,
+                              ),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -191,9 +213,11 @@ class _EducationCardState extends State<EducationCard> {
                           ],
 
                           // Verification Badge
-                          if (widget.education.verificationStatus.toLowerCase() ==
-                              'approved' ||
-                              widget.education.verificationStatus.toLowerCase() ==
+                          if (widget.education.verificationStatus
+                                      .toLowerCase() ==
+                                  'approved' ||
+                              widget.education.verificationStatus
+                                      .toLowerCase() ==
                                   'verified')
                             GestureDetector(
                               onTap: () {
@@ -217,8 +241,8 @@ class _EducationCardState extends State<EducationCard> {
                                   borderRadius: BorderRadius.circular(20),
                                   boxShadow: [
                                     BoxShadow(
-                                      color:
-                                      const Color(0xFF9D50BB).withOpacity(0.3),
+                                      color: const Color(0xFF9D50BB)
+                                          .withOpacity(0.3),
                                       blurRadius: 8,
                                       offset: const Offset(0, 2),
                                     ),
@@ -255,7 +279,8 @@ class _EducationCardState extends State<EducationCard> {
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
-                                widget.education.verificationStatus.toUpperCase(),
+                                widget.education.verificationStatus
+                                    .toUpperCase(),
                                 style: GoogleFonts.inter(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w700,
@@ -280,11 +305,12 @@ class _EducationCardState extends State<EducationCard> {
                     // Visibility Toggle
                     GestureDetector(
                       onTap: widget.onVisibilityToggle ??
-                              () async {
+                          () async {
                             setState(() => isVisible = !isVisible);
                             try {
                               await ApiService().updateEducation(
-                                  widget.education.id, {'isVisible': isVisible});
+                                  widget.education.id,
+                                  {'isVisible': isVisible});
                             } catch (e) {
                               setState(() => isVisible = !isVisible);
                               if (mounted) {
@@ -323,8 +349,8 @@ class _EducationCardState extends State<EducationCard> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) =>
-                                EditEducationScreen(education: widget.education),
+                            builder: (_) => EditEducationScreen(
+                                education: widget.education),
                           ),
                         );
                       },
@@ -350,8 +376,6 @@ class _EducationCardState extends State<EducationCard> {
       ),
     );
   }
-
-
 
   // @override
   // Widget build(BuildContext context) {
@@ -557,6 +581,4 @@ class _EducationCardState extends State<EducationCard> {
   //     ),
   //   );
   // }
-
-
 }

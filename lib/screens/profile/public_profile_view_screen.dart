@@ -21,6 +21,7 @@ import '../../services/follow_service.dart';
 import '../../widgets/posts/full_screen_image_viewer.dart';
 import '../../widgets/public_profile/view_toggle.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/common/custom_app_bar.dart';
 
 final List<String> _dummySkills = [
   'Flutter',
@@ -70,18 +71,11 @@ class _PublicProfileViewScreenState
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildTopBar(ref.watch(currentUserProvider)?.username ?? 'User'),
-            // Note: Ideally pass displayUser.username here, but for now retrieving from ref inside build
-            Expanded(
-              // ...
-              child: _buildBody(context),
-            ),
-          ],
-        ),
+      appBar: CustomAppBar(
+        title: user.username,
+        showBackButton: true,
       ),
+      body: _buildBody(context),
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: _currentIndex,
         onTap: (index) {
@@ -116,7 +110,7 @@ class _PublicProfileViewScreenState
 
     UserModel? displayUser;
     if (isViewingOther) {
-      final userAsync = ref.watch(userByIdProvider(targetUserId!));
+      final userAsync = ref.watch(userByIdProvider(targetUserId));
       if (userAsync.isLoading)
         return const Center(child: CircularProgressIndicator());
       displayUser = userAsync.value;
@@ -134,13 +128,7 @@ class _PublicProfileViewScreenState
     return SingleChildScrollView(
       child: Column(
         children: [
-          const SizedBox(height: 2),
-          _buildTopBar(displayUser
-              .username), // Actually calling it here in body? No, should be in parent Column.
-          // Wait, the build method structure above was slightly off.
-          // Correct structure:
-          // Scaffold -> body: SafeArea -> Column -> [ _buildTopBar, Expanded(Child) ]
-
+          const SizedBox(height: 10),
           _buildProfileCard(
               context, displayUser, !isViewingOther, isViewingOther),
           const SizedBox(height: 8),
@@ -157,42 +145,6 @@ class _PublicProfileViewScreenState
           const SizedBox(height: 16),
           _buildTabContent(educations, experiences, projects),
           const SizedBox(height: 60),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTopBar(String username) {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Text(username,
-                  style: GoogleFonts.inter(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary)),
-              const SizedBox(width: 1),
-              const Icon(Icons.check_circle,
-                  color: AppColors.primary, size: 20),
-            ],
-          ),
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                    color: AppColors.textPrimary,
-                    borderRadius: BorderRadius.circular(5)),
-                child: const Icon(Icons.add, color: Colors.white, size: 20),
-              ),
-              const SizedBox(width: 10),
-              const Icon(Icons.menu, color: AppColors.textPrimary, size: 28),
-            ],
-          ),
         ],
       ),
     );
@@ -561,10 +513,23 @@ class _PublicProfileViewScreenState
               color: AppColors.lightGreen,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(
-              Icons.work_outline,
-              color: AppColors.primary,
-              size: 24,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: (exp.media.isNotEmpty || exp.logo != null)
+                  ? Image.network(
+                      exp.media.isNotEmpty ? exp.media[0] : exp.logo!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.work_outline,
+                        color: AppColors.primary,
+                        size: 24,
+                      ),
+                    )
+                  : const Icon(
+                      Icons.work_outline,
+                      color: AppColors.primary,
+                      size: 24,
+                    ),
             ),
           ),
           const SizedBox(width: 12),
@@ -704,10 +669,25 @@ class _PublicProfileViewScreenState
                   color: AppColors.lightGreen,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
-                  Icons.code,
-                  color: AppColors.primary,
-                  size: 24,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: (project.media.isNotEmpty || project.image != null)
+                      ? Image.network(
+                          project.media.isNotEmpty
+                              ? project.media[0]
+                              : project.image!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const Icon(
+                            Icons.code,
+                            color: AppColors.primary,
+                            size: 24,
+                          ),
+                        )
+                      : const Icon(
+                          Icons.code,
+                          color: AppColors.primary,
+                          size: 24,
+                        ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -851,10 +831,23 @@ class _PublicProfileViewScreenState
               color: AppColors.lightGreen,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(
-              Icons.school,
-              color: AppColors.primary,
-              size: 24,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: (edu.media.isNotEmpty || edu.logo != null)
+                  ? Image.network(
+                      edu.media.isNotEmpty ? edu.media[0] : edu.logo!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.school,
+                        color: AppColors.primary,
+                        size: 24,
+                      ),
+                    )
+                  : const Icon(
+                      Icons.school,
+                      color: AppColors.primary,
+                      size: 24,
+                    ),
             ),
           ),
           const SizedBox(width: 12),
@@ -1003,6 +996,18 @@ class _PublicProfileViewScreenState
       return;
     }
 
+    final currentUser = ref.read(currentUserProvider);
+    final targetUserId = widget.userId;
+    final isViewingOther =
+        targetUserId != null && targetUserId != currentUser?.id;
+
+    UserModel? displayUser;
+    if (isViewingOther) {
+      displayUser = ref.read(userByIdProvider(targetUserId!)).value;
+    } else {
+      displayUser = currentUser;
+    }
+
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -1010,6 +1015,8 @@ class _PublicProfileViewScreenState
           category: category,
           items: items,
           categoryIcon: categoryIcon,
+          userName: displayUser?.name ?? 'User',
+          userAvatar: displayUser?.avatarUrl,
         ),
       ),
     );

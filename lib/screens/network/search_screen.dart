@@ -99,7 +99,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 20),
             _buildSearchBar(isDark, cardColor),
             const SizedBox(height: 20),
             _buildResultsCount(isDark),

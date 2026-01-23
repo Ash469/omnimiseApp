@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_neumorphic_plus/flutter_neumorphic.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../utils/colors.dart';
+import '../../utils/animation_constants.dart';
 
-class CustomBottomNavBar extends StatelessWidget {
+class CustomBottomNavBar extends StatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
@@ -13,43 +15,74 @@ class CustomBottomNavBar extends StatelessWidget {
   });
 
   @override
+  State<CustomBottomNavBar> createState() => _CustomBottomNavBarState();
+}
+
+class _CustomBottomNavBarState extends State<CustomBottomNavBar>
+    with TickerProviderStateMixin {
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Container(
-      height: 75,
+      height: 85,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Neumorphic(
-        style: NeumorphicStyle(
-          depth: 8,
-          intensity: 0.65,
-          surfaceIntensity: 0.15,
-          boxShape: NeumorphicBoxShape.roundRect(BorderRadius.circular(30)),
-          color: const Color(0xFFE8EBF0),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.white,
+              AppColors.cardGradientOverlay[1],
+            ],
+          ),
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withOpacity(0.1),
+              blurRadius: 20,
+              offset: const Offset(0, -4),
+              spreadRadius: 0,
+            ),
+          ],
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNavItem(
+              _NavItem(
                 icon: Icons.home_rounded,
                 label: 'Home',
                 index: 0,
+                currentIndex: widget.currentIndex,
+                onTap: widget.onTap,
               ),
-              _buildNavItem(
+              _NavItem(
                 icon: Icons.verified_user_rounded,
                 label: 'Verify',
                 index: 1,
+                currentIndex: widget.currentIndex,
+                onTap: widget.onTap,
               ),
-              _buildCenterButton(),
-              _buildNavItem(
+              _CenterButton(onTap: () => widget.onTap(4)),
+              _NavItem(
                 icon: Icons.person_rounded,
                 label: 'Portfolio',
                 index: 2,
+                currentIndex: widget.currentIndex,
+                onTap: widget.onTap,
               ),
-              _buildNavItem(
+              _NavItem(
                 icon: Icons.settings_rounded,
                 label: 'Profile',
                 index: 3,
+                currentIndex: widget.currentIndex,
+                onTap: widget.onTap,
               ),
             ],
           ),
@@ -57,44 +90,116 @@ class CustomBottomNavBar extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildNavItem({
-    required IconData icon,
-    required String label,
-    required int index,
-  }) {
-    final isActive = currentIndex == index;
-    final activeColor = const Color(0xFF4CAF50);
-    final inactiveColor = Colors.grey.shade400;
+class _NavItem extends StatefulWidget {
+  final IconData icon;
+  final String label;
+  final int index;
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.index,
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  @override
+  State<_NavItem> createState() => _NavItemState();
+}
+
+class _NavItemState extends State<_NavItem>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _iconScaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: AnimationConstants.fast,
+      vsync: this,
+    );
+
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.9,
+    ).animate(CurvedAnimation(
+      parent: _controller,
+      curve: AnimationConstants.quickBounce,
+    ));
+
+    _iconScaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 1.2,
+    ).animate(CurvedAnimation(
+      parent: _controller,
+      curve: AnimationConstants.bounceIn,
+    ));
+  }
+
+  @override
+  void didUpdateWidget(_NavItem oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.currentIndex == widget.index &&
+        oldWidget.currentIndex != widget.index) {
+      _controller.forward().then((_) => _controller.reverse());
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = widget.currentIndex == widget.index;
 
     return GestureDetector(
-      onTap: () => onTap(index),
-      child: Neumorphic(
-        style: NeumorphicStyle(
-          depth: isActive ? -4 : 0,
-          intensity: 0.6,
-          surfaceIntensity: 0.15,
-          boxShape: NeumorphicBoxShape.roundRect(BorderRadius.circular(20)),
-          color: const Color(0xFFE8EBF0),
-        ),
-        child: Container(
+      onTap: () => widget.onTap(widget.index),
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: AnimatedContainer(
+          duration: AnimationConstants.normal,
+          curve: AnimationConstants.smoothBounce,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            gradient: isActive
+                ? LinearGradient(
+                    colors: [
+                      AppColors.primary.withOpacity(0.15),
+                      AppColors.primary.withOpacity(0.05),
+                    ],
+                  )
+                : null,
+            borderRadius: BorderRadius.circular(20),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                size: 22,
-                color: isActive ? activeColor : inactiveColor,
+              ScaleTransition(
+                scale: _iconScaleAnimation,
+                child: Icon(
+                  widget.icon,
+                  size: 22,
+                  color: isActive ? AppColors.primary : Colors.grey.shade400,
+                ),
               ),
               const SizedBox(height: 2),
-              Text(
-                label,
+              AnimatedDefaultTextStyle(
+                duration: AnimationConstants.fast,
                 style: GoogleFonts.inter(
                   fontSize: 10,
-                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                  color: isActive ? activeColor : inactiveColor,
+                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                  color: isActive ? AppColors.primary : Colors.grey.shade400,
                 ),
+                child: Text(widget.label),
               ),
             ],
           ),
@@ -102,36 +207,101 @@ class CustomBottomNavBar extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildCenterButton() {
+class _CenterButton extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const _CenterButton({required this.onTap});
+
+  @override
+  State<_CenterButton> createState() => _CenterButtonState();
+}
+
+class _CenterButtonState extends State<_CenterButton>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _rotationAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: AnimationConstants.fast,
+      vsync: this,
+    );
+
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.85,
+    ).animate(CurvedAnimation(
+      parent: _controller,
+      curve: AnimationConstants.quickBounce,
+    ));
+
+    _rotationAnimation = Tween<double>(
+      begin: 0.0,
+      end: 0.125, // 45 degrees
+    ).animate(CurvedAnimation(
+      parent: _controller,
+      curve: AnimationConstants.smoothEase,
+    ));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _handleTapDown(TapDownDetails details) {
+    _controller.forward();
+  }
+
+  void _handleTapUp(TapUpDetails details) {
+    _controller.reverse();
+    widget.onTap();
+  }
+
+  void _handleTapCancel() {
+    _controller.reverse();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => onTap(4), // Special index for add button
-      child: Neumorphic(
-        style: NeumorphicStyle(
-          depth: 6,
-          intensity: 0.7,
-          surfaceIntensity: 0.2,
-          boxShape: const NeumorphicBoxShape.circle(),
-          color: const Color(0xFF4CAF50).withOpacity(0.2),
-        ),
-        child: Container(
-          width: 50,
-          height: 50,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(
-              colors: [
-                const Color(0xFF4CAF50).withOpacity(0.3),
-                const Color(0xFF4CAF50).withOpacity(0.15),
+      onTapDown: _handleTapDown,
+      onTapUp: _handleTapUp,
+      onTapCancel: _handleTapCancel,
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: RotationTransition(
+          turns: _rotationAnimation,
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: AppColors.animatedGradient1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withOpacity(0.4),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                  spreadRadius: 0,
+                ),
               ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
             ),
-          ),
-          child: const Icon(
-            Icons.add_rounded,
-            size: 28,
-            color: Color(0xFF4CAF50),
+            child: const Icon(
+              Icons.add_rounded,
+              size: 28,
+              color: Colors.white,
+            ),
           ),
         ),
       ),

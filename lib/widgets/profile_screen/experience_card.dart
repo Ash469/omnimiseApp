@@ -49,10 +49,7 @@ class _ExperienceCardState extends State<ExperienceCard> {
     return '$startYear — $endYear';
   }
 
-
-  // Update the build method in your ExperienceCard widget
-// Replace the entire Container widget with this:
-
+  @override
   Widget build(BuildContext context) {
     final bool isActive = widget.isInPortfolio ?? isVisible;
 
@@ -60,17 +57,17 @@ class _ExperienceCardState extends State<ExperienceCard> {
       onTap: widget.onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
-        margin: const EdgeInsets.only(bottom: 12),
+        // margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
           gradient: isActive
-              ? LinearGradient(
-            colors: [
-              const Color(0xFFF0FDFA),
-              const Color(0xFFE6FAF5),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          )
+              ? const LinearGradient(
+                  colors: [
+                    Color(0xFFF0FDFA),
+                    Color(0xFFE6FAF5),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
               : null,
           color: isActive ? null : Colors.white.withOpacity(0.5),
           borderRadius: BorderRadius.circular(20),
@@ -82,19 +79,19 @@ class _ExperienceCardState extends State<ExperienceCard> {
           ),
           boxShadow: isActive
               ? [
-            BoxShadow(
-              color: const Color(0xFF00E676).withOpacity(0.2),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ]
+                  BoxShadow(
+                    color: const Color(0xFF00E676).withOpacity(0.2),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ]
               : [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.03),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.03),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20),
@@ -118,7 +115,7 @@ class _ExperienceCardState extends State<ExperienceCard> {
                 ),
 
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(10),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -127,15 +124,10 @@ class _ExperienceCardState extends State<ExperienceCard> {
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: isActive
-                              ? [
-                            const Color(0xFF00E676),
-                            const Color(0xFF00D9FF),
-                          ]
-                              : [
-                            Colors.grey.shade200,
-                            Colors.grey.shade300,
+                        gradient: const LinearGradient(
+                          colors: [
+                            Color(0xFF00E676),
+                            Color(0xFF00D9FF),
                           ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -143,18 +135,40 @@ class _ExperienceCardState extends State<ExperienceCard> {
                         borderRadius: BorderRadius.circular(14),
                         boxShadow: isActive
                             ? [
-                          BoxShadow(
-                            color: const Color(0xFF00E676).withOpacity(0.3),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ]
+                                BoxShadow(
+                                  color:
+                                      const Color(0xFF00E676).withOpacity(0.3),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ]
                             : [],
                       ),
-                      child: Icon(
-                        Icons.business_center_rounded,
-                        size: 24,
-                        color: isActive ? Colors.white : Colors.grey.shade600,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: (widget.experience.media.isNotEmpty ||
+                                widget.experience.logo != null)
+                            ? Image.network(
+                                widget.experience.media.isNotEmpty
+                                    ? widget.experience.media[0]
+                                    : widget.experience.logo!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Icon(
+                                  Icons.business_center_rounded,
+                                  size: 24,
+                                  color: isActive
+                                      ? Colors.white
+                                      : Colors.grey.shade600,
+                                ),
+                              )
+                            : Icon(
+                                Icons.business_center_rounded,
+                                size: 24,
+                                color: isActive
+                                    ? Colors.white
+                                    : Colors.grey.shade600,
+                              ),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -183,8 +197,12 @@ class _ExperienceCardState extends State<ExperienceCard> {
                           const SizedBox(height: 6),
 
                           // Verification Badge
-                          if (widget.experience.verificationStatus.toLowerCase() == 'approved' ||
-                              widget.experience.verificationStatus.toLowerCase() == 'verified')
+                          if (widget.experience.verificationStatus
+                                      .toLowerCase() ==
+                                  'approved' ||
+                              widget.experience.verificationStatus
+                                      .toLowerCase() ==
+                                  'verified')
                             GestureDetector(
                               onTap: () {
                                 showDialog(
@@ -207,7 +225,8 @@ class _ExperienceCardState extends State<ExperienceCard> {
                                   borderRadius: BorderRadius.circular(20),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFF00E676).withOpacity(0.3),
+                                      color: const Color(0xFF00E676)
+                                          .withOpacity(0.3),
                                       blurRadius: 8,
                                       offset: const Offset(0, 2),
                                     ),
@@ -244,7 +263,8 @@ class _ExperienceCardState extends State<ExperienceCard> {
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
-                                widget.experience.verificationStatus.toUpperCase(),
+                                widget.experience.verificationStatus
+                                    .toUpperCase(),
                                 style: GoogleFonts.inter(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w700,
@@ -307,11 +327,12 @@ class _ExperienceCardState extends State<ExperienceCard> {
                     // Visibility Toggle
                     GestureDetector(
                       onTap: widget.onVisibilityToggle ??
-                              () async {
+                          () async {
                             setState(() => isVisible = !isVisible);
                             try {
                               await ApiService().updateExperience(
-                                  widget.experience.id, {'isVisible': isVisible});
+                                  widget.experience.id,
+                                  {'isVisible': isVisible});
                             } catch (e) {
                               setState(() => isVisible = !isVisible);
                               if (mounted) {
@@ -377,8 +398,6 @@ class _ExperienceCardState extends State<ExperienceCard> {
       ),
     );
   }
-
-
 
   // @override
   // Widget build(BuildContext context) {
@@ -611,7 +630,4 @@ class _ExperienceCardState extends State<ExperienceCard> {
   //     ),
   //   );
   // }
-
-
-
 }

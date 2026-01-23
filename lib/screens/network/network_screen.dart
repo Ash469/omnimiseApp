@@ -86,8 +86,8 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  _buildUserList(followers, isDarkMode),
-                  _buildUserList(following, isDarkMode),
+                  _buildUserList(ref, followers, isDarkMode, user.id, true),
+                  _buildUserList(ref, following, isDarkMode, user.id, false),
                 ],
               ),
             ),
@@ -98,61 +98,85 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
   }
 
   Widget _buildUserList(
+    WidgetRef ref,
     AsyncValue<List<UserModel>> userList,
     bool isDarkMode,
+    String userId,
+    bool isFollowers,
   ) {
-    return userList.when(
-      data: (users) {
-        if (users.isEmpty) {
-          return Center(
-            child: Text(
-              'No users yet',
-              style: GoogleFonts.inter(
-                color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
-              ),
-            ),
-          );
+    return RefreshIndicator(
+      onRefresh: () async {
+        if (isFollowers) {
+          ref.invalidate(followersListProvider(userId));
+        } else {
+          ref.invalidate(followingListProvider(userId));
         }
-        return ListView.builder(
-          itemCount: users.length,
-          itemBuilder: (context, index) {
-            final userItem = users[index];
-            return ListTile(
-              leading: CircleAvatar(
-                backgroundImage:
-                    userItem.avatarUrl != null && userItem.avatarUrl!.isNotEmpty
-                        ? NetworkImage(userItem.avatarUrl!)
-                        : null,
-                child: userItem.avatarUrl == null || userItem.avatarUrl!.isEmpty
-                    ? Text(
-                        userItem.name.isNotEmpty
-                            ? userItem.name[0].toUpperCase()
-                            : '?',
-                        style: const TextStyle(color: Colors.white),
-                      )
-                    : null,
-              ),
-              title: Text(userItem.name.isNotEmpty ? userItem.name : 'Unknown'),
-              subtitle: Text(userItem.email ?? 'No email'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        PublicPortfolioScreen(username: userItem.username),
+      },
+      child: userList.when(
+        data: (users) {
+          if (users.isEmpty) {
+            return ListView(
+              children: [
+                SizedBox(height: MediaQuery.of(context).size.height * 0.3),
+                Center(
+                  child: Text(
+                    'No users yet',
+                    style: GoogleFonts.inter(
+                      color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                    ),
                   ),
-                );
-              },
+                ),
+              ],
             );
-          },
-        );
-      },
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) {
-        return Center(
-          child: Text('Error: $error'),
-        );
-      },
+          }
+          return ListView.builder(
+            itemCount: users.length,
+            itemBuilder: (context, index) {
+              final userItem = users[index];
+              return ListTile(
+                leading: CircleAvatar(
+                  backgroundImage: userItem.avatarUrl != null &&
+                          userItem.avatarUrl!.isNotEmpty
+                      ? NetworkImage(userItem.avatarUrl!)
+                      : null,
+                  child:
+                      userItem.avatarUrl == null || userItem.avatarUrl!.isEmpty
+                          ? Text(
+                              userItem.name.isNotEmpty
+                                  ? userItem.name[0].toUpperCase()
+                                  : '?',
+                              style: const TextStyle(color: Colors.white),
+                            )
+                          : null,
+                ),
+                title:
+                    Text(userItem.name.isNotEmpty ? userItem.name : 'Unknown'),
+                subtitle: Text(userItem.email ?? 'No email'),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          PublicPortfolioScreen(username: userItem.username),
+                    ),
+                  );
+                },
+              );
+            },
+          );
+        },
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stack) {
+          return ListView(
+            children: [
+              SizedBox(height: MediaQuery.of(context).size.height * 0.3),
+              Center(
+                child: Text('Error: $error'),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

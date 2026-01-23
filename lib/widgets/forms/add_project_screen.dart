@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -6,6 +7,7 @@ import '../../providers/auth_provider.dart';
 import '../../models/project_model.dart';
 import '../../models/user_model.dart';
 import '../../services/api_service.dart';
+import '../../services/upload_service.dart';
 import '../../utils/validators.dart';
 import '../documents_upload.dart';
 import 'form_components.dart';
@@ -31,6 +33,8 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
   final _verifierNameController = TextEditingController();
   final _verifierEmailController = TextEditingController();
   final _techController = TextEditingController();
+  final _associatedWithController = TextEditingController();
+  final _contributorsController = TextEditingController();
 
   String? _startMonth;
   String? _startYear;
@@ -40,6 +44,8 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
   int _selectedVerificationTab = 0;
   UserModel? _selectedVerifierUser;
   final List<String> _techStack = [];
+  final List<String> _contributors = [];
+  File? _selectedDocument;
   bool _isLoading = false;
 
   @override
@@ -50,6 +56,8 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
     _verifierNameController.dispose();
     _verifierEmailController.dispose();
     _techController.dispose();
+    _associatedWithController.dispose();
+    _contributorsController.dispose();
     super.dispose();
   }
 
@@ -66,29 +74,47 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
       return;
     }
 
+    if (_selectedDocument == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Please upload a screenshot or project document')),
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
 
-    final project = ProjectModel(
-      id: const Uuid().v4(),
-      userId: user.id,
-      title: _titleController.text,
-      description: _descriptionController.text.isNotEmpty
-          ? _descriptionController.text
-          : null,
-      url: _urlController.text.isNotEmpty ? _urlController.text : null,
-      currentlyWorking: _currentlyWorking,
-      startMonth: _startMonth,
-      startYear: _startYear,
-      endMonth: _endMonth,
-      endYear: _endYear,
-      skills: _techStack,
-      image: null,
-      media: [],
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-    );
-
     try {
+      // 1. Upload the file
+      final mediaUrl = await UploadService().uploadFile(_selectedDocument!);
+      if (mediaUrl.isEmpty) {
+        throw Exception('Failed to upload document');
+      }
+
+      final project = ProjectModel(
+        id: const Uuid().v4(),
+        userId: user.id,
+        title: _titleController.text,
+        description: _descriptionController.text.isNotEmpty
+            ? _descriptionController.text
+            : null,
+        url: _urlController.text.isNotEmpty ? _urlController.text : null,
+        currentlyWorking: _currentlyWorking,
+        startMonth: _startMonth,
+        startYear: _startYear,
+        endMonth: _endMonth,
+        endYear: _endYear,
+        skills: _techStack,
+        contributors: _contributors,
+        associatedWith: _associatedWithController.text.isNotEmpty
+            ? _associatedWithController.text
+            : null,
+        image: mediaUrl,
+        media: [mediaUrl],
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+
       final savedProj =
           await ref.read(projectListProvider.notifier).addProject(project);
 
@@ -98,6 +124,7 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
           'itemType': 'projects',
           'verifierId': _selectedVerifierUser!.id,
           'message': 'Please verify my project: ${_titleController.text}',
+          'documentUrl': mediaUrl,
         });
       } else if (_selectedVerificationTab == 1 &&
           _verifierEmailController.text.isNotEmpty) {
@@ -107,6 +134,7 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
           'verifierName': _verifierNameController.text,
           'verifierEmail': _verifierEmailController.text,
           'message': 'Please verify my project: ${_titleController.text}',
+          'documentUrl': mediaUrl,
         });
       }
 
@@ -153,11 +181,20 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
         ),
         const SizedBox(height: 20),
         AuroraTextField(
-          label: 'Project Link',
+          label: 'Project Link (Optional)',
           hint: 'https://github.com/project',
           controller: _urlController,
           icon: Icons.link_rounded,
         ),
+        const SizedBox(height: 20),
+        AuroraTextField(
+          label: 'Associated With (Optional)',
+          hint: 'Company or College name',
+          controller: _associatedWithController,
+          icon: Icons.business_rounded,
+        ),
+        const SizedBox(height: 30),
+        _buildContributorsSection(),
         const SizedBox(height: 30),
         _buildTechStackSection(),
         const SizedBox(height: 30),
@@ -216,13 +253,67 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
           ),
         ),
         const SizedBox(height: 30),
-        const AuroraSection(
+        AuroraSection(
           title: 'Documents',
           icon: Icons.upload_file_rounded,
-          child: DocumentUpload(),
+          child: DocumentUpload(
+            onFileSelected: (file) => setState(() => _selectedDocument = file),
+          ),
         ),
       ],
     );
+  }
+
+  Widget _buildContributorsSection() {
+    return AuroraSection(
+      title: 'Contributors',
+      icon: Icons.people_outline_rounded,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _contributorsController,
+                  decoration: const InputDecoration(
+                    hintText: 'Add contributor name',
+                    border: InputBorder.none,
+                  ),
+                  onSubmitted: _addContributor,
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.person_add_alt_1_rounded,
+                    color: Colors.teal),
+                onPressed: () => _addContributor(_contributorsController.text),
+              ),
+            ],
+          ),
+          const Divider(),
+          Wrap(
+            spacing: 8,
+            children: _contributors
+                .map((name) => Chip(
+                      label: Text(name),
+                      onDeleted: () =>
+                          setState(() => _contributors.remove(name)),
+                      deleteIconColor: Colors.red,
+                    ))
+                .toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _addContributor(String name) {
+    if (name.isNotEmpty && !_contributors.contains(name)) {
+      setState(() {
+        _contributors.add(name);
+        _contributorsController.clear();
+      });
+    }
   }
 
   Widget _buildTechStackSection() {

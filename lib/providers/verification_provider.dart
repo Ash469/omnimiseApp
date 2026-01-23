@@ -86,6 +86,15 @@ class VerificationNotifier extends StateNotifier<VerificationState> {
       state = state.copyWith(error: e.toString());
     }
   }
+
+  Future<void> updateMessage(String id, String message) async {
+    try {
+      await _verificationService.updateMessage(id, message);
+      await fetchRequests();
+    } catch (e) {
+      state = state.copyWith(error: e.toString());
+    }
+  }
 }
 
 final verificationProvider =

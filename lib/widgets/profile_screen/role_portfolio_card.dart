@@ -33,7 +33,7 @@ class RolePortfolioCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           gradient: isSelected
-              ? LinearGradient(
+              ? const LinearGradient(
             colors: AppColors.primaryGradient,
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -73,7 +73,7 @@ class RolePortfolioCard extends StatelessWidget {
                 GestureDetector(
                   onTap: onSetDefault,
                   child: Container(
-                    padding: const EdgeInsets.all(6),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: isDefault
                           ? Colors.amber.withOpacity(0.2)
@@ -89,7 +89,7 @@ class RolePortfolioCard extends StatelessWidget {
                           : (isSelected
                           ? Colors.white
                           : AppColors.lightTextSecondary),
-                      size: 18,
+                      size: 12,
                     ),
                   ),
                 ),

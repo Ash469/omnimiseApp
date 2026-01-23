@@ -1,21 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-
+import 'dart:ui';
 import '../../utils/colors.dart';
-
-import 'highlight_story_builder.dart';
+import './highlight_story_builder.dart';
 
 class HighlightsScreen extends StatefulWidget {
   final String category;
   final List<dynamic> items;
   final IconData categoryIcon;
+  final String userName;
+  final String? userAvatar;
 
   const HighlightsScreen({
-    Key? key,
+    super.key,
     required this.category,
     required this.items,
     required this.categoryIcon,
-  }) : super(key: key);
+    required this.userName,
+    this.userAvatar,
+  });
 
   @override
   State<HighlightsScreen> createState() => _HighlightsScreenState();
@@ -85,37 +88,75 @@ class _HighlightsScreenState extends State<HighlightsScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            // Main content
-            GestureDetector(
-              onTapDown: (details) {
-                final width = MediaQuery.of(context).size.width;
-                if (details.globalPosition.dx < width / 2) {
-                  _previous();
-                } else {
-                  _next();
-                }
-              },
-              child: PageView.builder(
-                controller: _pageController,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: widget.items.length,
-                onPageChanged: (index) {
-                  setState(() => _currentIndex = index);
-                },
-                itemBuilder: (_, index) {
-                  return storyBuilder.build(widget.items[index]);
-                },
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          // Glassy Background
+          Positioned.fill(
+            child: widget.userAvatar != null
+                ? Image.network(
+                    widget.userAvatar!,
+                    fit: BoxFit.cover,
+                  )
+                : Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.primaryDark,
+                          AppColors.primary.withOpacity(0.5),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                    ),
+                  ),
+          ),
+          Positioned.fill(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
+              child: Container(
+                color: Colors.black.withOpacity(0.4),
               ),
             ),
+          ),
 
-            // Top bar with progress
-            _buildTopBar(),
-          ],
-        ),
+          SafeArea(
+            child: Stack(
+              children: [
+                // Main content
+                GestureDetector(
+                  onVerticalDragUpdate: (details) {
+                    if (details.delta.dy > 10) {
+                      Navigator.pop(context);
+                    }
+                  },
+                  onTapDown: (details) {
+                    final width = MediaQuery.of(context).size.width;
+                    if (details.globalPosition.dx < width / 2) {
+                      _previous();
+                    } else {
+                      _next();
+                    }
+                  },
+                  child: PageView.builder(
+                    controller: _pageController,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: widget.items.length,
+                    onPageChanged: (index) {
+                      setState(() => _currentIndex = index);
+                    },
+                    itemBuilder: (_, index) {
+                      return storyBuilder.build(widget.items[index]);
+                    },
+                  ),
+                ),
+
+                // Top bar with progress
+                _buildTopBar(),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -155,20 +196,36 @@ class _HighlightsScreenState extends State<HighlightsScreen>
           // User info and close button
           Row(
             children: [
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 18,
-                backgroundImage:
-                    NetworkImage('https://i.pravatar.cc/100?img=5'),
+                backgroundImage: widget.userAvatar != null
+                    ? NetworkImage(widget.userAvatar!)
+                    : const NetworkImage('https://i.pravatar.cc/100?img=5'),
+                backgroundColor: AppColors.primary.withOpacity(0.1),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  'alex_rivera • ${widget.category}',
-                  style: GoogleFonts.inter(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      widget.userName,
+                      style: GoogleFonts.merriweather(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      widget.category,
+                      style: GoogleFonts.merriweather(
+                        color: Colors.white70,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               IconButton(

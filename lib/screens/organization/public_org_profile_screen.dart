@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/organization_model.dart';
 import '../../providers/organization_provider.dart';
 import '../../utils/colors.dart';
-import '../../utils/text_styles.dart';
+
 import 'organization_profile_screen.dart';
 import '../../services/organization_service.dart';
 import '../../widgets/posts/add_post_dialog.dart';
 import '../../models/post_model.dart';
 import '../../providers/posts_provider.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class PublicOrgProfileScreen extends ConsumerStatefulWidget {
   final String orgId;
@@ -44,251 +45,413 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
 
     return orgAsync.when(
       data: (org) => _buildScaffold(org, isAdmin),
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (err, stack) => Scaffold(body: Center(child: Text('Error: $err'))),
-    );
-  }
-
-  Widget _buildScaffold(OrganizationModel org, bool isAdmin) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: NestedScrollView(
-        headerSliverBuilder: (context, innerBoxIsScrolled) {
-          return [
-            SliverAppBar(
-              expandedHeight: 0,
-              floating: true,
-              pinned: true,
-              backgroundColor: Colors.white,
-              elevation: innerBoxIsScrolled ? 2 : 0,
-              leading: IconButton(
-                icon:
-                    const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+      loading: () => const Scaffold(
+        backgroundColor: AppColors.background,
+        body: Center(
+          child: CircularProgressIndicator(color: AppColors.Green),
+        ),
+      ),
+      error: (err, stack) => Scaffold(
+        backgroundColor: AppColors.background,
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error_outline, size: 64, color: AppColors.error),
+              const SizedBox(height: 16),
+              Text('Error: $err', style: const TextStyle(color: Colors.white)),
+              const SizedBox(height: 24),
+              ElevatedButton(
                 onPressed: () => Navigator.pop(context),
+                child: const Text('Go Back'),
               ),
-              title: innerBoxIsScrolled
-                  ? Text(org.name, style: AppTextStyles.h3)
-                  : null,
-              centerTitle: true,
-            ),
-            SliverToBoxAdapter(
-              child: _buildHeader(org, isAdmin),
-            ),
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: _SliverAppBarDelegate(
-                TabBar(
-                  controller: _tabController,
-                  indicatorColor: AppColors.primary,
-                  labelColor: AppColors.primary,
-                  unselectedLabelColor: AppColors.textSecondary,
-                  indicatorSize: TabBarIndicatorSize.label,
-                  tabs: const [
-                    Tab(text: 'Posts'),
-                    Tab(text: 'Members'),
-                    Tab(text: 'About'),
-                  ],
-                ),
-              ),
-            ),
-          ];
-        },
-        body: TabBarView(
-          controller: _tabController,
-          children: [
-            _buildPostsTab(org, isAdmin),
-            _buildMembersTab(org),
-            _buildAboutTab(org),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildHeader(OrganizationModel org, bool isAdmin) {
+  Widget _buildScaffold(OrganizationModel org, bool isAdmin) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: NestedScrollView(
+        headerSliverBuilder: (context, innerBoxIsScrolled) {
+          return [
+            SliverAppBar(
+              expandedHeight: 280,
+              floating: false,
+              pinned: true,
+              stretch: true,
+              backgroundColor: AppColors.background,
+              leading: Container(
+                margin: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.3),
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  icon: const Icon(Icons.arrow_back,
+                      color: Colors.white, size: 20),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
+              actions: [
+                Container(
+                  margin: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.3),
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: const Icon(Icons.share_outlined,
+                        color: Colors.white, size: 20),
+                    onPressed: () {},
+                  ),
+                ),
+              ],
+              flexibleSpace: FlexibleSpaceBar(
+                stretchModes: const [
+                  StretchMode.zoomBackground,
+                  StretchMode.blurBackground,
+                ],
+                background: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Banner Image / Gradient
+                    Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: AppColors.holoGradient,
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                      ),
+                    ),
+                    // Glassy Overlay
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            AppColors.background.withOpacity(0.8),
+                            AppColors.background,
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Org Info in Banner
+                    Positioned(
+                      bottom: 30,
+                      left: 20,
+                      right: 20,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          // Logo in Banner
+                          Container(
+                            width: 100,
+                            height: 100,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                  color: AppColors.background, width: 4),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.5),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
+                            child: ClipOval(
+                              child: org.logo != null && org.logo!.isNotEmpty
+                                  ? Image.network(org.logo!, fit: BoxFit.cover)
+                                  : Container(
+                                      color: AppColors.primary,
+                                      child: const Icon(Icons.business,
+                                          size: 50, color: Colors.white),
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(width: 20),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  org.name,
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.white,
+                                    height: 1.1,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.Green.withOpacity(0.2),
+                                        borderRadius: BorderRadius.circular(4),
+                                        border: Border.all(
+                                            color: AppColors.Green.withOpacity(
+                                                0.5)),
+                                      ),
+                                      child: Text(
+                                        org.type.toUpperCase(),
+                                        style: GoogleFonts.spaceMono(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.Green,
+                                        ),
+                                      ),
+                                    ),
+                                    if (org.kycStatus == 'approved') ...[
+                                      const SizedBox(width: 8),
+                                      const Icon(Icons.verified,
+                                          color: AppColors.Green, size: 16),
+                                    ],
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: _buildActionSection(org, isAdmin),
+            ),
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _SliverAppBarDelegate(
+                Container(
+                  color: AppColors.background,
+                  child: TabBar(
+                    controller: _tabController,
+                    indicatorColor: AppColors.Green,
+                    indicatorSize: TabBarIndicatorSize.label,
+                    indicatorWeight: 3,
+                    labelColor: Colors.white,
+                    unselectedLabelColor: Colors.white.withOpacity(0.5),
+                    labelStyle: GoogleFonts.outfit(
+                        fontWeight: FontWeight.bold, fontSize: 14),
+                    tabs: const [
+                      Tab(text: 'POSTS'),
+                      Tab(text: 'PEOPLE'),
+                      Tab(text: 'ABOUT'),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ];
+        },
+        body: Container(
+          color: AppColors.background,
+          child: TabBarView(
+            controller: _tabController,
+            children: [
+              _buildPostsTab(org, isAdmin),
+              _buildMembersTab(org),
+              _buildAboutTab(org),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionSection(OrganizationModel org, bool isAdmin) {
     final followStatusAsync = ref.watch(orgFollowStatusProvider(org.id));
     final isFollowing = followStatusAsync.value?['isFollowing'] ?? false;
     final isFollowLoading = followStatusAsync.isLoading;
 
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: isAdmin
+                    ? _buildPremiumButton(
+                        label: 'MANAGE PAGE',
+                        icon: Icons.settings_outlined,
+                        onPressed: () {
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => OrganizationProfileScreen(
+                                      orgId: org.id)));
+                        },
+                        gradient: AppColors.neonGradient,
+                      )
+                    : _buildPremiumButton(
+                        label: isFollowing ? 'FOLLOWING' : 'FOLLOW',
+                        icon: isFollowing
+                            ? Icons.check_circle_outline
+                            : Icons.add_circle_outline,
+                        onPressed: isFollowLoading
+                            ? () {}
+                            : () async {
+                                try {
+                                  await OrganizationService()
+                                      .toggleFollow(org.id);
+                                  ref.invalidate(
+                                      orgFollowStatusProvider(org.id));
+                                  ref.invalidate(
+                                      organizationByIdProvider(org.id));
+                                } catch (e) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text('Error: $e')),
+                                  );
+                                }
+                              },
+                        gradient: isFollowing ? null : AppColors.neonGradient,
+                        isLoading: isFollowLoading,
+                        isOutlined: isFollowing,
+                      ),
+              ),
+              const SizedBox(width: 12),
+              _buildIconAction(Icons.mail_outline_rounded, () {}),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildStatItem('${org.followersCount}', 'FOLLOWERS'),
+              _buildStatDivider(),
+              _buildStatItem('12', 'POSTS'), // Placeholder
+              _buildStatDivider(),
+              _buildStatItem('45', 'MEMBERS'), // Placeholder
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPremiumButton({
+    required String label,
+    required IconData icon,
+    required VoidCallback onPressed,
+    List<Color>? gradient,
+    bool isLoading = false,
+    bool isOutlined = false,
+  }) {
+    return Container(
+      height: 54,
+      decoration: BoxDecoration(
+        gradient: !isOutlined && gradient != null
+            ? LinearGradient(colors: gradient)
+            : null,
+        borderRadius: BorderRadius.circular(16),
+        border: isOutlined
+            ? Border.all(color: Colors.white.withOpacity(0.2))
+            : null,
+        boxShadow: !isOutlined && gradient != null
+            ? [
+                BoxShadow(
+                  color: gradient.first.withOpacity(0.4),
+                  blurRadius: 12,
+                  offset: const Offset(0, 6),
+                )
+              ]
+            : [],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(16),
+          child: Center(
+            child: isLoading
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: Colors.white),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, color: Colors.white, size: 20),
+                      const SizedBox(width: 10),
+                      Text(
+                        label,
+                        style: GoogleFonts.outfit(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIconAction(IconData icon, VoidCallback onTap) {
+    return Container(
+      width: 54,
+      height: 54,
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withOpacity(0.1)),
+      ),
+      child: IconButton(
+        icon: Icon(icon, color: Colors.white, size: 22),
+        onPressed: onTap,
+      ),
+    );
+  }
+
+  Widget _buildStatItem(String value, String label) {
     return Column(
       children: [
-        const SizedBox(height: 32),
-        // Circle Logo
-        Center(
-          child: Container(
-            width: 130,
-            height: 130,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 4),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 15,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: ClipOval(
-              child: org.logo != null && org.logo!.isNotEmpty
-                  ? Image.network(org.logo!, fit: BoxFit.cover)
-                  : Container(
-                      color: AppColors.background,
-                      child: const Icon(Icons.business,
-                          size: 60, color: AppColors.primary),
-                    ),
-            ),
+        Text(
+          value,
+          style: GoogleFonts.outfit(
+            fontSize: 18,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
           ),
         ),
-        const SizedBox(height: 24),
-        // Name
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Text(
-            org.name,
-            style: AppTextStyles.h1.copyWith(
-                fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: -0.5),
-            textAlign: TextAlign.center,
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: GoogleFonts.spaceMono(
+            fontSize: 10,
+            color: Colors.white.withOpacity(0.5),
+            fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 8),
-        // Type | Followers
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              org.type.toLowerCase(),
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Text('|',
-                style: TextStyle(
-                    color: AppColors.divider, fontWeight: FontWeight.w300)),
-            const SizedBox(width: 8),
-            Text(
-              '${org.followersCount} Followers',
-              style: AppTextStyles.bodyMedium.copyWith(
-                  color: AppColors.textSecondary, fontWeight: FontWeight.w500),
-            ),
-          ],
-        ),
-        const SizedBox(height: 24),
-        // Manage or Follow button
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 40),
-          child: SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: isAdmin
-                ? ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) =>
-                                  OrganizationProfileScreen(orgId: org.id)));
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.Green, // Vibrant Green #00E676
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28)),
-                      elevation: 4,
-                      shadowColor: AppColors.Green.withValues(alpha: 0.4),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.settings_outlined,
-                            color: Colors.white, size: 20),
-                        const SizedBox(width: 10),
-                        Text('Manage Page',
-                            style: AppTextStyles.button
-                                .copyWith(color: Colors.white, fontSize: 16)),
-                      ],
-                    ),
-                  )
-                : OutlinedButton(
-                    onPressed: isFollowLoading
-                        ? null
-                        : () async {
-                            try {
-                              await OrganizationService().toggleFollow(org.id);
-                              ref.invalidate(orgFollowStatusProvider(org.id));
-                              // Also reload org to update follower count if backend updates it
-                              ref.invalidate(organizationByIdProvider(org.id));
-                            } catch (e) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Error: $e')),
-                              );
-                            }
-                          },
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor:
-                          isFollowing ? AppColors.primary : Colors.transparent,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28)),
-                      side:
-                          const BorderSide(color: AppColors.primary, width: 2),
-                    ),
-                    child: isFollowLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2))
-                        : Text(isFollowing ? 'Following' : 'Follow',
-                            style: AppTextStyles.button.copyWith(
-                                color: isFollowing
-                                    ? Colors.white
-                                    : AppColors.primary,
-                                fontSize: 16)),
-                  ),
-          ),
-        ),
-        const SizedBox(height: 40),
-        // Description
-        if (org.description != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Text(
-              org.description!,
-              style: AppTextStyles.bodyLarge.copyWith(
-                color: AppColors.textSecondary.withValues(alpha: 0.8),
-                height: 1.6,
-                fontSize: 15,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        const SizedBox(height: 32),
-        // Website Link
-        if (org.website != null && org.website!.isNotEmpty)
-          InkWell(
-            onTap: () {},
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.public,
-                    size: 20, color: AppColors.textSecondary),
-                const SizedBox(width: 10),
-                Text(
-                  org.website!
-                      .replaceAll('https://', '')
-                      .replaceAll('http://', '')
-                      .replaceAll('www.', ''),
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: AppColors.primary.withValues(alpha: 0.8),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        const SizedBox(height: 40),
       ],
+    );
+  }
+
+  Widget _buildStatDivider() {
+    return Container(
+      height: 24,
+      width: 1,
+      color: Colors.white.withOpacity(0.1),
     );
   }
 
@@ -297,6 +460,8 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
 
     return RefreshIndicator(
       onRefresh: () async => ref.refresh(orgPostsProvider(org.slug)),
+      backgroundColor: AppColors.background,
+      color: AppColors.Green,
       child: postsAsync.when(
         data: (posts) {
           return CustomScrollView(
@@ -304,7 +469,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
               if (isAdmin)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.all(16.0),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                     child: InkWell(
                       onTap: () async {
                         final result = await showDialog<bool>(
@@ -317,34 +482,33 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 12),
+                            horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.divider),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.05),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
+                          color: Colors.white.withOpacity(0.03),
+                          borderRadius: BorderRadius.circular(16),
+                          border:
+                              Border.all(color: Colors.white.withOpacity(0.08)),
                         ),
                         child: Row(
                           children: [
-                            CircleAvatar(
-                              radius: 16,
-                              backgroundColor:
-                                  AppColors.primary.withValues(alpha: 0.1),
-                              child: const Icon(Icons.add_photo_alternate,
-                                  size: 18, color: AppColors.primary),
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: AppColors.Green.withOpacity(0.1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                  Icons.add_photo_alternate_rounded,
+                                  size: 20,
+                                  color: AppColors.Green),
                             ),
                             const SizedBox(width: 12),
                             Text(
-                              'Write something for ${org.name}...',
-                              style: AppTextStyles.bodyMedium.copyWith(
-                                  color: AppColors.textSecondary
-                                      .withValues(alpha: 0.7)),
+                              'Share an update for ${org.name}...',
+                              style: GoogleFonts.outfit(
+                                fontSize: 14,
+                                color: Colors.white.withOpacity(0.4),
+                              ),
                             ),
                           ],
                         ),
@@ -358,29 +522,42 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.post_add,
-                            size: 64,
-                            color: Colors.grey.withValues(alpha: 0.3)),
+                        Icon(Icons.auto_awesome,
+                            size: 64, color: Colors.white.withOpacity(0.1)),
                         const SizedBox(height: 16),
-                        Text('No posts yet', style: AppTextStyles.h3),
+                        Text(
+                          'No updates yet',
+                          style: GoogleFonts.outfit(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white.withOpacity(0.5),
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 )
               else
-                SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      return _PublicPostCard(org: org, post: posts[index]);
-                    },
-                    childCount: posts.length,
+                SliverPadding(
+                  padding: const EdgeInsets.only(top: 8),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        return _PublicPostCard(org: org, post: posts[index]);
+                      },
+                      childCount: posts.length,
+                    ),
                   ),
                 ),
             ],
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('Error: $err')),
+        loading: () => const Center(
+            child: CircularProgressIndicator(color: AppColors.Green)),
+        error: (err, stack) => Center(
+          child:
+              Text('Error: $err', style: const TextStyle(color: Colors.white)),
+        ),
       ),
     );
   }
@@ -391,7 +568,10 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
     return membersAsync.when(
       data: (members) {
         if (members.isEmpty) {
-          return const Center(child: Text('No members found'));
+          return Center(
+            child: Text('No members found',
+                style: TextStyle(color: Colors.white.withOpacity(0.5))),
+          );
         }
         return ListView.builder(
           padding: const EdgeInsets.all(16),
@@ -402,26 +582,33 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                color: Colors.white.withOpacity(0.04),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.white.withOpacity(0.06)),
               ),
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundImage: member.user?.avatarUrl != null
-                        ? NetworkImage(member.user!.avatarUrl!)
-                        : null,
-                    child: member.user?.avatarUrl == null
-                        ? Text(member.user?.name[0].toUpperCase() ?? 'U')
-                        : null,
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                          color: AppColors.Green.withOpacity(0.3), width: 2),
+                    ),
+                    padding: const EdgeInsets.all(2),
+                    child: CircleAvatar(
+                      backgroundColor: AppColors.background,
+                      backgroundImage: member.user?.avatarUrl != null
+                          ? NetworkImage(member.user!.avatarUrl!)
+                          : null,
+                      child: member.user?.avatarUrl == null
+                          ? Text(
+                              member.user?.name[0].toUpperCase() ?? 'U',
+                              style: const TextStyle(color: Colors.white),
+                            )
+                          : null,
+                    ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
@@ -430,27 +617,37 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                       children: [
                         Text(
                           member.user?.name ?? 'Unknown User',
-                          style: AppTextStyles.bodyLarge
-                              .copyWith(fontWeight: FontWeight.bold),
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
+                        const SizedBox(height: 2),
                         Text(
                           member.role.toUpperCase(),
-                          style: AppTextStyles.caption.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w700,
+                          style: GoogleFonts.spaceMono(
+                            fontSize: 10,
+                            color: AppColors.Green,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ],
                     ),
                   ),
+                  Icon(Icons.chevron_right_rounded,
+                      color: Colors.white.withOpacity(0.2)),
                 ],
               ),
             );
           },
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (err, stack) => Center(child: Text('Error: $err')),
+      loading: () => const Center(
+          child: CircularProgressIndicator(color: AppColors.Green)),
+      error: (err, stack) => Center(
+        child: Text('Error: $err', style: const TextStyle(color: Colors.white)),
+      ),
     );
   }
 
@@ -458,44 +655,89 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        _buildInfoTile(Icons.info_outline, 'About',
-            org.description ?? 'No description provided.'),
-        _buildInfoTile(
-            Icons.location_on_outlined, 'Location', org.location ?? 'Global'),
-        _buildInfoTile(Icons.business_center_outlined, 'Industry',
-            org.industry ?? 'Not specified'),
-        _buildInfoTile(Icons.email_outlined, 'Contact',
-            org.email ?? 'contact@${org.slug}.com'),
-        if (org.tagline != null)
-          _buildInfoTile(Icons.bookmark_border, 'Tagline', org.tagline!),
-        const SizedBox(height: 24),
-        Text('Organization Details', style: AppTextStyles.h3),
+        if (org.description != null) ...[
+          Text(
+            'DESCRIPTION',
+            style: GoogleFonts.spaceMono(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: AppColors.Green,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            org.description!,
+            style: GoogleFonts.outfit(
+              fontSize: 15,
+              color: Colors.white.withOpacity(0.7),
+              height: 1.6,
+            ),
+          ),
+          const SizedBox(height: 32),
+        ],
+        _buildInfoGrid(org),
+        const SizedBox(height: 32),
+        Text(
+          'ORGANIZATION DETAILS',
+          style: GoogleFonts.spaceMono(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: AppColors.Green,
+          ),
+        ),
         const SizedBox(height: 16),
-        _buildDetailRow('Founded', '2023'), // Placeholder date
-        _buildDetailRow('Size', '10-50 employees'), // Placeholder size
-        _buildDetailRow('Type', org.type.toUpperCase()),
+        _buildDetailCard(org),
       ],
     );
   }
 
-  Widget _buildInfoTile(IconData icon, String title, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+  Widget _buildInfoGrid(OrganizationModel org) {
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: 2,
+      mainAxisSpacing: 16,
+      crossAxisSpacing: 16,
+      childAspectRatio: 2.5,
+      children: [
+        _buildInfoItem(
+            Icons.location_on_outlined, 'LOCATION', org.location ?? 'Global'),
+        _buildInfoItem(Icons.business_center_outlined, 'INDUSTRY',
+            org.industry ?? 'General'),
+        _buildInfoItem(Icons.email_outlined, 'CONTACT', org.email ?? 'Hidden'),
+        _buildInfoItem(Icons.public_outlined, 'WEBSITE',
+            org.website != null ? 'Available' : 'None'),
+      ],
+    );
+  }
+
+  Widget _buildInfoItem(IconData icon, String label, String value) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.03),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withOpacity(0.06)),
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.primary, size: 24),
-          const SizedBox(width: 16),
+          Icon(icon, color: AppColors.Green, size: 20),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(title,
-                    style: AppTextStyles.bodySmall.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textSecondary)),
-                const SizedBox(height: 4),
-                Text(value, style: AppTextStyles.bodyMedium),
+                Text(
+                  label,
+                  style: GoogleFonts.spaceMono(
+                      fontSize: 8, color: Colors.white.withOpacity(0.4)),
+                ),
+                Text(
+                  value,
+                  style: GoogleFonts.outfit(fontSize: 12, color: Colors.white),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
             ),
           ),
@@ -504,20 +746,39 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
     );
   }
 
-  Widget _buildDetailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget _buildDetailCard(OrganizationModel org) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.03),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withOpacity(0.06)),
+      ),
+      child: Column(
         children: [
-          Text(label,
-              style: AppTextStyles.bodyMedium
-                  .copyWith(color: AppColors.textSecondary)),
-          Text(value,
-              style: AppTextStyles.bodyMedium
-                  .copyWith(fontWeight: FontWeight.w600)),
+          _buildDetailRow('Founded', '2023'), // Placeholder
+          const Divider(color: Colors.white10, height: 24),
+          _buildDetailRow('Org Size', '10-50'),
+          const Divider(color: Colors.white10, height: 24),
+          _buildDetailRow('Type', org.type.toUpperCase()),
+          const Divider(color: Colors.white10, height: 24),
+          _buildDetailRow(
+              'Status', org.kycStatus == 'approved' ? 'Verified' : 'Standard'),
         ],
       ),
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label,
+            style: GoogleFonts.outfit(color: Colors.white.withOpacity(0.5))),
+        Text(value,
+            style: GoogleFonts.outfit(
+                color: Colors.white, fontWeight: FontWeight.bold)),
+      ],
     );
   }
 }
@@ -531,89 +792,139 @@ class _PublicPostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 1),
-      padding: const EdgeInsets.all(20),
-      color: Colors.white,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.03),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withOpacity(0.06)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              CircleAvatar(
-                  radius: 18,
-                  backgroundImage: org.logo != null && org.logo!.isNotEmpty
-                      ? NetworkImage(org.logo!)
-                      : null,
-                  child: org.logo == null || org.logo!.isEmpty
-                      ? const Icon(Icons.business,
-                          size: 18, color: AppColors.primary)
-                      : null),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(org.name,
-                      style: AppTextStyles.bodyMedium
-                          .copyWith(fontWeight: FontWeight.bold)),
-                  Text(post.createdAt.toString().split(' ')[0],
-                      style: AppTextStyles.caption
-                          .copyWith(color: AppColors.textSecondary)),
-                ],
-              ),
-            ],
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.Green.withOpacity(0.3)),
+                  ),
+                  child: ClipOval(
+                    child: org.logo != null && org.logo!.isNotEmpty
+                        ? Image.network(org.logo!, fit: BoxFit.cover)
+                        : const Icon(Icons.business,
+                            color: AppColors.Green, size: 20),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        org.name,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                      Text(
+                        'Posted 2 hours ago', // Placeholder
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withOpacity(0.4),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: Icon(Icons.more_horiz,
+                      color: Colors.white.withOpacity(0.3)),
+                  onPressed: () {},
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 14),
-          Text(post.content, style: AppTextStyles.bodyMedium),
-          if (post.imageUrl != null && post.imageUrl!.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                post.imageUrl!,
-                width: double.infinity,
-                fit: BoxFit.cover,
+          if (post.content.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Text(
+                post.content,
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withOpacity(0.9),
+                  fontSize: 15,
+                  height: 1.5,
+                ),
               ),
             ),
-          ],
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Icon(Icons.thumb_up_alt_outlined,
-                  size: 18, color: AppColors.iconGray),
-              const SizedBox(width: 6),
-              Text(post.likes.toString(), style: AppTextStyles.caption),
-              const SizedBox(width: 16),
-              Icon(Icons.chat_bubble_outline,
-                  size: 18, color: AppColors.iconGray),
-              const SizedBox(width: 6),
-              Text(post.comments.toString(), style: AppTextStyles.caption),
-            ],
-          ),
+          if (post.imageUrl != null && post.imageUrl!.isNotEmpty)
+            Container(
+              height: 250,
+              width: double.infinity,
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                image: DecorationImage(
+                  image: NetworkImage(post.imageUrl!),
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
           const SizedBox(height: 12),
-          const Divider(color: AppColors.divider),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                _buildPostAction(
+                    Icons.favorite_border_rounded, '${post.likes}'),
+                const SizedBox(width: 24),
+                _buildPostAction(
+                    Icons.chat_bubble_outline_rounded, '${post.comments}'),
+                const Spacer(),
+                Icon(Icons.bookmark_border_rounded,
+                    color: Colors.white.withOpacity(0.3)),
+              ],
+            ),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildPostAction(IconData icon, String count) {
+    return Row(
+      children: [
+        Icon(icon, color: Colors.white.withOpacity(0.4), size: 20),
+        const SizedBox(width: 6),
+        Text(
+          count,
+          style: GoogleFonts.outfit(
+              color: Colors.white.withOpacity(0.4), fontSize: 13),
+        ),
+      ],
     );
   }
 }
 
 class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
-  _SliverAppBarDelegate(this._tabBar);
+  _SliverAppBarDelegate(this._child);
 
-  final TabBar _tabBar;
+  final Widget _child;
 
   @override
-  double get minExtent => _tabBar.preferredSize.height;
+  double get minExtent => 48;
   @override
-  double get maxExtent => _tabBar.preferredSize.height;
+  double get maxExtent => 48;
 
   @override
   Widget build(
       BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(
-      color: Colors.white,
-      child: _tabBar,
-    );
+    return _child;
   }
 
   @override

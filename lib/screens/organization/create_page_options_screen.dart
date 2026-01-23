@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../utils/colors.dart';
 import '../../utils/text_styles.dart';
 import 'create_org_screen.dart';
+import '../../widgets/common/custom_app_bar.dart';
 
 class CreatePageOptionsScreen extends StatelessWidget {
   const CreatePageOptionsScreen({Key? key}) : super(key: key);
@@ -10,59 +11,58 @@ class CreatePageOptionsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text('Create a Page', style: AppTextStyles.h2),
+      appBar: const CustomAppBar(
+        title: 'Create a Page',
+        showBackButton: true,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Choose your type', style: AppTextStyles.h2),
-            const SizedBox(height: 8),
-            Text(
-              'Start building your professional presence.',
-              style: AppTextStyles.bodyMedium
-                  .copyWith(color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 24),
-            _TypeCard(
-              icon: Icons.school,
-              title: 'Institution',
-              subtitle: 'Schools, Universities,\nLearning Centers',
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        const CreateOrgFormScreen(type: 'institution'),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            _TypeCard(
-              icon: Icons.business,
-              title: 'Company',
-              subtitle: 'Businesses, Non-profits,\nStartups',
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const CreateOrgFormScreen(type: 'company'),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 32),
-            _WhyCreateSection(),
-          ],
+      body: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Choose your type', style: AppTextStyles.h2),
+              const SizedBox(height: 8),
+              Text(
+                'Start building your professional presence.',
+                style: AppTextStyles.bodyMedium
+                    .copyWith(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 24),
+              _TypeCard(
+                icon: Icons.school,
+                title: 'Institution',
+                subtitle: 'Schools, Universities,\nLearning Centers',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          const CreateOrgFormScreen(type: 'institution'),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 16),
+              _TypeCard(
+                icon: Icons.business,
+                title: 'Company',
+                subtitle: 'Businesses, Non-profits,\nStartups',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          const CreateOrgFormScreen(type: 'company'),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 32),
+              _WhyCreateSection(),
+            ],
+          ),
         ),
       ),
     );

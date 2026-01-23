@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -6,6 +7,7 @@ import '../../providers/auth_provider.dart';
 import '../../models/experience_model.dart';
 import '../../models/user_model.dart';
 import '../../services/api_service.dart';
+import '../../services/upload_service.dart';
 import '../../utils/validators.dart';
 import '../documents_upload.dart';
 import 'form_components.dart';
@@ -31,6 +33,7 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
   final _descriptionController = TextEditingController();
   final _verifierNameController = TextEditingController();
   final _verifierEmailController = TextEditingController();
+  final _skillsController = TextEditingController();
 
   String _employmentType = 'Full-time';
   String _locationType = 'On-site';
@@ -41,6 +44,8 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
   bool _isCurrentRole = false;
   int _selectedVerificationTab = 0;
   UserModel? _selectedVerifierUser;
+  final List<String> _skills = [];
+  File? _selectedDocument;
   bool _isLoading = false;
 
   @override
@@ -70,31 +75,49 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
       return;
     }
 
+    if (_selectedDocument == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text(
+                'Please upload a supporting document (Payslip/Certificate)')),
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
 
-    final experience = ExperienceModel(
-      id: const Uuid().v4(),
-      userId: user.id,
-      title: _titleController.text,
-      employmentType: _employmentType,
-      company: _companyController.text,
-      location:
-          _locationController.text.isNotEmpty ? _locationController.text : null,
-      locationType: _locationType,
-      currentlyWorking: _isCurrentRole,
-      startMonth: _startMonth,
-      startYear: _startYear ?? DateTime.now().year.toString(),
-      endMonth: _endMonth,
-      endYear: _endYear,
-      description: _descriptionController.text.isNotEmpty
-          ? _descriptionController.text
-          : null,
-      skills: [],
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-    );
-
     try {
+      // 1. Upload the document first
+      final mediaUrl = await UploadService().uploadFile(_selectedDocument!);
+      if (mediaUrl.isEmpty) {
+        throw Exception('Failed to upload document');
+      }
+
+      final experience = ExperienceModel(
+        id: const Uuid().v4(),
+        userId: user.id,
+        title: _titleController.text,
+        employmentType: _employmentType,
+        company: _companyController.text,
+        location: _locationController.text.isNotEmpty
+            ? _locationController.text
+            : null,
+        locationType: _locationType,
+        currentlyWorking: _isCurrentRole,
+        startMonth: _startMonth,
+        startYear: _startYear ?? DateTime.now().year.toString(),
+        endMonth: _endMonth,
+        endYear: _endYear,
+        description: _descriptionController.text.isNotEmpty
+            ? _descriptionController.text
+            : null,
+        media: [mediaUrl],
+        logo: mediaUrl,
+        skills: _skills,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+
       final savedExp = await ref
           .read(experienceListProvider.notifier)
           .addExperience(experience);
@@ -106,6 +129,7 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
           'verifierId': _selectedVerifierUser!.id,
           'message':
               'Please verify my experience at ${_companyController.text}',
+          'documentUrl': mediaUrl,
         });
       } else if (_selectedVerificationTab == 1 &&
           _verifierEmailController.text.isNotEmpty) {
@@ -116,6 +140,7 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
           'verifierEmail': _verifierEmailController.text,
           'message':
               'Please verify my experience at ${_companyController.text}',
+          'documentUrl': mediaUrl,
         });
       }
 
@@ -234,12 +259,14 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
         ),
         const SizedBox(height: 20),
         AuroraTextField(
-          label: 'Description',
+          label: 'Description (Optional)',
           hint: 'Describe your responsibilities and achievements',
           controller: _descriptionController,
           maxLines: 5,
           icon: Icons.description_rounded,
         ),
+        const SizedBox(height: 30),
+        _buildSkillsSection(),
         const SizedBox(height: 30),
         AuroraSection(
           title: 'Verification',
@@ -255,12 +282,64 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
           ),
         ),
         const SizedBox(height: 30),
-        const AuroraSection(
+        AuroraSection(
           title: 'Documents',
           icon: Icons.upload_file_rounded,
-          child: DocumentUpload(),
+          child: DocumentUpload(
+            onFileSelected: (file) => setState(() => _selectedDocument = file),
+          ),
         ),
       ],
     );
+  }
+
+  Widget _buildSkillsSection() {
+    return AuroraSection(
+      title: 'Skills',
+      icon: Icons.bolt_rounded,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _skillsController,
+                  decoration: const InputDecoration(
+                    hintText: 'Add skill (e.g. React)',
+                    border: InputBorder.none,
+                  ),
+                  onSubmitted: _addSkill,
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.add_circle_outline, color: Colors.teal),
+                onPressed: () => _addSkill(_skillsController.text),
+              ),
+            ],
+          ),
+          const Divider(),
+          Wrap(
+            spacing: 8,
+            children: _skills
+                .map((skill) => Chip(
+                      label: Text(skill),
+                      onDeleted: () => setState(() => _skills.remove(skill)),
+                      deleteIconColor: Colors.red,
+                    ))
+                .toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _addSkill(String skill) {
+    if (skill.isNotEmpty && !_skills.contains(skill)) {
+      setState(() {
+        _skills.add(skill);
+        _skillsController.clear();
+      });
+    }
   }
 }

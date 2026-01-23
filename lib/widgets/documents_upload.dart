@@ -7,7 +7,8 @@ import '../utils/colors.dart';
 import '../utils/text_styles.dart';
 
 class DocumentUpload extends StatefulWidget {
-  const DocumentUpload({super.key});
+  final Function(File)? onFileSelected;
+  const DocumentUpload({super.key, this.onFileSelected});
 
   @override
   State<DocumentUpload> createState() => _DocumentUploadState();
@@ -28,6 +29,9 @@ class _DocumentUploadState extends State<DocumentUpload> {
         _selectedFile = File(result.files.single.path!);
         _fileName = result.files.single.name;
       });
+      if (widget.onFileSelected != null) {
+        widget.onFileSelected!(_selectedFile!);
+      }
     }
   }
 
@@ -167,10 +171,6 @@ class _DocumentUploadState extends State<DocumentUpload> {
     );
   }
 }
-
-
-
-
 
 // import 'package:dotted_border/dotted_border.dart';
 // import 'package:flutter/material.dart';

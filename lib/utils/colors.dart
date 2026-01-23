@@ -60,9 +60,9 @@ class AppColors {
   static const Color gradientEnd = Color(0xFF0D9488);
 
   // ===== BACKGROUND COLORS =====
-  static const Color background = Color(0xFFF6F8F7);
-  static const Color backgroundDark = Color(0xFF112117);
-  static const Color cardBackground = Color(0xFFFFFFFF);
+  static const Color background = Color(0xFF0A0F1C);
+  static const Color backgroundDark = Color(0xFF0A0F1C);
+  static const Color cardBackground = Color(0xFFDFFF00);
   static const Color lightGreen = Color(0xFFE0F2F1);
   static const Color Green = Color(0xFF00E676);
 
@@ -103,5 +103,87 @@ class AppColors {
     Color(0xFFD602E6), // Purple
     Color(0xFF00E676), // Green
     Color(0xFF00D9FF), // Cyan
+  ];
+
+  // ===== GEN Z VIBRANT GRADIENTS =====
+  static const List<Color> sunsetGradient = [
+    Color(0xFFFF6B6B), // Coral
+    Color(0xFFFFE66D), // Yellow
+    Color(0xFFFF6BCB), // Pink
+  ];
+
+  static const List<Color> oceanGradient = [
+    Color(0xFF4FACFE), // Light Blue
+    Color(0xFF00F2FE), // Cyan
+    Color(0xFF43E97B), // Green
+  ];
+
+  static const List<Color> purpleHazeGradient = [
+    Color(0xFF9D50BB), // Purple
+    Color(0xFF6E48AA), // Deep Purple
+    Color(0xFF4A00E0), // Violet
+  ];
+
+  static const List<Color> neonGradient = [
+    Color(0xFF00F5A0), // Neon Green
+    Color(0xFF00D9F5), // Neon Cyan
+  ];
+
+  static const List<Color> fireGradient = [
+    Color(0xFFFF0080), // Hot Pink
+    Color(0xFFFF8C00), // Orange
+    Color(0xFFFFD700), // Gold
+  ];
+
+  // ===== MESH GRADIENTS (Multi-point) =====
+  static const List<Color> meshGradient1 = [
+    Color(0xFF667EEA), // Purple Blue
+    Color(0xFF764BA2), // Purple
+    Color(0xFFF093FB), // Light Purple
+    Color(0xFF4FACFE), // Blue
+  ];
+
+  static const List<Color> meshGradient2 = [
+    Color(0xFFFA709A), // Pink
+    Color(0xFFFEE140), // Yellow
+    Color(0xFF30CFD0), // Cyan
+    Color(0xFF330867), // Deep Purple
+  ];
+
+  // ===== GLASSMORPHISM ENHANCED =====
+  static Color glassWhite = Colors.white.withOpacity(0.1);
+  static Color glassBlack = Colors.black.withOpacity(0.1);
+  static Color glassTint = const Color(0xFF128C7E).withOpacity(0.1);
+
+  // Frosted glass backgrounds
+  static Color frostedLight = Colors.white.withOpacity(0.7);
+  static Color frostedDark = Colors.black.withOpacity(0.3);
+
+  // Glass borders
+  static Color glassBorderLight = Colors.white.withOpacity(0.3);
+  static Color glassBorderDark = Colors.white.withOpacity(0.1);
+
+  // ===== ANIMATED GRADIENT COLORS =====
+  static const List<Color> animatedGradient1 = [
+    Color(0xFF128C7E),
+    Color(0xFF16A191),
+    Color(0xFF00E676),
+  ];
+
+  static const List<Color> animatedGradient2 = [
+    Color(0xFF00E676),
+    Color(0xFF00D9FF),
+    Color(0xFF128C7E),
+  ];
+
+  // ===== CARD GRADIENT OVERLAYS =====
+  static List<Color> cardGradientOverlay = [
+    const Color(0xFF128C7E).withOpacity(0.05),
+    const Color(0xFF00E676).withOpacity(0.1),
+  ];
+
+  static List<Color> cardGradientOverlayDark = [
+    const Color(0xFF16A191).withOpacity(0.1),
+    const Color(0xFF00E676).withOpacity(0.15),
   ];
 }

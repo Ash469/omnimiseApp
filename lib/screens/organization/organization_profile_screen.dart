@@ -81,10 +81,11 @@ class _OrganizationProfileScreenState
           ],
         ),
         body: SafeArea(
+          bottom: false,
           child: Column(
             children: [
               // Header (Website Style) - keeping it for now as it contains logo and other info
-              _buildDashboardHeader(org),
+              _buildDashboardHeader(org, role),
 
               // Tab Bar
               Container(
@@ -158,9 +159,9 @@ class _OrganizationProfileScreenState
     );
   }
 
-  Widget _buildDashboardHeader(OrganizationModel org) {
+  Widget _buildDashboardHeader(OrganizationModel org, String? role) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       color: Colors.white,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -193,33 +194,33 @@ class _OrganizationProfileScreenState
                 Text(
                   org.name,
                   style: AppTextStyles.h2.copyWith(fontSize: 22),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Text(
-                      '@${org.slug}',
-                      style: AppTextStyles.bodySmall
-                          .copyWith(color: AppColors.textSecondary),
+                Text(
+                  '@${org.slug}',
+                  style: AppTextStyles.bodySmall
+                      .copyWith(color: AppColors.textSecondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1E293B),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    (role ?? 'MEMBER').replaceAll('_', ' ').toUpperCase(),
+                    style: AppTextStyles.caption.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 10,
                     ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        'SUPER ADMIN',
-                        style: AppTextStyles.caption.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 10,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),

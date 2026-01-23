@@ -15,7 +15,8 @@ class VerificationService {
       final List<dynamic> list = response.data is List
           ? response.data
           : response.data['requests'] ?? [];
-      final result = list.map((e) => VerificationRequestModel.fromJson(e)).toList();
+      final result =
+          list.map((e) => VerificationRequestModel.fromJson(e)).toList();
       return result;
     } catch (e) {
       rethrow;
@@ -55,6 +56,18 @@ class VerificationService {
         if (remarks != null) 'remarks': remarks,
         if (remarks != null)
           'adminNote': remarks, // Compatibility with Org Dash
+      });
+      return VerificationRequestModel.fromJson(response.data);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<VerificationRequestModel> updateMessage(
+      String id, String message) async {
+    try {
+      final response = await _dio.patch('verification-requests/$id', data: {
+        'message': message,
       });
       return VerificationRequestModel.fromJson(response.data);
     } catch (e) {

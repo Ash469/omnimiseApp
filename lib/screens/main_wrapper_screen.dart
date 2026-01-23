@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/service_providers.dart';
+import '../providers/feed_provider.dart';
 import 'feed/feed_screen.dart';
 import 'verification/verification_screen.dart';
 import 'portfolio/my_portfolio_screen.dart';
@@ -22,6 +23,17 @@ class MainWrapperScreen extends ConsumerWidget {
         title: _getTitle(currentIndex),
         showBackButton: false,
         showDrawer: true,
+        actions: currentIndex == 0
+            ? [
+                IconButton(
+                  icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                  onPressed: () {
+                    // Trigger refresh for Feed
+                    ref.invalidate(globalFeedProvider);
+                  },
+                ),
+              ]
+            : null,
       ),
       drawer: const AppDrawer(),
       body: _getScreen(currentIndex),

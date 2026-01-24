@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/education_model.dart';
 import '../../services/api_service.dart';
+import '../../utils/colors.dart';
 import '../../widgets/forms/edit_education_screen.dart';
 import '../../widgets/common/proof_dialog.dart';
 
@@ -50,40 +51,50 @@ class _EducationCardState extends State<EducationCard> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         margin: const EdgeInsets.only(bottom: 12),
+        // decoration: BoxDecoration(
+        //   gradient: isActive
+        //       ? LinearGradient(
+        //           colors: [
+        //             const Color(0xFFF3E5F5),
+        //             const Color(0xFFE1BEE7),
+        //           ],
+        //           begin: Alignment.topLeft,
+        //           end: Alignment.bottomRight,
+        //         )
+        //       : null,
+        //   color: isActive ? null : Colors.white.withOpacity(0.5),
+        //   borderRadius: BorderRadius.circular(20),
+        //   border: Border.all(
+        //     color: isActive
+        //         ? const Color(0xFF9D50BB)
+        //         : Colors.grey.withOpacity(0.2),
+        //     width: isActive ? 2 : 1,
+        //   ),
+        //   boxShadow: isActive
+        //       ? [
+        //           BoxShadow(
+        //             color: const Color(0xFF9D50BB).withOpacity(0.2),
+        //             blurRadius: 20,
+        //             offset: const Offset(0, 10),
+        //           ),
+        //         ]
+        //       : [
+        //           BoxShadow(
+        //             color: Colors.black.withOpacity(0.03),
+        //             blurRadius: 8,
+        //             offset: const Offset(0, 4),
+        //           ),
+        //         ],
+        // ),
         decoration: BoxDecoration(
-          gradient: isActive
-              ? LinearGradient(
-                  colors: [
-                    const Color(0xFFF3E5F5),
-                    const Color(0xFFE1BEE7),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                )
-              : null,
-          color: isActive ? null : Colors.white.withOpacity(0.5),
-          borderRadius: BorderRadius.circular(20),
+          color: isActive
+              ?  const Color(0xFF1A1A2E)
+              : const Color(0xFF1A1A2E).withOpacity(0.7),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isActive
-                ? const Color(0xFF9D50BB)
-                : Colors.grey.withOpacity(0.2),
+            color: isActive ? AppColors.primary : Colors.grey.withOpacity(0.2),
             width: isActive ? 2 : 1,
           ),
-          boxShadow: isActive
-              ? [
-                  BoxShadow(
-                    color: const Color(0xFF9D50BB).withOpacity(0.2),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
-                  ),
-                ]
-              : [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.03),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20),
@@ -113,61 +124,81 @@ class _EducationCardState extends State<EducationCard> {
                   children: [
                     // School Icon
                     Container(
-                      width: 56,
-                      height: 56,
+                      width: 52,
+                      height: 52,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: isActive
-                              ? [
-                                  const Color(0xFF9D50BB),
-                                  const Color(0xFF6E48AA),
-                                ]
-                              : [
-                                  Colors.grey.shade200,
-                                  Colors.grey.shade300,
-                                ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+                        color: isActive
+                            ? AppColors.primary.withOpacity(0.15)
+                            : Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isActive ? AppColors.primary : Colors.grey.shade300,
+                          width: 1.5,
                         ),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: isActive
-                            ? [
-                                BoxShadow(
-                                  color:
-                                      const Color(0xFF9D50BB).withOpacity(0.3),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ]
-                            : [],
                       ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: (widget.education.media.isNotEmpty ||
-                                widget.education.logo != null)
-                            ? Image.network(
-                                widget.education.media.isNotEmpty
-                                    ? widget.education.media[0]
-                                    : widget.education.logo!,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Icon(
-                                  Icons.school_rounded,
-                                  size: 28,
-                                  color: isActive
-                                      ? Colors.white
-                                      : Colors.grey.shade600,
-                                ),
-                              )
-                            : Icon(
-                                Icons.school_rounded,
-                                size: 28,
-                                color: isActive
-                                    ? Colors.white
-                                    : Colors.grey.shade600,
-                              ),
+                      child: Icon(
+                        Icons.school_rounded,
+                        size: 24,
+                        color: isActive ? AppColors.primary : Colors.grey.shade600,
                       ),
                     ),
+
+                    // Container(
+                    //   width: 56,
+                    //   height: 56,
+                    //   decoration: BoxDecoration(
+                    //     gradient: LinearGradient(
+                    //       colors: isActive
+                    //           ? [
+                    //               const Color(0xFF9D50BB),
+                    //               const Color(0xFF6E48AA),
+                    //             ]
+                    //           : [
+                    //               Colors.grey.shade200,
+                    //               Colors.grey.shade300,
+                    //             ],
+                    //       begin: Alignment.topLeft,
+                    //       end: Alignment.bottomRight,
+                    //     ),
+                    //     borderRadius: BorderRadius.circular(16),
+                    //     boxShadow: isActive
+                    //         ? [
+                    //             BoxShadow(
+                    //               color:
+                    //                   const Color(0xFF9D50BB).withOpacity(0.3),
+                    //               blurRadius: 12,
+                    //               offset: const Offset(0, 4),
+                    //             ),
+                    //           ]
+                    //         : [],
+                    //   ),
+                    //   child: ClipRRect(
+                    //     borderRadius: BorderRadius.circular(16),
+                    //     child: (widget.education.media.isNotEmpty ||
+                    //             widget.education.logo != null)
+                    //         ? Image.network(
+                    //             widget.education.media.isNotEmpty
+                    //                 ? widget.education.media[0]
+                    //                 : widget.education.logo!,
+                    //             fit: BoxFit.cover,
+                    //             errorBuilder: (context, error, stackTrace) =>
+                    //                 Icon(
+                    //               Icons.school_rounded,
+                    //               size: 28,
+                    //               color: isActive
+                    //                   ? Colors.white
+                    //                   : Colors.grey.shade600,
+                    //             ),
+                    //           )
+                    //         : Icon(
+                    //             Icons.school_rounded,
+                    //             size: 28,
+                    //             color: isActive
+                    //                 ? Colors.white
+                    //                 : Colors.grey.shade600,
+                    //           ),
+                    //   ),
+                    // ),
                     const SizedBox(width: 14),
 
                     // Content
@@ -228,33 +259,64 @@ class _EducationCardState extends State<EducationCard> {
                                   ),
                                 );
                               },
+                              // child: Container(
+                              //   padding: const EdgeInsets.symmetric(
+                              //       horizontal: 10, vertical: 5),
+                              //   decoration: BoxDecoration(
+                              //     gradient: const LinearGradient(
+                              //       colors: [
+                              //         Color(0xFF9D50BB),
+                              //         Color(0xFF6E48AA),
+                              //       ],
+                              //     ),
+                              //     borderRadius: BorderRadius.circular(20),
+                              //     boxShadow: [
+                              //       BoxShadow(
+                              //         color: const Color(0xFF9D50BB)
+                              //             .withOpacity(0.3),
+                              //         blurRadius: 8,
+                              //         offset: const Offset(0, 2),
+                              //       ),
+                              //     ],
+                              //   ),
+                              //   child: Row(
+                              //     mainAxisSize: MainAxisSize.min,
+                              //     children: [
+                              //       const Icon(
+                              //         Icons.verified,
+                              //         size: 12,
+                              //         color: Colors.white,
+                              //       ),
+                              //       const SizedBox(width: 4),
+                              //       Text(
+                              //         'VERIFIED',
+                              //         style: GoogleFonts.inter(
+                              //           fontSize: 9,
+                              //           fontWeight: FontWeight.w700,
+                              //           color: Colors.white,
+                              //           letterSpacing: 0.5,
+                              //         ),
+                              //       ),
+                              //     ],
+                              //   ),
+                              // ),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 5),
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Color(0xFF9D50BB),
-                                      Color(0xFF6E48AA),
-                                    ],
+                                  color: AppColors.primary.withOpacity(0.15),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: AppColors.primary,
+                                    width: 1,
                                   ),
-                                  borderRadius: BorderRadius.circular(20),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFF9D50BB)
-                                          .withOpacity(0.3),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     const Icon(
-                                      Icons.verified,
+                                      Icons.verified_rounded,
                                       size: 12,
-                                      color: Colors.white,
+                                      color: AppColors.primary,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
@@ -262,7 +324,7 @@ class _EducationCardState extends State<EducationCard> {
                                       style: GoogleFonts.inter(
                                         fontSize: 9,
                                         fontWeight: FontWeight.w700,
-                                        color: Colors.white,
+                                        color: AppColors.primary,
                                         letterSpacing: 0.5,
                                       ),
                                     ),

@@ -28,10 +28,10 @@ class AuroraFormContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFFFFFFF),
       resizeToAvoidBottomInset: true,
       body: Container(
-        color: const Color(0xFFF8FAFC),
+        color: const Color(0xED050819),
         child: Column(
           children: [
             _buildHeader(context),
@@ -59,12 +59,14 @@ class AuroraFormContainer extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.primary, const Color(0xFF63B1A8)],
+          colors: [AppColors.darkBackground, AppColors.primary],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.3),
-            blurRadius: 10,
+            color: AppColors.neonYellow.withOpacity(0.2),
+            blurRadius: 15,
             offset: const Offset(0, 4),
           ),
         ],
@@ -80,7 +82,7 @@ class AuroraFormContainer extends StatelessWidget {
             child: Text(
               title.toUpperCase(),
               textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.playfairDisplay(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: Colors.white,
@@ -100,8 +102,8 @@ class AuroraFormContainer extends StatelessWidget {
               : ElevatedButton(
                   onPressed: onSave,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: AppColors.primary,
+                    backgroundColor: AppColors.neonYellow,
+                    foregroundColor: AppColors.darkBackground,
                     elevation: 0,
                     padding:
                         const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
@@ -139,15 +141,15 @@ class AuroraSection extends StatelessWidget {
       margin: const EdgeInsets.only(top: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFF1A1A2E),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: const Color(0xFFE2E8F0),
+          color: AppColors.primary.withOpacity(0.3),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF64748B).withOpacity(0.08),
+            color: AppColors.neonYellow.withOpacity(0.1),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
@@ -162,7 +164,7 @@ class AuroraSection extends StatelessWidget {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [AppColors.primary, const Color(0xFF63B1A8)],
+                    colors: [AppColors.primary, AppColors.vibrantPurple],
                   ),
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -174,7 +176,7 @@ class AuroraSection extends StatelessWidget {
                 style: GoogleFonts.inter(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF1A1A1A),
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
@@ -240,11 +242,15 @@ class AuroraCheckbox extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: const Color(0xFF1A1A2E),
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: AppColors.primary.withOpacity(0.2),
+            width: 1,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey[200]!,
+              color: AppColors.neonYellow.withOpacity(0.05),
               blurRadius: 15,
               offset: const Offset(0, 5),
             ),
@@ -258,13 +264,10 @@ class AuroraCheckbox extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: value
                     ? LinearGradient(
-                        colors: [
-                          AppColors.primary,
-                          AppColors.primary.withOpacity(0.7)
-                        ],
+                        colors: [AppColors.primary, AppColors.vibrantPurple],
                       )
                     : null,
-                color: value ? null : Colors.grey[300],
+                color: value ? null : const Color(0xFF2D2D3D),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: value
@@ -279,7 +282,7 @@ class AuroraCheckbox extends StatelessWidget {
                 style: GoogleFonts.inter(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF1A1A1A),
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -316,18 +319,22 @@ class AuroraDropdown extends StatelessWidget {
           style: GoogleFonts.inter(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF1A1A1A),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: const Color(0xFF1A1A2E),
             borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: AppColors.primary.withOpacity(0.2),
+              width: 1,
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey[200]!,
+                color: AppColors.neonYellow.withOpacity(0.05),
                 blurRadius: 15,
                 offset: const Offset(0, 5),
               ),
@@ -345,7 +352,7 @@ class AuroraDropdown extends StatelessWidget {
                     icon: const Icon(Icons.keyboard_arrow_down_rounded),
                     style: GoogleFonts.inter(
                       fontSize: 15,
-                      color: const Color(0xFF1A1A1A),
+                      color: AppColors.textPrimary,
                     ),
                     items: items.map((type) {
                       return DropdownMenuItem(
@@ -389,18 +396,22 @@ class AuroraYearPicker extends StatelessWidget {
           style: GoogleFonts.inter(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF1A1A1A),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: const Color(0xFF1A1A2E),
             borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: AppColors.primary.withOpacity(0.2),
+              width: 1,
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey[200]!,
+                color: AppColors.neonYellow.withOpacity(0.05),
                 blurRadius: 15,
                 offset: const Offset(0, 5),
               ),
@@ -520,8 +531,12 @@ class _AuroraVerificationWidgetState extends State<AuroraVerificationWidget> {
       children: [
         Container(
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.7),
+            color: const Color(0xFF1A1A2E),
             borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppColors.primary.withOpacity(0.2),
+              width: 1,
+            ),
           ),
           child: Row(
             children: [
@@ -555,7 +570,7 @@ class _AuroraVerificationWidgetState extends State<AuroraVerificationWidget> {
           decoration: BoxDecoration(
             gradient: isSelected
                 ? LinearGradient(
-                    colors: [AppColors.primary, const Color(0xFF63B1A8)],
+                    colors: [AppColors.primary, AppColors.vibrantPurple],
                   )
                 : null,
             borderRadius: BorderRadius.circular(16),
@@ -566,7 +581,7 @@ class _AuroraVerificationWidgetState extends State<AuroraVerificationWidget> {
             style: GoogleFonts.inter(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: isSelected ? Colors.white : Colors.grey[600],
+              color: isSelected ? AppColors.darkBackground : AppColors.textSecondary,
             ),
           ),
         ),

@@ -90,6 +90,7 @@ class _DocumentUploadState extends State<DocumentUpload> {
         ),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
             padding: const EdgeInsets.all(16),

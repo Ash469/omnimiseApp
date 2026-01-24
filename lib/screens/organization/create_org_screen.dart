@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../image_upload.dart';
+import '../../org_logo_upload.dart';
 import '../../providers/organization_provider.dart';
 import '../../utils/colors.dart';
 import '../../utils/text_styles.dart';
@@ -157,8 +157,8 @@ class _Step1Content extends ConsumerWidget {
         ),
         SizedBox(height: 24),
         _InputField(
-          label: 'Name',
-          hint: isInstitution ? 'Enter institution name' : 'Enter company name',
+          label: 'Organization Name',
+          hint: isInstitution ? 'e.g. Mumbai University' : 'e.g. Acme Corp',
           isRequired: true,
           value: formState.name,
           onChanged: (v) => ref
@@ -174,7 +174,7 @@ class _Step1Content extends ConsumerWidget {
         ),
         SizedBox(height: 20),
         _InputField(
-          label: 'Website',
+          label: 'Official Website',
           hint: 'https://example.com',
           isRequired: true,
           value: formState.website,
@@ -233,7 +233,7 @@ class _Step1Content extends ConsumerWidget {
           _DropdownField(
             label: 'Organization type',
             value: formState.organizationType,
-            items: [
+            items: const [
               'Public company',
               'Self-employed',
               'Government agency',
@@ -292,7 +292,7 @@ class _Step2Content extends ConsumerWidget {
         SizedBox(height: 24),
         _InputField(
           label: 'Description',
-          hint: 'Tell people about your organization...',
+          hint: 'Tell us about your organization...',
           maxLines: 5,
           isRequired: true,
           value: formState.description ?? '',

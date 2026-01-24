@@ -299,9 +299,9 @@ class _PostCardState extends State<_PostCard> {
             onTap: () => _navigateToProfile(post),
             child: Container(
               padding: const EdgeInsets.all(2.5),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                       colors: [FeedScreen.kPurple, FeedScreen.kLime],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight)),

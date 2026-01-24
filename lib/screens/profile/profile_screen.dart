@@ -273,19 +273,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     color: isDarkMode ? AppColors.darkCard : Colors.grey[50],
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: isDarkMode
-                          ? Colors.white.withOpacity(0.05)
-                          : Colors.grey[200]!,
+                      color: AppColors.primary.withOpacity(0.3),
+                      width: 1.5,
                     ),
                   ),
                   child: Column(
                     children: integrations
                         .take(3)
                         .map((integration) => IntegrationRow(
-                              name: integration.name,
-                              isLive: integration.status ==
-                                  IntegrationStatus.connected,
-                            ))
+                      name: integration.name,
+                      isLive: integration.status == IntegrationStatus.connected,
+                    ))
                         .toList(),
                   ),
                 ),
@@ -335,20 +333,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+
   Widget _buildAddPortfolioButton() {
     return GestureDetector(
       onTap: _showAddPortfolioDialog,
       child: DottedBorder(
         options: RoundedRectDottedBorderOptions(
           radius: const Radius.circular(24),
-          color: AppColors.primary.withOpacity(0.4),
-          strokeWidth: 1.5,
+          color: AppColors.accent,
+          strokeWidth: 2,
           dashPattern: const [6, 4],
         ),
         child: Container(
           width: 110,
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.03),
+            color: AppColors.accent.withOpacity(0.1),
             borderRadius: BorderRadius.circular(24),
           ),
           child: Column(
@@ -357,19 +356,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.1),
+                  color: AppColors.accent.withOpacity(0.2),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.add_rounded,
-                    color: AppColors.primary, size: 24),
+                    color: AppColors.accent, size: 24),
               ),
               const SizedBox(height: 10),
               Text(
                 'ADD ROLE',
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.inter(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
+                  color: AppColors.accent,
                 ),
               ),
             ],
@@ -378,6 +377,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
   }
+
 
   Widget _buildViewMoreButton({
     required String label,
@@ -393,21 +393,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
-            color:
-                isDarkMode ? Colors.white.withOpacity(0.03) : Colors.grey[100],
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isDarkMode
-                  ? Colors.white.withOpacity(0.05)
-                  : Colors.grey[200]!,
-            ),
+            color: isDarkMode
+                ? Colors.white.withOpacity(0.05)
+                : Colors.grey[100],
+            // borderRadius: BorderRadius.circular(16),
+            // border: Border.all(
+            //   color: AppColors.primary,
+            //   width: 1.5,
+            // ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 label,
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.inter(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppColors.primary,
@@ -427,6 +427,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
   }
+
 
   void _showAuroraDialog(BuildContext context, {required Widget child}) {
     showGeneralDialog(
@@ -555,21 +556,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.1),
+            color: AppColors.accent.withOpacity(0.15),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+            border: Border.all(color: AppColors.accent, width: 1.5),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.add_rounded, color: AppColors.primary, size: 18),
+              const Icon(Icons.add_rounded, color: AppColors.accent, size: 18),
               const SizedBox(width: 4),
               Text(
                 label,
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.inter(
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.accent,
                 ),
               ),
             ],
@@ -608,11 +609,11 @@ class _SectionHeader extends StatelessWidget {
         const SizedBox(width: 12),
         Text(
           title,
-          style: GoogleFonts.merriweather(
+          style: GoogleFonts.inter(
             fontSize: 16,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             letterSpacing: 0.5,
-            color: isDarkMode ? Colors.white : AppColors.textPrimary,
+            color: isDarkMode ? AppColors.accent : AppColors.textPrimary,
           ),
         ),
         const Spacer(),

@@ -6,8 +6,8 @@ import '../../providers/followers_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/colors.dart';
-import '../../widgets/common/custom_app_bar.dart';
 import '../../widgets/common/app_drawer.dart';
+import '../../widgets/common/custom_app_bar.dart';
 import '../portfolio/public_portfolio_screen.dart';
 
 class NetworkScreen extends ConsumerStatefulWidget {
@@ -61,8 +61,8 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
           children: [
             TabBar(
               controller: _tabController,
-              indicatorColor: AppColors.primary,
-              labelColor: AppColors.primary,
+              indicatorColor: AppColors.accent,
+              labelColor: AppColors.accent,
               unselectedLabelColor:
                   isDarkMode ? Colors.grey[400] : Colors.grey[600],
               tabs: [
@@ -133,25 +133,59 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
             itemCount: users.length,
             itemBuilder: (context, index) {
               final userItem = users[index];
+
               return ListTile(
-                leading: CircleAvatar(
-                  backgroundImage: userItem.avatarUrl != null &&
-                          userItem.avatarUrl!.isNotEmpty
-                      ? NetworkImage(userItem.avatarUrl!)
-                      : null,
-                  child:
-                      userItem.avatarUrl == null || userItem.avatarUrl!.isEmpty
-                          ? Text(
-                              userItem.name.isNotEmpty
-                                  ? userItem.name[0].toUpperCase()
-                                  : '?',
-                              style: const TextStyle(color: Colors.white),
-                            )
-                          : null,
+                leading: Container(
+                  padding: const EdgeInsets.all(2.5), // border thickness
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [AppColors.primary, AppColors.accent],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                  child: CircleAvatar(
+                    radius: 22,
+                    backgroundColor: Colors.black, // inner background
+                    backgroundImage: userItem.avatarUrl != null &&
+                        userItem.avatarUrl!.isNotEmpty
+                        ? NetworkImage(userItem.avatarUrl!)
+                        : null,
+                    child: userItem.avatarUrl == null ||
+                        userItem.avatarUrl!.isEmpty
+                        ? Text(
+                      userItem.name.isNotEmpty
+                          ? userItem.name[0].toUpperCase()
+                          : '?',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    )
+                        : null,
+                  ),
                 ),
-                title:
-                    Text(userItem.name.isNotEmpty ? userItem.name : 'Unknown'),
-                subtitle: Text(userItem.email ?? 'No email'),
+                // title: Text(
+                //   userItem.name.isNotEmpty ? userItem.name : 'Unknown',
+                // ),
+                // subtitle: Text(userItem.email ?? 'No email'),
+
+                title: Text(
+                  userItem.name.isNotEmpty ? userItem.name : 'Unknown',
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                subtitle: Text(
+                  '@${userItem.username}',
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    color: isDarkMode ? Colors.grey.shade400 : Colors.grey.shade600,
+                  ),
+                ),
                 onTap: () {
                   Navigator.push(
                     context,
@@ -164,6 +198,7 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
               );
             },
           );
+
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) {

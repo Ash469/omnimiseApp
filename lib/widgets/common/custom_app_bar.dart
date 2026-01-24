@@ -22,7 +22,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     return SafeArea(
       child: AppBar(
         primary: false,
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.glassDark,
         elevation: 0,
         centerTitle: true,
         leading: leading ??
@@ -43,9 +43,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                     : null),
         title: Text(
           title,
-          style: GoogleFonts.openSans(
+          style: GoogleFonts.robotoSlab(
             fontSize: 18,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
         ),

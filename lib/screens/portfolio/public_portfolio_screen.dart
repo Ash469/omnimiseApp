@@ -11,6 +11,7 @@ import '../../providers/user_provider.dart';
 import '../../providers/posts_provider.dart';
 import '../../providers/follow_provider.dart';
 import '../../providers/service_providers.dart';
+import '../../utils/colors.dart';
 import '../main_wrapper_screen.dart';
 import '../../widgets/common/custom_bottom_nav_bar.dart';
 import './company_view_widget.dart';
@@ -260,7 +261,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
         _buildProfileCard(context, user, kMidnight, kLime, kPurple, roleTitle,
             roleDescription),
         _buildCategoryIcons(kMidnight, kLime, kPurple),
-        _buildTabBar(kMidnight, kLime),
+        _buildTabBar(AppColors.accent, Colors.grey),
         _buildTabContent(user, experiences, projects, educations, kMidnight,
             kLime, kPurple, roleId),
       ],
@@ -316,51 +317,34 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                              color: Colors.white70, size: 16),
-                          onPressed: () => Navigator.maybePop(context),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            user.name,
-                            style: GoogleFonts.merriweather(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      user.name,
+                      style: GoogleFonts.merriweather(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
                     ),
                     Text(
                       '@${user.username}',
                       style: GoogleFonts.merriweather(
                         fontSize: 14,
-                        color: kLime.withValues(alpha: 0.8),
+                        color: kLime.withOpacity(0.8),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 4),
                       decoration: BoxDecoration(
-                        color: kPurple.withValues(alpha: 0.2),
+                        color: kPurple.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(8),
-                        border:
-                            Border.all(color: kPurple.withValues(alpha: 0.4)),
+                        border: Border.all(color: kPurple.withOpacity(0.4)),
                       ),
                       child: Text(
                         roleTitle.toUpperCase(),
-                        style: GoogleFonts.spaceMono(
+                        style: GoogleFonts.merriweather(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.5,
@@ -375,12 +359,12 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
             ],
           ),
           if (roleDescription.isNotEmpty) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 11),
             Text(
               roleDescription,
               style: GoogleFonts.merriweather(
                 fontSize: 14,
-                color: Colors.white.withValues(alpha: 0.7),
+                color: Colors.white.withOpacity(0.7),
                 height: 1.6,
               ),
             ),
@@ -503,59 +487,70 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
     );
   }
 
-  Widget _buildTabBar(Color kMidnight, Color kLime) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildTab(Icons.auto_awesome_rounded, 'Posts', 0, kMidnight, kLime),
-          _buildTab(Icons.work_rounded, 'Exp', 1, kMidnight, kLime),
-          _buildTab(
-              Icons.rocket_launch_rounded, 'Projects', 2, kMidnight, kLime),
-          _buildTab(Icons.school_rounded, 'Edu', 3, kMidnight, kLime),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTab(
-      IconData icon, String label, int index, Color kMidnight, Color kLime) {
-    final isActive = _selectedTab == index;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _selectedTab = index),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: isActive
-                ? Colors.white.withValues(alpha: 0.1)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: isActive ? kLime : Colors.transparent),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+  Widget _buildTabBar(Color activeColor, Color inactiveColor) {
+    return Column(
+      children: [
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(icon, color: isActive ? kLime : Colors.white38, size: 18),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: GoogleFonts.spaceMono(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  color: isActive ? kLime : Colors.white38,
-                ),
-              ),
+              _simpleTab('POSTS', 0, activeColor, inactiveColor),
+              _simpleTab('EXPERIENCE', 1, activeColor, inactiveColor),
+              _simpleTab('PROJECTS', 2, activeColor, inactiveColor),
+              _simpleTab('EDUCATION', 3, activeColor, inactiveColor),
             ],
           ),
         ),
+        const SizedBox(height: 8),
+        Divider(
+          height: 1,
+          thickness: 0.6,
+          color: Colors.white.withOpacity(0.08),
+        ),
+      ],
+    );
+  }
+
+  Widget _simpleTab(
+      String title,
+      int index,
+      Color activeColor,
+      Color inactiveColor,
+      ) {
+    final isSelected = _selectedTab == index;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        setState(() {
+          _selectedTab = index;
+        });
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            title,
+            style: GoogleFonts.merriweather(
+              fontSize: 13,
+              letterSpacing: 0.8,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+              color: isSelected ? activeColor : inactiveColor,
+            ),
+          ),
+          const SizedBox(height: 6),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+            height: 2,
+            width: isSelected ? 22 : 0,
+            decoration: BoxDecoration(
+              color: activeColor,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ],
       ),
     );
   }

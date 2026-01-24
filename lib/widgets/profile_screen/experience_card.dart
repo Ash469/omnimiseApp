@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/experience_model.dart';
 import '../../services/api_service.dart';
+import '../../utils/colors.dart';
 import '../../widgets/forms/edit_exprience_screen.dart';
 import '../../widgets/common/proof_dialog.dart';
 
@@ -58,40 +59,50 @@ class _ExperienceCardState extends State<ExperienceCard> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         // margin: const EdgeInsets.only(bottom: 12),
+        // decoration: BoxDecoration(
+        //   gradient: isActive
+        //       ? const LinearGradient(
+        //           colors: [
+        //             Color(0xFFF0FDFA),
+        //             Color(0xFFE6FAF5),
+        //           ],
+        //           begin: Alignment.topLeft,
+        //           end: Alignment.bottomRight,
+        //         )
+        //       : null,
+        //   color: isActive ? null : Colors.white.withOpacity(0.5),
+        //   borderRadius: BorderRadius.circular(20),
+        //   border: Border.all(
+        //     color: isActive
+        //         ? const Color(0xFF00E676)
+        //         : Colors.grey.withOpacity(0.2),
+        //     width: isActive ? 2 : 1,
+        //   ),
+        //   boxShadow: isActive
+        //       ? [
+        //           BoxShadow(
+        //             color: const Color(0xFF00E676).withOpacity(0.2),
+        //             blurRadius: 20,
+        //             offset: const Offset(0, 10),
+        //           ),
+        //         ]
+        //       : [
+        //           BoxShadow(
+        //             color: Colors.black.withOpacity(0.03),
+        //             blurRadius: 8,
+        //             offset: const Offset(0, 4),
+        //           ),
+        //         ],
+        // ),
         decoration: BoxDecoration(
-          gradient: isActive
-              ? const LinearGradient(
-                  colors: [
-                    Color(0xFFF0FDFA),
-                    Color(0xFFE6FAF5),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                )
-              : null,
-          color: isActive ? null : Colors.white.withOpacity(0.5),
-          borderRadius: BorderRadius.circular(20),
+          color: isActive
+              ?const Color(0xFF1A1A2E)
+              : const Color(0xFF1A1A2E).withOpacity(0.7) ,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isActive
-                ? const Color(0xFF00E676)
-                : Colors.grey.withOpacity(0.2),
+            color: isActive ? AppColors.accent : Colors.grey.withOpacity(0.2),
             width: isActive ? 2 : 1,
           ),
-          boxShadow: isActive
-              ? [
-                  BoxShadow(
-                    color: const Color(0xFF00E676).withOpacity(0.2),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
-                  ),
-                ]
-              : [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.03),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20),
@@ -120,55 +131,75 @@ class _ExperienceCardState extends State<ExperienceCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Icon Container
+                    // Container(
+                    //   width: 48,
+                    //   height: 48,
+                    //   decoration: BoxDecoration(
+                    //     gradient: const LinearGradient(
+                    //       colors: [
+                    //         Color(0xFF00E676),
+                    //         Color(0xFF00D9FF),
+                    //       ],
+                    //       begin: Alignment.topLeft,
+                    //       end: Alignment.bottomRight,
+                    //     ),
+                    //     borderRadius: BorderRadius.circular(14),
+                    //     boxShadow: isActive
+                    //         ? [
+                    //             BoxShadow(
+                    //               color:
+                    //                   const Color(0xFF00E676).withOpacity(0.3),
+                    //               blurRadius: 12,
+                    //               offset: const Offset(0, 4),
+                    //             ),
+                    //           ]
+                    //         : [],
+                    //   ),
+                    //   child: ClipRRect(
+                    //     borderRadius: BorderRadius.circular(14),
+                    //     child: (widget.experience.media.isNotEmpty ||
+                    //             widget.experience.logo != null)
+                    //         ? Image.network(
+                    //             widget.experience.media.isNotEmpty
+                    //                 ? widget.experience.media[0]
+                    //                 : widget.experience.logo!,
+                    //             fit: BoxFit.cover,
+                    //             errorBuilder: (context, error, stackTrace) =>
+                    //                 Icon(
+                    //               Icons.business_center_rounded,
+                    //               size: 24,
+                    //               color: isActive
+                    //                   ? Colors.white
+                    //                   : Colors.grey.shade600,
+                    //             ),
+                    //           )
+                    //         : Icon(
+                    //             Icons.business_center_rounded,
+                    //             size: 24,
+                    //             color: isActive
+                    //                 ? Colors.white
+                    //                 : Colors.grey.shade600,
+                    //           ),
+                    //   ),
+                    // ),
+
                     Container(
-                      width: 48,
-                      height: 48,
+                      width: 52,
+                      height: 52,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [
-                            Color(0xFF00E676),
-                            Color(0xFF00D9FF),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+                        color: isActive
+                            ? AppColors.accent.withOpacity(0.15)
+                            : Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isActive ? AppColors.accent : Colors.grey.shade300,
+                          width: 1.5,
                         ),
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: isActive
-                            ? [
-                                BoxShadow(
-                                  color:
-                                      const Color(0xFF00E676).withOpacity(0.3),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ]
-                            : [],
                       ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: (widget.experience.media.isNotEmpty ||
-                                widget.experience.logo != null)
-                            ? Image.network(
-                                widget.experience.media.isNotEmpty
-                                    ? widget.experience.media[0]
-                                    : widget.experience.logo!,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Icon(
-                                  Icons.business_center_rounded,
-                                  size: 24,
-                                  color: isActive
-                                      ? Colors.white
-                                      : Colors.grey.shade600,
-                                ),
-                              )
-                            : Icon(
-                                Icons.business_center_rounded,
-                                size: 24,
-                                color: isActive
-                                    ? Colors.white
-                                    : Colors.grey.shade600,
-                              ),
+                      child: Icon(
+                        Icons.business_center_rounded,
+                        size: 22,
+                        color: isActive ? AppColors.accent : Colors.grey.shade600,
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -212,33 +243,64 @@ class _ExperienceCardState extends State<ExperienceCard> {
                                   ),
                                 );
                               },
+                              // child: Container(
+                              //   padding: const EdgeInsets.symmetric(
+                              //       horizontal: 10, vertical: 5),
+                              //   decoration: BoxDecoration(
+                              //     gradient: const LinearGradient(
+                              //       colors: [
+                              //         Color(0xFF00E676),
+                              //         Color(0xFF00D9FF),
+                              //       ],
+                              //     ),
+                              //     borderRadius: BorderRadius.circular(20),
+                              //     boxShadow: [
+                              //       BoxShadow(
+                              //         color: const Color(0xFF00E676)
+                              //             .withOpacity(0.3),
+                              //         blurRadius: 8,
+                              //         offset: const Offset(0, 2),
+                              //       ),
+                              //     ],
+                              //   ),
+                              //   child: Row(
+                              //     mainAxisSize: MainAxisSize.min,
+                              //     children: [
+                              //       const Icon(
+                              //         Icons.verified,
+                              //         size: 12,
+                              //         color: Colors.white,
+                              //       ),
+                              //       const SizedBox(width: 4),
+                              //       Text(
+                              //         'VERIFIED',
+                              //         style: GoogleFonts.inter(
+                              //           fontSize: 9,
+                              //           fontWeight: FontWeight.w700,
+                              //           color: Colors.white,
+                              //           letterSpacing: 0.5,
+                              //         ),
+                              //       ),
+                              //     ],
+                              //   ),
+                              // ),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 5),
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Color(0xFF00E676),
-                                      Color(0xFF00D9FF),
-                                    ],
+                                  color: AppColors.primary.withOpacity(0.15),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: AppColors.primary,
+                                    width: 1,
                                   ),
-                                  borderRadius: BorderRadius.circular(20),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFF00E676)
-                                          .withOpacity(0.3),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(
-                                      Icons.verified,
+                                    Icon(
+                                      Icons.verified_rounded,
                                       size: 12,
-                                      color: Colors.white,
+                                      color: AppColors.primary,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
@@ -246,7 +308,7 @@ class _ExperienceCardState extends State<ExperienceCard> {
                                       style: GoogleFonts.inter(
                                         fontSize: 9,
                                         fontWeight: FontWeight.w700,
-                                        color: Colors.white,
+                                        color: AppColors.primary,
                                         letterSpacing: 0.5,
                                       ),
                                     ),

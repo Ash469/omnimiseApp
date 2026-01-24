@@ -16,7 +16,7 @@ class AppDrawer extends ConsumerWidget {
     final isDark = ref.watch(themeProvider);
     final currentIndex = ref.watch(navigationProvider);
 
-    final bgColor = isDark ? AppColors.darkBackground : Colors.white;
+    final bgColor =  AppColors.darkBackground;
 
     return Drawer(
       backgroundColor: bgColor,
@@ -25,12 +25,13 @@ class AppDrawer extends ConsumerWidget {
           Container(
             padding: EdgeInsets.zero,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.primary,
-                  AppColors.primary.withOpacity(0.8),
-                ],
-              ),
+              // gradient: LinearGradient(
+              //   colors: [
+              //     AppColors.primary,
+              //     AppColors.primary.withOpacity(0.8),
+              //   ],
+              // ),
+              color: AppColors.glassDark
             ),
             child: SafeArea(
               bottom: false,
@@ -71,9 +72,9 @@ class AppDrawer extends ConsumerWidget {
                             children: [
                               Text(
                                 currentUser?.name ?? 'Anonymous',
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.lobsterTwo(
                                   color: Colors.white,
-                                  fontSize: 18,
+                                  fontSize: 25,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -90,42 +91,48 @@ class AppDrawer extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 25),
-                    // Search Bar in Drawer
-                    GestureDetector(
-                      onTap: () {
-                        AppRouter.closeDrawerAndPush(
-                          context,
-                          AppRouter.searchScreen,
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: Colors.white24,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.search_rounded,
-                                color: Colors.white, size: 20),
-                            const SizedBox(width: 10),
-                            Text(
-                              'Search people, orgs...',
-                              style: GoogleFonts.inter(
-                                color: Colors.white70,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                    // const SizedBox(height: 25),
+                    // // Search Bar in Drawer
+                    // GestureDetector(
+                    //   onTap: () {
+                    //     AppRouter.closeDrawerAndPush(
+                    //       context,
+                    //       AppRouter.searchScreen,
+                    //     );
+                    //   },
+                    //   child: Container(
+                    //     padding: const EdgeInsets.symmetric(
+                    //         horizontal: 16, vertical: 12),
+                    //     decoration: BoxDecoration(
+                    //       color: Colors.white24,
+                    //       borderRadius: BorderRadius.circular(15),
+                    //     ),
+                    //     child: Row(
+                    //       children: [
+                    //         const Icon(Icons.search_rounded,
+                    //             color: Colors.white, size: 20),
+                    //         const SizedBox(width: 10),
+                    //         Text(
+                    //           'Search people, orgs...',
+                    //           style: GoogleFonts.inter(
+                    //             color: Colors.white70,
+                    //             fontSize: 14,
+                    //           ),
+                    //         ),
+                    //       ],
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
             ),
+          ),
+          const SizedBox(height: 5),
+
+          const Divider(
+            color: Colors.white54, // simple light line
+            thickness: 1,
           ),
           Expanded(
             child: ListView(
@@ -141,30 +148,21 @@ class AppDrawer extends ConsumerWidget {
                   isDark: isDark,
                 ),
                 _buildActionItem(
-                  icon: Icons.people_alt_rounded,
-                  title: 'Network',
-                  color: isDark ? Colors.white70 : AppColors.textPrimary,
-                  onTap: () {
-                    AppRouter.closeDrawerAndPush(
-                      context,
-                      AppRouter.networkScreen,
-                    );
-                  },
-                ),
-                _buildDrawerItem(
                   context,
                   ref: ref,
-                  icon: Icons.verified_user_rounded,
-                  title: 'Verification',
+                  icon: Icons.search_rounded,
+                  title: 'Search',
                   index: 1,
                   currentIndex: currentIndex,
-                  isDark: isDark,
+                  color: Colors.white70,
+                  screen: AppRouter.searchScreen,
                 ),
+
                 _buildDrawerItem(
                   context,
                   ref: ref,
                   icon: Icons.person_rounded,
-                  title: 'My Portfolio',
+                  title: 'Portfolio',
                   index: 2,
                   currentIndex: currentIndex,
                   isDark: isDark,
@@ -172,76 +170,98 @@ class AppDrawer extends ConsumerWidget {
                 _buildDrawerItem(
                   context,
                   ref: ref,
-                  icon: Icons.settings_rounded,
-                  title: 'Profile Settings',
+                  icon: Icons.verified_user_outlined,
+                  title: 'Verification',
                   index: 3,
                   currentIndex: currentIndex,
                   isDark: isDark,
                 ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                  child: Divider(),
+                _buildActionItem(
+                  context,
+                  ref: ref,
+                  icon: Icons.people_alt_rounded,
+                  title: 'My Network',
+                  index: 4,
+                  currentIndex: currentIndex,
+                  color: Colors.white70,
+                  screen: AppRouter.networkScreen,
+                ),
+
+                _buildDrawerItem(
+                  context,
+                  ref: ref,
+                  icon: Icons.movie_edit,
+                  title: 'Edit Profile',
+                  index: 5,
+                  currentIndex: currentIndex,
+                  isDark: isDark,
                 ),
                 _buildActionItem(
+                  context,
+                  ref: ref,
                   icon: Icons.business_rounded,
                   title: 'My Pages',
-                  color: isDark ? Colors.white70 : AppColors.textPrimary,
-                  onTap: () {
-                    AppRouter.closeDrawerAndPush(
-                      context,
-                      AppRouter.organizationScreen,
-                    );
-                  },
+                  index: 6,
+                  currentIndex: currentIndex,
+                  color: Colors.white70,
+                  screen: AppRouter.organizationScreen,
                 ),
+
                 _buildActionItem(
+                  context,
+                  ref: ref,
                   icon: Icons.add_business_rounded,
                   title: 'Create a Page',
-                  color: isDark ? Colors.white70 : AppColors.textPrimary,
-                  onTap: () {
-                    AppRouter.closeDrawerAndPush(
-                      context,
-                      AppRouter.createPageScreen,
-                    );
-                  },
+                  index: 7,
+                  color: Colors.white70,
+                  currentIndex: currentIndex,
+                  screen: AppRouter.createPageScreen,
                 ),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   child: Divider(),
                 ),
-                _buildActionItem(
-                  icon: Icons.logout_rounded,
-                  title: 'Logout',
-                  color: Colors.redAccent,
+                ListTile(
                   onTap: () => ref.read(authProvider.notifier).signOut(),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              children: [
-                const Icon(Icons.wb_sunny_rounded,
-                    size: 18, color: Colors.grey),
-                const SizedBox(width: 10),
-                Text(
-                  'Dark Mode',
-                  style: GoogleFonts.inter(
-                    fontSize: 14,
-                    color: Colors.grey,
-                    fontWeight: FontWeight.w500,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 5),
+                  leading: const Icon(Icons.logout_rounded, color: Colors.redAccent),
+                  title: Text(
+                    'Logout',
+                    style: GoogleFonts.inter(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.redAccent,
+                    ),
                   ),
                 ),
-                const Spacer(),
-                Switch.adaptive(
-                  value: isDark,
-                  onChanged: (val) =>
-                      ref.read(themeProvider.notifier).state = val,
-                  activeColor: AppColors.primary,
-                ),
               ],
             ),
           ),
+          // Padding(
+          //   padding: const EdgeInsets.all(20),
+          //   child: Row(
+          //     children: [
+          //       const Icon(Icons.wb_sunny_rounded,
+          //           size: 18, color: Colors.grey),
+          //       const SizedBox(width: 10),
+          //       Text(
+          //         'Dark Mode',
+          //         style: GoogleFonts.inter(
+          //           fontSize: 14,
+          //           color: Colors.grey,
+          //           fontWeight: FontWeight.w500,
+          //         ),
+          //       ),
+          //       const Spacer(),
+          //       Switch.adaptive(
+          //         value: isDark,
+          //         onChanged: (val) =>
+          //             ref.read(themeProvider.notifier).state = val,
+          //         activeColor: AppColors.primary,
+          //       ),
+          //     ],
+          //   ),
+          // ),
         ],
       ),
     );
@@ -280,17 +300,17 @@ class AppDrawer extends ConsumerWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 5),
       leading: Icon(
         icon,
-        color: isSelected ? AppColors.primary : Colors.grey,
+        color: isSelected ? AppColors.accent : Colors.grey,
         size: 24,
       ),
       title: Text(
         title,
-        style: GoogleFonts.inter(
+        style: GoogleFonts.merriweather(
           fontSize: 15,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
           color: isSelected
-              ? AppColors.primary
-              : (isDark ? Colors.white70 : AppColors.textPrimary),
+              ? AppColors.accent
+              : AppColors.textPrimary,
         ),
       ),
       trailing: isSelected
@@ -298,7 +318,7 @@ class AppDrawer extends ConsumerWidget {
               width: 5,
               height: 20,
               decoration: BoxDecoration(
-                color: AppColors.primary,
+                color: AppColors.accent,
                 borderRadius: BorderRadius.circular(5),
               ),
             )
@@ -306,24 +326,74 @@ class AppDrawer extends ConsumerWidget {
     );
   }
 
-  Widget _buildActionItem({
-    required IconData icon,
-    required String title,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
+
+  Widget _buildActionItem(
+      BuildContext context, {
+        required WidgetRef ref,
+        required IconData icon,
+        required String title,
+        required Color color,
+        required int index,
+        required int currentIndex,
+        required Widget screen,
+      }) {
+    final isSelected = index == currentIndex;
+
     return ListTile(
-      onTap: onTap,
+      onTap: () {
+        ref.read(navigationProvider.notifier).state = index;
+        AppRouter.closeDrawerAndPush(context, screen);
+      },
       contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 5),
-      leading: Icon(icon, color: color, size: 24),
+      leading: Icon(
+        icon,
+        color: isSelected ? AppColors.accent : Colors.grey,
+        size: 24,
+      ),
       title: Text(
         title,
-        style: GoogleFonts.inter(
+        style: GoogleFonts.merriweather(
           fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: color,
+          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          color: isSelected
+              ? AppColors.accent
+              : AppColors.textPrimary,
         ),
       ),
+      trailing: isSelected
+          ? Container(
+        width: 5,
+        height: 20,
+        decoration: BoxDecoration(
+          color: AppColors.accent,
+          borderRadius: BorderRadius.circular(5),
+        ),
+      )
+          : null,
     );
   }
+
+
+
+
+// Widget _buildActionItem({
+  //   required IconData icon,
+  //   required String title,
+  //   required Color color,
+  //   required VoidCallback onTap,
+  // }) {
+  //   return ListTile(
+  //     onTap: onTap,
+  //     contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 5),
+  //     leading: Icon(icon, color: color, size: 24),
+  //     title: Text(
+  //       title,
+  //       style: GoogleFonts.inter(
+  //         fontSize: 15,
+  //         fontWeight: FontWeight.w600,
+  //         color: color,
+  //       ),
+  //     ),
+  //   );
+  // }
 }

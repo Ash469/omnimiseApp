@@ -8,7 +8,7 @@ import 'package:omnimise/utils/text_styles.dart';
 
 
 class LogoUploadSection extends StatefulWidget {
-  final File? initialLogo; // ✅ CHANGE HERE
+  final File? initialLogo;
   final Function(File file)? onLogoSelected;
 
   const LogoUploadSection({
@@ -28,41 +28,19 @@ class _LogoUploadSectionState extends State<LogoUploadSection> {
   @override
   void initState() {
     super.initState();
-    _logoFile = widget.initialLogo; // ✅ FIXED
+    _logoFile = widget.initialLogo;
   }
 
-
-
-  Future<void> _pickAndCropImage() async {
+  Future<void> _pickImage() async {
     final XFile? picked = await _picker.pickImage(
       source: ImageSource.gallery,
-      imageQuality: 85, // compress
+      imageQuality: 85,
     );
 
     if (picked == null) return;
 
-    // Crop image
-    final CroppedFile? cropped = await ImageCropper().cropImage(
-      sourcePath: picked.path,
-      aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
-      compressQuality: 85,
-      uiSettings: [
-        AndroidUiSettings(
-          toolbarTitle: 'Crop Logo',
-          lockAspectRatio: true,
-        ),
-        IOSUiSettings(
-          title: 'Crop Logo',
-          aspectRatioLockEnabled: true,
-        ),
-      ],
-    );
+    final file = File(picked.path);
 
-    if (cropped == null) return;
-
-    final file = File(cropped.path);
-
-    // Size check (max 2MB)
     final sizeInMB = file.lengthSync() / (1024 * 1024);
     if (sizeInMB > 2) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -73,7 +51,6 @@ class _LogoUploadSectionState extends State<LogoUploadSection> {
 
     setState(() => _logoFile = file);
     widget.onLogoSelected?.call(file);
-
   }
 
   @override
@@ -90,7 +67,6 @@ class _LogoUploadSectionState extends State<LogoUploadSection> {
             'Logo',
             style: AppTextStyles.bodyMedium.copyWith(
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
             ),
           ),
 
@@ -108,15 +84,9 @@ class _LogoUploadSectionState extends State<LogoUploadSection> {
                 ),
                 child: _logoFile != null
                     ? ClipOval(
-                  child: Image.file(
-                    _logoFile!,
-                    fit: BoxFit.cover,
-                  ),
+                  child: Image.file(_logoFile!, fit: BoxFit.cover),
                 )
-                    : const Icon(
-                  Icons.add_photo_alternate_outlined,
-                  size: 40,
-                ),
+                    : const Icon(Icons.add_photo_alternate_outlined, size: 40),
               ),
 
               if (_logoFile != null)
@@ -131,11 +101,7 @@ class _LogoUploadSectionState extends State<LogoUploadSection> {
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 2),
                     ),
-                    child: const Icon(
-                      Icons.check,
-                      color: Colors.white,
-                      size: 16,
-                    ),
+                    child: const Icon(Icons.check, size: 16, color: Colors.white),
                   ),
                 ),
             ],
@@ -144,26 +110,16 @@ class _LogoUploadSectionState extends State<LogoUploadSection> {
           const SizedBox(height: 12),
 
           ElevatedButton.icon(
-            onPressed: _pickAndCropImage,
+            onPressed: _pickImage,
             icon: const Icon(Icons.upload, size: 18),
             label: const Text('Choose file'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: AppColors.primary,
-              side: BorderSide(color: AppColors.primary),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
           ),
 
           const SizedBox(height: 8),
 
           Text(
-            '300 x 300px recommended • Max 2MB • JPG, JPEG, PNG',
-            style: AppTextStyles.caption.copyWith(
-              color: AppColors.textTertiary,
-            ),
+            '300 x 300px recommended • Max 2MB • JPG, PNG',
+            style: AppTextStyles.caption,
             textAlign: TextAlign.center,
           ),
         ],
@@ -171,3 +127,4 @@ class _LogoUploadSectionState extends State<LogoUploadSection> {
     );
   }
 }
+

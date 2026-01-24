@@ -265,7 +265,7 @@ class _TabButton extends StatelessWidget {
         intensity: 0.8,
         surfaceIntensity: 0.1,
         color: isSelected
-            ? AppColors.primary
+            ? AppColors.accent
             : (isDark ? AppColors.darkCard : Colors.grey[200]),
         boxShape: NeumorphicBoxShape.roundRect(BorderRadius.circular(18)),
       ),
@@ -277,7 +277,7 @@ class _TabButton extends StatelessWidget {
           fontSize: 14,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
           color: isSelected
-              ? Colors.white
+              ? Colors.black87
               : (isDark ? Colors.grey[500] : Colors.grey[600]),
           letterSpacing: 0.2,
         ),
@@ -341,7 +341,7 @@ class _RequestCard extends StatelessWidget {
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: LinearGradient(
-                        colors: AppColors.animatedGradient1,
+                        colors: AppColors.animatedGradient2,
                       ),
                     ),
                     padding: const EdgeInsets.all(2),
@@ -458,7 +458,7 @@ class _RequestCard extends StatelessWidget {
                           style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: AppColors.primary,
+                            color: AppColors.accent,
                           ),
                         ),
                       ],
@@ -587,17 +587,32 @@ class _StatusIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isApproved = status == VerificationStatus.approved;
-    final Color color = isApproved ? AppColors.success : AppColors.warning;
-    final IconData icon =
-        isApproved ? Icons.check_circle_rounded : Icons.schedule_rounded;
+    late final Color color;
+    late final IconData icon;
+
+    switch (status) {
+      case VerificationStatus.approved:
+        color = AppColors.accent; // yellow / success
+        icon = Icons.check_circle_rounded;
+        break;
+
+      case VerificationStatus.rejected:
+        color = Colors.red;
+        icon = Icons.cancel_rounded;
+        break;
+
+      case VerificationStatus.pending:
+      default:
+        color = const Color(0xFFE68648); // orange
+        icon = Icons.schedule_rounded;
+    }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.grey[800],
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withOpacity(0.35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -618,3 +633,4 @@ class _StatusIndicator extends StatelessWidget {
     );
   }
 }
+

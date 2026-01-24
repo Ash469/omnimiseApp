@@ -18,13 +18,25 @@ class ProfileHeader extends ConsumerWidget {
       child: Row(
         children: [
           // Avatar with online indicator
-          GenZAvatar(
-            imageUrl: user.avatarUrl ?? 'https://i.pravatar.cc/50?img=5',
-            initials: user.name.substring(0, 1).toUpperCase(),
-            size: 70,
-            showBorder: true,
-            showOnlineIndicator: true,
+          Container(
+            padding: const EdgeInsets.all(3), // border thickness
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                colors: [AppColors.primary, AppColors.accent],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: GenZAvatar(
+              imageUrl: user.avatarUrl ?? 'https://i.pravatar.cc/50?img=5',
+              initials: user.name.substring(0, 1).toUpperCase(),
+              size: 64, // size - border padding
+              showBorder: false, // IMPORTANT: disable internal border
+              showOnlineIndicator: true,
+            ),
           ),
+
           const SizedBox(width: 16),
           // User Info
           Expanded(
@@ -47,14 +59,19 @@ class ProfileHeader extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(3),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: AppColors.accentGradient,
-                        ),
+                        color: AppColors.accent, // solid yellow
                         shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primary.withOpacity(0.4),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
                       child: const Icon(
                         Icons.verified,
-                        color: Colors.white,
+                        color: AppColors.primary,
                         size: 16,
                       ),
                     ),

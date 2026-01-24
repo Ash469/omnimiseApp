@@ -133,7 +133,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           children: [
             // Header with Gradient
             Container(
-              height: 280,
+              height: 260,
               width: double.infinity,
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
@@ -176,7 +176,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 10),
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -238,13 +238,21 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 24, vertical: 24),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        // gradient: LinearGradient(
+                        //   colors: [
+                        //     AppColors.authGradientStart,
+                        //     AppColors.authGradientEnd,
+                        //   ],
+                        //   begin: Alignment.topCenter,
+                        //   end: Alignment.bottomCenter,
+                        // ),
+                        color: AppColors.glassWhite,
                         borderRadius: BorderRadius.circular(32),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withOpacity(0.08),
                             blurRadius: 30,
-                            offset: const Offset(0, 15),
+                            offset: Offset(0, 15),
                           ),
                         ],
                       ),
@@ -308,7 +316,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 ? Text(
                                     'Forgot Password?',
                                     style: AppTextStyles.label.copyWith(
-                                      color: AppColors.authVibrantGreen,
+                                      color: AppColors.authGradientStart,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 11,
                                     ),
@@ -323,7 +331,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               onPressed: _submit,
                               isLoading: _isLoading,
                               isFullWidth: true,
-                              backgroundColor: AppColors.authVibrantGreen,
+                              backgroundColor: AppColors.authGradientStart,
                             ),
                           ),
                           const SizedBox(height: 24),
@@ -344,7 +352,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                     TextSpan(
                                       text: _isLogin ? 'Sign Up' : 'Log In',
                                       style: AppTextStyles.bodyMedium.copyWith(
-                                        color: AppColors.authVibrantGreen,
+                                        color: AppColors.authGradientStart,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -376,7 +384,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(Icons.check,
-                            size: 12, color: Colors.white),
+                            size: 12, color: AppColors.authGradientStart),
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -525,7 +533,7 @@ class _InputField extends StatelessWidget {
             hintText: hint,
             hintStyle: AppTextStyles.bodyMedium
                 .copyWith(color: const Color(0xFF94A3B8)),
-            prefixIcon: Icon(icon, color: const Color(0xFF94A3B8), size: 22),
+            prefixIcon: Icon(icon, color: AppColors.authGradientStart, size: 22),
             suffixIcon: isPassword
                 ? GestureDetector(
                     onTap: onToggleVisibility,

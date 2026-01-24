@@ -184,9 +184,14 @@ class _PublicProfileViewScreenState
                 child: Container(
                   width: 80,
                   height: 80,
-                  decoration: BoxDecoration(
+                  padding: const EdgeInsets.all(2.5), // border thickness
+                  decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.primary, width: 3),
+                    gradient: LinearGradient(
+                      colors: [AppColors.primary, AppColors.accent],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
                     image: const DecorationImage(
                         image: NetworkImage('https://i.pravatar.cc/300?img=5'),
                         fit: BoxFit.cover),

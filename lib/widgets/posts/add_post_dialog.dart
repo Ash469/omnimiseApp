@@ -158,8 +158,8 @@ class _AddPostDialogState extends State<AddPostDialog> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    AppColors.primary.withValues(alpha: 0.1),
-                    AppColors.primary.withValues(alpha: 0.05),
+                    AppColors.authGradientStart,
+                    AppColors.authGradientEnd
                   ],
                 ),
                 borderRadius: const BorderRadius.only(
@@ -175,9 +175,9 @@ class _AddPostDialogState extends State<AddPostDialog> {
                       color: AppColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.add_photo_alternate_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.glassDark,
                       size: 28,
                     ),
                   ),
@@ -207,7 +207,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
                           return Text(
                             postingAs,
                             style: AppTextStyles.caption.copyWith(
-                              color: AppColors.textSecondary,
+                              color: AppColors.glassBlack,
                               fontWeight: FontWeight.w500,
                             ),
                           );
@@ -454,7 +454,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
                         Text(
                           '(Optional)',
                           style: AppTextStyles.caption.copyWith(
-                            color: AppColors.textSecondary,
+                            color: AppColors.glassBlack,
                             fontStyle: FontStyle.italic,
                           ),
                         ),
@@ -530,7 +530,13 @@ class _AddPostDialogState extends State<AddPostDialog> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                gradient: LinearGradient(
+                  colors: [
+                    AppColors.authGradientStart,
+                    AppColors.authGradientEnd
+                  ],
+                ),
+                //color: AppColors.background,
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(24),
                   bottomRight: Radius.circular(24),
@@ -560,7 +566,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
                     child: Text(
                       'Cancel',
                       style: TextStyle(
-                        color: AppColors.textSecondary,
+                        color: Colors.black,
                         fontWeight: FontWeight.w600,
                         fontSize: 15,
                       ),

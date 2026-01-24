@@ -1,6 +1,7 @@
 import 'package:flutter_neumorphic_plus/flutter_neumorphic.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../utils/colors.dart';
 import './company_view_widget.dart';
 import '../../models/user_model.dart';
 import '../../models/experience_model.dart';
@@ -248,7 +249,8 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
             roleDescription),
         _buildCategoryIcons(
             educations, experiences, projects, kMidnight, kLime, kPurple),
-        _buildTabBar(kMidnight, kLime, kPurple),
+        // _buildTabBar(kMidnight, kLime, kPurple),
+        _buildTabBar(AppColors.accent, Colors.grey),
         _buildTabContent(
             educations, experiences, projects, kMidnight, kLime, kPurple),
       ],
@@ -266,7 +268,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
   ) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.04),
         borderRadius: BorderRadius.circular(28),
@@ -279,7 +281,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
             children: [
               Container(
                 width: 80,
-                height: 80,
+                height: 70,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(color: kLime, width: 2),
@@ -320,7 +322,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 4),
@@ -331,7 +333,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                       ),
                       child: Text(
                         roleTitle.toUpperCase(),
-                        style: GoogleFonts.spaceMono(
+                        style: GoogleFonts.merriweather(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.5,
@@ -345,7 +347,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
             ],
           ),
           if (roleDescription.isNotEmpty) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 11),
             Text(
               roleDescription,
               style: GoogleFonts.merriweather(
@@ -468,66 +470,74 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     );
   }
 
-  Widget _buildTabBar(Color kMidnight, Color kLime, Color kPurple) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+  Widget _buildTabBar(Color activeColor, Color inactiveColor) {
+    return Column(
+      children: [
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _simpleTab('POSTS', 0, activeColor, inactiveColor),
+              _simpleTab('EXPERIENCE', 1, activeColor, inactiveColor),
+              _simpleTab('PROJECTS', 2, activeColor, inactiveColor),
+              _simpleTab('EDUCATION', 3, activeColor, inactiveColor),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Divider(
+          height: 1,
+          thickness: 0.6,
+          color: Colors.white.withOpacity(0.08),
+        ),
+      ],
+    );
+  }
+
+  Widget _simpleTab(
+      String title,
+      int index,
+      Color activeColor,
+      Color inactiveColor,
+      ) {
+    final isSelected = _selectedTab == index;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        setState(() {
+          _selectedTab = index;
+        });
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          _buildTab(Icons.auto_awesome_rounded, 'Posts', 0, kMidnight, kLime,
-              kPurple),
-          _buildTab(Icons.work_rounded, 'Exp', 1, kMidnight, kLime, kPurple),
-          _buildTab(Icons.rocket_launch_rounded, 'Projects', 2, kMidnight,
-              kLime, kPurple),
-          _buildTab(Icons.school_rounded, 'Edu', 3, kMidnight, kLime, kPurple),
+          Text(
+            title,
+            style: GoogleFonts.merriweather(
+              fontSize: 13,
+              letterSpacing: 0.8,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+              color: isSelected ? activeColor : inactiveColor,
+            ),
+          ),
+          const SizedBox(height: 6),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+            height: 2,
+            width: isSelected ? 22 : 0,
+            decoration: BoxDecoration(
+              color: activeColor,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildTab(IconData icon, String label, int index, Color kMidnight,
-      Color kLime, Color kPurple) {
-    final isActive = _selectedTab == index;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _selectedTab = index),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color:
-                isActive ? Colors.white.withOpacity(0.1) : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: isActive ? kLime : Colors.transparent),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                color: isActive ? kLime : Colors.white38,
-                size: 18,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                style: GoogleFonts.spaceMono(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  color: isActive ? kLime : Colors.white38,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   Widget _buildTabContent(
     List<EducationModel> educations,

@@ -56,7 +56,7 @@ class AppColors {
   // ===== AUTH SCREEN SPECIFIC =====
   static const Color authVibrantGreen = Color(0xFFDFFF00);
   static const Color authGradientStart = Color(0xFFA020F0);
-  static const Color authGradientEnd = Color(0xFFDFFF00);
+  static const Color authGradientEnd = Color(0xFFD1E17E);
 
   // ===== GRADIENT COLORS =====
   static const Color gradientStart = Color(0xFFA020F0);
@@ -79,7 +79,7 @@ class AppColors {
   static const Color verified = Color(0xFFDFFF00);
   static const Color pending = Color(0xFFF59E0B);
   static const Color error = Color(0xFFEF4444);
-  static const Color success = Color(0xFFDFFF00);
+  static const Color success = Color(0xFF48ED07);
 
   // ===== UI ELEMENT COLORS =====
   static const Color divider = Color(0xFF2D2D3D);
@@ -104,11 +104,7 @@ class AppColors {
   static const Color neumorphicShadowDark = Color(0xFF050812);
 
   // ===== HOLOGRAPHIC GRADIENTS =====
-  static const List<Color> holoGradient = [
-    Color(0xFFA020F0), // Purple
-    Color(0xFFDFFF00), // Yellow
-    Color(0xFFFF00FF), // Magenta
-  ];
+  static const Color holoGradient = Color(0xFF0A0F1C);
 
   // ===== GEN Z VIBRANT GRADIENTS =====
   static const List<Color> sunsetGradient = [

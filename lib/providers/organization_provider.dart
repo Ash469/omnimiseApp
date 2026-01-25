@@ -109,17 +109,27 @@ class OrganizationFormState {
   }
 
   bool isStep1Valid() {
-    return name.isNotEmpty &&
-        pageUrl.isNotEmpty &&
-        website.isNotEmpty &&
+    // Step 1 validation - NO termsAccepted check here
+    bool basicFieldsValid = name.trim().isNotEmpty &&
+        pageUrl.trim().isNotEmpty &&
+        website.trim().isNotEmpty &&
         industry.isNotEmpty &&
-        orgSize.isNotEmpty &&
-        (orgType == 'institution' || organizationType.isNotEmpty) &&
-        termsAccepted;
+        orgSize.isNotEmpty;
+
+    // For companies, also check organizationType
+    // For institutions, organizationType is not required
+    if (orgType == 'company') {
+      return basicFieldsValid && organizationType.isNotEmpty;
+    }
+
+    return basicFieldsValid;
   }
 
   bool isStep2Valid() {
-    return description != null && description!.isNotEmpty;
+    // Step 2 validation - description AND termsAccepted required
+    return description != null &&
+        description!.trim().isNotEmpty &&
+        termsAccepted;
   }
 }
 
@@ -138,6 +148,7 @@ class OrganizationFormNotifier extends StateNotifier<OrganizationFormState> {
     switch (field) {
       case 'name':
         state = state.copyWith(name: value);
+        // Auto-generate page URL from name
         final url = value
             .toString()
             .toLowerCase()
@@ -191,8 +202,8 @@ class OrganizationFormNotifier extends StateNotifier<OrganizationFormState> {
   }
 
   void nextStep() {
-    if (state.currentStep < 3) {
-      state = state.copyWith(currentStep: state.currentStep + 1);
+    if (state.currentStep == 1 && state.isStep1Valid()) {
+      state = state.copyWith(currentStep: 2);
     }
   }
 
@@ -214,6 +225,10 @@ class OrganizationFormNotifier extends StateNotifier<OrganizationFormState> {
         'tagline': state.tagline,
         'description': state.description,
         'location': state.location,
+        'industry': state.industry,
+        'org_size': state.orgSize,
+        'organization_type': state.organizationType,
+        'phone': state.phone,
       });
       state = state.copyWith(isLoading: false, createdOrg: org);
       return true;
@@ -223,31 +238,31 @@ class OrganizationFormNotifier extends StateNotifier<OrganizationFormState> {
     }
   }
 
-  void reset() {
+  void resetForm() {
     state = OrganizationFormState();
   }
 }
 
 final myOrganizationsProvider =
-    FutureProvider<List<OrganizationModel>>((ref) async {
+FutureProvider<List<OrganizationModel>>((ref) async {
   return OrganizationService().getMyOrganizations();
 });
 
 final organizationByIdProvider =
-    FutureProvider.family<OrganizationModel, String>((ref, id) async {
+FutureProvider.family<OrganizationModel, String>((ref, id) async {
   return OrganizationService().getOrganization(id);
 });
 
 final organizationMembersProvider =
-    FutureProvider.family<List<OrgMembershipModel>, String>((ref, orgId) async {
+FutureProvider.family<List<OrgMembershipModel>, String>((ref, orgId) async {
   return OrganizationService().getOrganizationMembers(orgId);
 });
 
 final orgVerificationRequestsProvider =
-    FutureProvider.family<List<VerificationRequestModel>, String>(
+FutureProvider.family<List<VerificationRequestModel>, String>(
         (ref, orgId) async {
-  return VerificationService().getOrgVerificationRequests(orgId);
-});
+      return VerificationService().getOrgVerificationRequests(orgId);
+    });
 
 final userRoleInOrgProvider = Provider.family<String?, String>((ref, orgId) {
   final members = ref.watch(organizationMembersProvider(orgId)).value;
@@ -262,16 +277,16 @@ final userRoleInOrgProvider = Provider.family<String?, String>((ref, orgId) {
 });
 
 final organizationFormProvider =
-    StateNotifierProvider<OrganizationFormNotifier, OrganizationFormState>(
-  (ref) => OrganizationFormNotifier(),
+StateNotifierProvider<OrganizationFormNotifier, OrganizationFormState>(
+      (ref) => OrganizationFormNotifier(),
 );
 
 final orgAnalyticsProvider =
-    FutureProvider.family<Map<String, dynamic>, String>((ref, orgId) async {
+FutureProvider.family<Map<String, dynamic>, String>((ref, orgId) async {
   return OrganizationService().getAnalytics(orgId);
 });
 
 final orgFollowStatusProvider =
-    FutureProvider.family<Map<String, dynamic>, String>((ref, orgId) async {
+FutureProvider.family<Map<String, dynamic>, String>((ref, orgId) async {
   return OrganizationService().getFollowStatus(orgId);
 });

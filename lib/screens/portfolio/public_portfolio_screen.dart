@@ -15,6 +15,12 @@ import '../../utils/colors.dart';
 import '../main_wrapper_screen.dart';
 import '../../widgets/common/custom_bottom_nav_bar.dart';
 import './company_view_widget.dart';
+import '../../widgets/highlights/highlights_screen.dart';
+import '../../models/connection_story_model.dart';
+import '../../models/verification_record_model.dart';
+import '../../services/verification_service.dart';
+import '../../widgets/verification/proof_certificate_widget.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class PublicPortfolioScreen extends ConsumerStatefulWidget {
   final String username;
@@ -165,75 +171,59 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
   Widget _buildViewToggle(Color kMidnight, Color kLime) {
     final isSocialView = ref.watch(viewModeProvider);
     return Container(
+      width: double.infinity,
+      height: 44,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+        color: Colors.white.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(12),
       ),
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(2),
       child: Row(
         children: [
           Expanded(
             child: GestureDetector(
               onTap: () => ref.read(viewModeProvider.notifier).state = true,
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                duration: const Duration(milliseconds: 200),
                 decoration: BoxDecoration(
-                  color: isSocialView ? kLime : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
+                  color: isSocialView
+                      ? Colors.white.withOpacity(0.1)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.people_outline_rounded,
-                      size: 18,
-                      color: isSocialView ? kMidnight : Colors.white70,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Social',
-                      style: GoogleFonts.merriweather(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: isSocialView ? kMidnight : Colors.white70,
-                      ),
-                    ),
-                  ],
+                alignment: Alignment.center,
+                child: Text(
+                  'Social',
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    fontWeight:
+                        isSocialView ? FontWeight.w600 : FontWeight.w500,
+                    color: isSocialView ? Colors.white : Colors.white54,
+                  ),
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 8),
           Expanded(
             child: GestureDetector(
               onTap: () => ref.read(viewModeProvider.notifier).state = false,
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                duration: const Duration(milliseconds: 200),
                 decoration: BoxDecoration(
-                  color: !isSocialView ? kLime : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
+                  color: !isSocialView
+                      ? Colors.white.withOpacity(0.1)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.business_center_rounded,
-                      size: 18,
-                      color: !isSocialView ? kMidnight : Colors.white70,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Professional',
-                      style: GoogleFonts.merriweather(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: !isSocialView ? kMidnight : Colors.white70,
-                      ),
-                    ),
-                  ],
+                alignment: Alignment.center,
+                child: Text(
+                  'Professional',
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    fontWeight:
+                        !isSocialView ? FontWeight.w600 : FontWeight.w500,
+                    color: !isSocialView ? Colors.white : Colors.white54,
+                  ),
                 ),
               ),
             ),
@@ -258,9 +248,10 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
   ) {
     return Column(
       children: [
-        _buildProfileCard(context, user, kMidnight, kLime, kPurple, roleTitle,
-            roleDescription),
-        _buildCategoryIcons(kMidnight, kLime, kPurple),
+        _buildSocialHeader(
+            context, user, kMidnight, kLime, roleTitle, roleDescription),
+        _buildCategoryIcons(
+            user, educations, experiences, projects, kMidnight, kLime, kPurple),
         _buildTabBar(AppColors.accent, Colors.grey),
         _buildTabContent(user, experiences, projects, educations, kMidnight,
             kLime, kPurple, roleId),
@@ -268,107 +259,75 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
     );
   }
 
-  Widget _buildProfileCard(
+  Widget _buildSocialHeader(
     BuildContext context,
     UserModel user,
     Color kMidnight,
     Color kLime,
-    Color kPurple,
     String roleTitle,
     String roleDescription,
   ) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: kLime, width: 2),
-                ),
-                padding: const EdgeInsets.all(4),
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    image: DecorationImage(
-                      image: NetworkImage(
-                        (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
-                            ? user.avatarUrl!
-                            : 'https://i.pravatar.cc/300?img=5',
-                      ),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 20),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      user.name,
-                      style: GoogleFonts.merriweather(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                      ),
-                    ),
-                    Text(
-                      '@${user.username}',
-                      style: GoogleFonts.merriweather(
-                        fontSize: 14,
-                        color: kLime.withOpacity(0.8),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: kPurple.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: kPurple.withOpacity(0.4)),
-                      ),
-                      child: Text(
-                        roleTitle.toUpperCase(),
-                        style: GoogleFonts.merriweather(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.5,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _buildFollowAction(user.id, kLime, kMidnight),
-            ],
-          ),
-          if (roleDescription.isNotEmpty) ...[
-            const SizedBox(height: 11),
-            Text(
-              roleDescription,
-              style: GoogleFonts.merriweather(
-                fontSize: 14,
-                color: Colors.white.withOpacity(0.7),
-                height: 1.6,
+          Container(
+            width: 90,
+            height: 90,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border:
+                  Border.all(color: Colors.white.withOpacity(0.1), width: 1),
+            ),
+            padding: const EdgeInsets.all(4),
+            child: CircleAvatar(
+              backgroundColor: kMidnight,
+              backgroundImage: NetworkImage(
+                (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
+                    ? user.avatarUrl!
+                    : 'https://i.pravatar.cc/300?img=5',
               ),
             ),
-          ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            user.name,
+            style: GoogleFonts.inter(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
+          if (roleTitle.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                roleTitle,
+                style: GoogleFonts.inter(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white70,
+                ),
+              ),
+            ),
+          if (roleDescription.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                roleDescription,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.inter(
+                  fontSize: 13,
+                  color: Colors.white.withOpacity(0.8),
+                  height: 1.4,
+                ),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          const SizedBox(height: 16),
+          _buildFollowAction(user.id, kLime, kMidnight),
         ],
       ),
     );
@@ -420,63 +379,118 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
     );
   }
 
-  Widget _buildCategoryIcons(Color kMidnight, Color kLime, Color kPurple) {
+  Widget _buildCategoryIcons(
+      UserModel user,
+      List<EducationModel> educations,
+      List<ExperienceModel> experiences,
+      List<ProjectModel> projects,
+      Color kMidnight,
+      Color kLime,
+      Color kPurple) {
     return Container(
-      height: 100,
-      margin: const EdgeInsets.symmetric(vertical: 12),
-      child: ListView(
+      margin: const EdgeInsets.only(top: 12, bottom: 32),
+      child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        children: [
-          _buildCategoryIcon(Icons.school_rounded, 'Education', kMidnight,
-              kLime, kPurple, () => setState(() => _selectedTab = 3)),
-          _buildCategoryIcon(Icons.work_rounded, 'Experience', kMidnight, kLime,
-              kPurple, () => setState(() => _selectedTab = 1)),
-          _buildCategoryIcon(Icons.rocket_launch_rounded, 'Projects', kMidnight,
-              kLime, kPurple, () => setState(() => _selectedTab = 2)),
-          _buildCategoryIcon(Icons.public, 'Highlights', kMidnight, kLime,
-              kPurple, () => setState(() => _selectedTab = 0)),
-        ],
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _buildCategoryIcon(
+                Icons.school_outlined,
+                'Education',
+                kMidnight,
+                kLime,
+                () => _showHighlights(context, 'Education', educations,
+                    Icons.school_rounded, user)),
+            _buildCategoryIcon(
+                Icons.work_outline,
+                'Experience',
+                kMidnight,
+                kLime,
+                () => _showHighlights(context, 'Experience', experiences,
+                    Icons.work_rounded, user)),
+            _buildCategoryIcon(
+                Icons.rocket_launch_outlined,
+                'Projects',
+                kMidnight,
+                kLime,
+                () => _showHighlights(context, 'Projects', projects,
+                    Icons.rocket_launch_rounded, user)),
+            _buildCategoryIcon(
+                Icons.link_rounded, 'Connections', kMidnight, kLime, () {
+              final links = user.socialLinks;
+              if (links == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('No connections added')),
+                );
+                return;
+              }
+              final List<ConnectionStoryModel> stories = [];
+              if (links.github?.isNotEmpty ?? false) {
+                stories.add(ConnectionStoryModel(
+                    platform: 'GitHub', url: links.github!));
+              }
+              if (links.linkedin?.isNotEmpty ?? false) {
+                stories.add(ConnectionStoryModel(
+                    platform: 'LinkedIn', url: links.linkedin!));
+              }
+              if (links.twitter?.isNotEmpty ?? false) {
+                stories.add(ConnectionStoryModel(
+                    platform: 'Twitter', url: links.twitter!));
+              }
+              if (links.website?.isNotEmpty ?? false) {
+                stories.add(ConnectionStoryModel(
+                    platform: 'Website', url: links.website!));
+              }
+
+              if (stories.isNotEmpty) {
+                _showHighlights(
+                    context, 'Connections', stories, Icons.link_rounded, user);
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('No connections added')),
+                );
+              }
+            }),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildCategoryIcon(IconData icon, String label, Color kMidnight,
-      Color kLime, Color kPurple, VoidCallback onTap) {
+  Widget _buildCategoryIcon(
+    IconData icon,
+    String label,
+    Color kMidnight,
+    Color kLime,
+    VoidCallback onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: 80,
-        margin: const EdgeInsets.symmetric(horizontal: 8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Column(
           children: [
             Container(
-              width: 64,
-              height: 64,
+              width: 60,
+              height: 60,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [kPurple, kLime],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: Colors.white.withOpacity(0.05),
+                border: Border.all(color: Colors.white.withOpacity(0.1)),
               ),
-              padding: const EdgeInsets.all(2),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: kMidnight,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: Colors.white, size: 26),
+              child: Icon(
+                icon,
+                color: Colors.white,
+                size: 26,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               label,
-              style: GoogleFonts.spaceMono(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: Colors.white.withValues(alpha: 0.8),
+              style: GoogleFonts.inter(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: Colors.white70,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -492,14 +506,22 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
       children: [
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _simpleTab('POSTS', 0, activeColor, inactiveColor),
-              _simpleTab('EXPERIENCE', 1, activeColor, inactiveColor),
-              _simpleTab('PROJECTS', 2, activeColor, inactiveColor),
-              _simpleTab('EDUCATION', 3, activeColor, inactiveColor),
-            ],
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _simpleTab('POSTS', 0, activeColor, inactiveColor),
+                const SizedBox(width: 16),
+                _simpleTab('EXPERIENCE', 1, activeColor, inactiveColor),
+                const SizedBox(width: 16),
+                _simpleTab('PROJECTS', 2, activeColor, inactiveColor),
+                const SizedBox(width: 16),
+                _simpleTab('EDUCATION', 3, activeColor, inactiveColor),
+                const SizedBox(width: 16),
+                _simpleTab('CONNECTIONS', 4, activeColor, inactiveColor),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -513,11 +535,11 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
   }
 
   Widget _simpleTab(
-      String title,
-      int index,
-      Color activeColor,
-      Color inactiveColor,
-      ) {
+    String title,
+    int index,
+    Color activeColor,
+    Color inactiveColor,
+  ) {
     final isSelected = _selectedTab == index;
 
     return GestureDetector(
@@ -576,216 +598,834 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
                     child: Text('No posts for this role yet.',
                         style:
                             GoogleFonts.merriweather(color: Colors.white38))))
-            : Column(
-                children: posts
-                    .map((post) => _buildSocialPostCard(post, kLime))
-                    .toList()),
+            : Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.7,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                  ),
+                  itemCount: posts.length,
+                  itemBuilder: (context, index) {
+                    return _buildSocialPostCard(
+                        posts[index], kMidnight, kLime, kPurple);
+                  },
+                ),
+              ),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(
             child: Text('Error: $err',
                 style: const TextStyle(color: Colors.white))),
       );
     } else if (_selectedTab == 1) {
-      return Column(
-          children: experiences
-              .map((exp) => _buildItemCard(
-                  exp.title,
-                  exp.company,
-                  exp.location ?? 'Remote',
-                  exp.startYear,
-                  exp.currentlyWorking ? 'Present' : exp.endYear,
-                  exp.description ?? "",
-                  Icons.work_outline,
-                  kMidnight,
-                  kLime,
-                  kPurple))
-              .toList());
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            childAspectRatio: 0.75,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+          ),
+          itemCount: experiences.length,
+          itemBuilder: (context, index) {
+            final exp = experiences[index];
+            return _buildGridCard(
+              context: context,
+              id: exp.id,
+              title: exp.title,
+              subtitle: exp.company,
+              image: exp.media.isNotEmpty ? exp.media[0] : exp.logo,
+              fallbackIcon: Icons.work_outline,
+              verificationStatus: exp.verificationStatus,
+              start: exp.startYear,
+              end: exp.currentlyWorking ? "Present" : exp.endYear,
+              onTap: () => _showDetailPopup(context, exp, 'Experience'),
+            );
+          },
+        ),
+      );
     } else if (_selectedTab == 2) {
-      return Column(
-          children: projects
-              .map((proj) => _buildItemCard(
-                  proj.title,
-                  proj.url ?? 'No Link',
-                  'Project',
-                  proj.startYear,
-                  proj.currentlyWorking ? 'Present' : proj.endYear,
-                  proj.description ?? "",
-                  Icons.rocket_launch_outlined,
-                  kMidnight,
-                  kLime,
-                  kPurple))
-              .toList());
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            childAspectRatio: 0.75,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+          ),
+          itemCount: projects.length,
+          itemBuilder: (context, index) {
+            final proj = projects[index];
+            return _buildGridCard(
+              context: context,
+              id: proj.id,
+              title: proj.title,
+              subtitle: proj.description ?? "",
+              image:
+                  proj.image ?? (proj.media.isNotEmpty ? proj.media[0] : null),
+              fallbackIcon: Icons.rocket_launch_outlined,
+              verificationStatus: proj.verificationStatus,
+              start: proj.startYear,
+              end: proj.currentlyWorking ? "Present" : proj.endYear,
+              onTap: () => _showDetailPopup(context, proj, 'Project'),
+            );
+          },
+        ),
+      );
+    } else if (_selectedTab == 3) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            childAspectRatio: 0.75,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+          ),
+          itemCount: educations.length,
+          itemBuilder: (context, index) {
+            final edu = educations[index];
+            return _buildGridCard(
+              context: context,
+              id: edu.id,
+              title: edu.degree ?? 'Degree',
+              subtitle: edu.school,
+              image: edu.media.isNotEmpty ? edu.media[0] : edu.logo,
+              fallbackIcon: Icons.school_outlined,
+              verificationStatus: edu.verificationStatus,
+              start: edu.startYear,
+              end: edu.endYear ?? "N/A",
+              onTap: () => _showDetailPopup(context, edu, 'Education'),
+            );
+          },
+        ),
+      );
     } else {
-      return Column(
-          children: educations
-              .map((edu) => _buildItemCard(
-                  edu.degree ?? 'Degree',
-                  edu.school,
-                  'Education',
-                  edu.startYear,
-                  edu.endYear,
-                  edu.description ?? "",
-                  Icons.school_outlined,
-                  kMidnight,
-                  kLime,
-                  kPurple))
-              .toList());
+      // CONNECTIONS TAB
+      final links = user.socialLinks;
+      if (links == null) {
+        return Padding(
+            padding: const EdgeInsets.all(40),
+            child: Center(
+                child: Text('No connections added yet.',
+                    style: GoogleFonts.inter(color: Colors.white38))));
+      }
+
+      final hasAnyLink = (links.github?.isNotEmpty ?? false) ||
+          (links.linkedin?.isNotEmpty ?? false) ||
+          (links.twitter?.isNotEmpty ?? false) ||
+          (links.website?.isNotEmpty ?? false);
+
+      if (!hasAnyLink) {
+        return Padding(
+            padding: const EdgeInsets.all(40),
+            child: Center(
+                child: Text('No connections added yet.',
+                    style: GoogleFonts.inter(color: Colors.white38))));
+      }
+
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        child: Column(
+          children: [
+            if (links.github?.isNotEmpty ?? false)
+              _buildConnectionItem("GitHub", links.github!, Icons.code, kLime),
+            if (links.linkedin?.isNotEmpty ?? false)
+              _buildConnectionItem(
+                  "LinkedIn", links.linkedin!, Icons.business, kLime),
+            if (links.twitter?.isNotEmpty ?? false)
+              _buildConnectionItem(
+                  "Twitter", links.twitter!, Icons.alternate_email, kLime),
+            if (links.website?.isNotEmpty ?? false)
+              _buildConnectionItem(
+                  "Website", links.website!, Icons.language, kLime),
+          ],
+        ),
+      );
     }
   }
 
-  Widget _buildSocialPostCard(PostModel post, Color kLime) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(post.content,
-                style: GoogleFonts.inter(
-                    fontSize: 14,
-                    color: Colors.white.withValues(alpha: 0.9),
-                    height: 1.5)),
-          ),
-          if (post.imageUrl != null) ...[
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Image.network(post.imageUrl!,
-                    fit: BoxFit.cover, width: double.infinity, height: 200),
+  Widget _buildConnectionItem(
+      String platform, String url, IconData icon, Color kLime) {
+    IconData faIcon;
+    switch (platform.toLowerCase()) {
+      case 'github':
+        faIcon = FontAwesomeIcons.github;
+        break;
+      case 'linkedin':
+        faIcon = FontAwesomeIcons.linkedin;
+        break;
+      case 'twitter':
+      case 'x':
+        faIcon = FontAwesomeIcons.xTwitter;
+        break;
+      case 'website':
+        faIcon = Icons.language;
+        break;
+      default:
+        faIcon = icon;
+    }
+
+    return GestureDetector(
+      onTap: () {
+        // Handle URL launch
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.05),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withOpacity(0.08)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.05),
+                shape: BoxShape.circle,
+              ),
+              child: FaIcon(faIcon, color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(platform,
+                      style: GoogleFonts.inter(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white)),
+                  Text(url,
+                      style: GoogleFonts.inter(
+                          fontSize: 12, color: Colors.white54),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis),
+                ],
               ),
             ),
+            const Icon(Icons.arrow_outward_rounded,
+                color: Colors.white54, size: 18),
           ],
-          const SizedBox(height: 16),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildItemCard(
-    String title,
-    String subtitle,
-    String location,
-    String? start,
-    String? end,
-    String description,
-    IconData icon,
-    Color kMidnight,
-    Color kLime,
-    Color kPurple, {
-    String? imageUrl,
-  }) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: kLime.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: kLime.withValues(alpha: 0.3)),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: imageUrl != null
-                        ? Image.network(
-                            imageUrl,
-                            width: 24,
-                            height: 24,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
-                                Icon(icon, color: kLime, size: 24),
-                          )
-                        : Icon(icon, color: kLime, size: 24),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title,
-                          style: GoogleFonts.merriweather(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white)),
-                      const SizedBox(height: 4),
-                      Text(subtitle,
-                          style: GoogleFonts.merriweather(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: kLime.withValues(alpha: 0.9))),
+  Widget _buildSocialPostCard(
+      PostModel post, Color kMidnight, Color kLime, Color kPurple) {
+    return GestureDetector(
+      onTap: () => _showDetailPopup(context, post, 'Post'),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.04),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withOpacity(0.08)),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Full Background Image from Post
+            if (post.imageUrl != null && post.imageUrl!.isNotEmpty)
+              Image.network(
+                post.imageUrl!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    _buildFallbackGridIcon(Icons.article_outlined),
+              )
+            else
+              _buildFallbackGridIcon(Icons.article_outlined),
+
+            // Gradient Overlay
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 100,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withOpacity(0.9),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
-          if (start != null)
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 20),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
               ),
-              child: Row(
+            ),
+
+            // Bottom Banner Content
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      post.content,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.merriweather(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      "${post.likes} Likes",
+                      style: GoogleFonts.inter(
+                        fontSize: 10,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showProof(String itemId) async {
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (c) => const Center(child: CircularProgressIndicator()),
+      );
+
+      final verificationService = VerificationService();
+      final data = await verificationService.getVerificationProof(itemId);
+      final record = VerificationRecordModel.fromJson(data);
+
+      if (mounted) {
+        Navigator.pop(context); // Close loading
+        showModalBottomSheet(
+          context: context,
+          backgroundColor: Colors.transparent,
+          isScrollControlled: true,
+          builder: (c) => ProofCertificateWidget(record: record),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        Navigator.pop(context); // Close loading
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load proof: $e')),
+        );
+      }
+    }
+  }
+
+  Widget _buildGridCard({
+    required BuildContext context,
+    required String id,
+    required String title,
+    required String subtitle,
+    required String? image,
+    required IconData fallbackIcon,
+    String? start,
+    dynamic end,
+    String verificationStatus = 'unverified',
+    VoidCallback? onTap,
+  }) {
+    final bool isVerified = verificationStatus == 'verified';
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.04),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withOpacity(0.08)),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Full Background Image
+            if (image != null && image.isNotEmpty)
+              Image.network(
+                image,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    _buildFallbackGridIcon(fallbackIcon),
+              )
+            else
+              _buildFallbackGridIcon(fallbackIcon),
+
+            // Gradient Overlay
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 100,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withOpacity(0.9),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // Bottom Banner Content
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.merriweather(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        color: Colors.white70,
+                      ),
+                    ),
+                    if (start != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        "$start - $end",
+                        style: GoogleFonts.spaceMono(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white38,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+
+            // Verification Badge
+            if (isVerified)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.black54,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.verified_user_rounded,
+                      size: 14, color: Color(0xFF00FF94)),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showDetailPopup(BuildContext context, dynamic item, String type) {
+    bool isVerified = false;
+    String? itemId;
+    if (item is ExperienceModel) {
+      isVerified = item.verificationStatus == 'verified';
+      itemId = item.id;
+    } else if (item is ProjectModel) {
+      isVerified = item.verificationStatus == 'verified';
+      itemId = item.id;
+    } else if (item is EducationModel) {
+      isVerified = item.verificationStatus == 'verified';
+      itemId = item.id;
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: const Color(0xFF0A0F1C),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Stack(
+          children: [
+            SingleChildScrollView(
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.calendar_today_rounded,
-                      size: 13, color: Colors.white60),
-                  const SizedBox(width: 8),
-                  Text("$start - $end",
-                      style: GoogleFonts.spaceMono(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white70)),
-                  const SizedBox(width: 8),
-                  const Text("|", style: TextStyle(color: Colors.white12)),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.location_on_rounded,
-                      size: 13, color: Colors.white60),
-                  const SizedBox(width: 4),
-                  Text(location,
-                      style: GoogleFonts.spaceMono(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white70)),
+                  // Header Image
+                  SizedBox(
+                    height: 200,
+                    child: ClipRRect(
+                      borderRadius:
+                          const BorderRadius.vertical(top: Radius.circular(20)),
+                      child: _buildDetailImage(item),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Title
+                        Text(
+                          _getItemTitle(item),
+                          style: GoogleFonts.merriweather(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        // Date Range
+                        Row(
+                          children: [
+                            const Icon(Icons.calendar_today_rounded,
+                                size: 16, color: Colors.white54),
+                            const SizedBox(width: 8),
+                            Text(
+                              _getItemDateRange(item),
+                              style: GoogleFonts.spaceMono(
+                                fontSize: 13,
+                                color: Colors.white54,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+                        // Overview
+                        if (_getItemDescription(item).isNotEmpty) ...[
+                          Text(
+                            "Overview",
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white70,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            _getItemDescription(item),
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              height: 1.6,
+                              color: Colors.white.withOpacity(0.9),
+                            ),
+                          ),
+                        ],
+
+                        // Key Skills
+                        if (_getItemSkills(item).isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            "Key Skills",
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white70,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: _getItemSkills(item).map((skill) {
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.08),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  skill,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 12,
+                                    color: const Color(0xFFDFFF00),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+
+                        // Associated With
+                        if (_getItemAssociatedWith(item) != null &&
+                            _getItemAssociatedWith(item)!.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            "Associated With",
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white70,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _getItemAssociatedWith(item)!,
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              color: Colors.white.withOpacity(0.9),
+                            ),
+                          ),
+                        ],
+
+                        // Contributors
+                        if (_getItemContributors(item).isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          Text(
+                            "Contributors",
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white70,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children:
+                                _getItemContributors(item).map((contributor) {
+                              return Chip(
+                                label: Text(contributor),
+                                backgroundColor: Colors.white.withOpacity(0.05),
+                                labelStyle: GoogleFonts.inter(
+                                    fontSize: 12, color: Colors.white),
+                                visualDensity: VisualDensity.compact,
+                              );
+                            }).toList(),
+                          )
+                        ],
+
+                        // Visit Live Project Button
+                        if (_getItemUrl(item) != null &&
+                            _getItemUrl(item)!.isNotEmpty) ...[
+                          const SizedBox(height: 24),
+                          SizedBox(
+                            width: double.infinity,
+                            child: TextButton.icon(
+                              onPressed: () {
+                                // _launchUrl(_getItemUrl(item)!);
+                              },
+                              icon: const Icon(Icons.arrow_outward_rounded,
+                                  size: 16, color: Colors.black),
+                              label: Text(
+                                "Visit Live Project",
+                                style: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black,
+                                ),
+                              ),
+                              style: TextButton.styleFrom(
+                                backgroundColor:
+                                    const Color(0xFFDFFF00), // Lime
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 16),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+
+                        if (isVerified && itemId != null) ...[
+                          const SizedBox(height: 24),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () => _showProof(itemId!),
+                              icon: const Icon(Icons.verified_user_rounded,
+                                  size: 18, color: Color(0xFF00FF94)),
+                              label: Text("View Verification Proof",
+                                  style: GoogleFonts.inter(
+                                      color: const Color(0xFF00FF94))),
+                              style: OutlinedButton.styleFrom(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 16),
+                                side:
+                                    const BorderSide(color: Color(0xFF00FF94)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
-          if (description.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-              child: Text(description,
-                  style: GoogleFonts.merriweather(
-                      fontSize: 13,
-                      color: Colors.white.withValues(alpha: 0.6),
-                      height: 1.5)),
+            Positioned(
+              top: 12,
+              right: 12,
+              child: GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.6),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.close_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ),
             ),
-        ],
+          ],
+        ),
       ),
     );
+  }
+
+  Widget _buildDetailImage(dynamic item) {
+    String? imageUrl;
+    if (item is ProjectModel) {
+      imageUrl = item.image ?? (item.media.isNotEmpty ? item.media[0] : null);
+    } else if (item is ExperienceModel) {
+      imageUrl = item.media.isNotEmpty ? item.media[0] : item.logo;
+    } else if (item is EducationModel) {
+      imageUrl = item.media.isNotEmpty ? item.media[0] : item.logo;
+    } else if (item is PostModel) {
+      imageUrl = item.imageUrl;
+    }
+
+    if (imageUrl != null && imageUrl.isNotEmpty) {
+      return Image.network(
+        imageUrl,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Container(
+          color: Colors.white.withOpacity(0.05),
+          child: const Icon(Icons.image_not_supported, color: Colors.white24),
+        ),
+      );
+    }
+    return Container(
+      color: Colors.white.withOpacity(0.05),
+      child: const Icon(Icons.image, size: 48, color: Colors.white24),
+    );
+  }
+
+  String _getItemTitle(dynamic item) {
+    if (item is ProjectModel) return item.title;
+    if (item is ExperienceModel) return item.title;
+    if (item is EducationModel) return item.degree ?? 'Degree';
+    if (item is PostModel) return "Post";
+    return '';
+  }
+
+  String _getItemDateRange(dynamic item) {
+    if (item is ProjectModel) {
+      return "${item.startYear} - ${item.currentlyWorking ? 'Present' : item.endYear}";
+    }
+    if (item is ExperienceModel) {
+      return "${item.startYear} - ${item.currentlyWorking ? 'Present' : item.endYear}";
+    }
+    if (item is EducationModel) {
+      return "${item.startYear} - ${item.endYear ?? 'N/A'}";
+    }
+    if (item is PostModel) {
+      // Very basic date formatting
+      return "${item.createdAt.day}/${item.createdAt.month}/${item.createdAt.year}";
+    }
+    return '';
+  }
+
+  String _getItemDescription(dynamic item) {
+    if (item is ProjectModel) return item.description ?? '';
+    if (item is ExperienceModel) return item.description ?? '';
+    if (item is PostModel) return item.content;
+    return '';
+  }
+
+  List<String> _getItemSkills(dynamic item) {
+    if (item is ProjectModel) return item.skills;
+    if (item is ExperienceModel) return item.skills;
+    return [];
+  }
+
+  String? _getItemAssociatedWith(dynamic item) {
+    if (item is ProjectModel) return item.associatedWith;
+    return null;
+  }
+
+  List<String> _getItemContributors(dynamic item) {
+    if (item is ProjectModel) return item.contributors;
+    return [];
+  }
+
+  String? _getItemUrl(dynamic item) {
+    if (item is ProjectModel) return item.url;
+    return null;
+  }
+
+  Widget _buildFallbackGridIcon(IconData icon) {
+    return Container(
+      color: Colors.white.withOpacity(0.05),
+      alignment: Alignment.center,
+      child: Icon(icon, size: 32, color: Colors.white24),
+    );
+  }
+
+  void _showHighlights(BuildContext context, String category,
+      List<dynamic> items, IconData icon, UserModel user) {
+    Navigator.of(context).push(PageRouteBuilder(
+      opaque: false,
+      pageBuilder: (_, __, ___) => HighlightsScreen(
+        category: category,
+        items: items,
+        categoryIcon: icon,
+        userName: user.name,
+        userAvatar: user.avatarUrl,
+      ),
+    ));
   }
 }

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../providers/service_providers.dart';
-import '../providers/feed_provider.dart';
+
 import 'feed/feed_screen.dart';
 import 'verification/verification_screen.dart';
 import 'portfolio/my_portfolio_screen.dart';
 import 'profile/profile_screen.dart';
-import '../widgets/common/custom_app_bar.dart';
+
 import '../widgets/common/custom_bottom_nav_bar.dart';
 import '../widgets/common/app_drawer.dart';
 import '../widgets/posts/add_post_dialog.dart';
@@ -19,24 +20,23 @@ class MainWrapperScreen extends ConsumerWidget {
     final currentIndex = ref.watch(navigationProvider);
 
     return Scaffold(
-      appBar: CustomAppBar(
-        title: _getTitle(currentIndex),
-        showBackButton: false,
-        showDrawer: true,
-        actions: currentIndex == 0
-            ? [
-                IconButton(
-                  icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-                  onPressed: () {
-                    // Trigger refresh for Feed
-                    ref.invalidate(globalFeedProvider);
-                  },
-                ),
-              ]
-            : null,
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF0A0F1C), // kMidnight
+        elevation: 0,
+        centerTitle: true,
+        title: Text(
+          currentIndex == 0 ? 'OMNIMISE' : _getTitle(currentIndex),
+          style: GoogleFonts.robotoSlab(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+            letterSpacing: 2,
+          ),
+        ),
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
       drawer: const AppDrawer(),
-      body: _getScreen(currentIndex),
+      body: SafeArea(child: _getScreen(currentIndex)),
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: currentIndex,
         onTap: (index) {

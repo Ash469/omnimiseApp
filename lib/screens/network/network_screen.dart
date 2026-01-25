@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/user_model.dart';
 import '../../providers/followers_provider.dart';
-import '../../providers/theme_provider.dart';
+
 import '../../providers/auth_provider.dart';
 import '../../utils/colors.dart';
 import '../../widgets/common/app_drawer.dart';
@@ -36,7 +36,6 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
-    final isDarkMode = ref.watch(themeProvider);
 
     if (user == null) {
       return const Scaffold(
@@ -48,8 +47,7 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
     final following = ref.watch(followingListProvider(user.id));
 
     return Scaffold(
-      backgroundColor:
-          isDarkMode ? AppColors.darkBackground : AppColors.lightBackground,
+      backgroundColor: AppColors.darkBackground,
       appBar: const CustomAppBar(
         title: 'NETWORK',
         showBackButton: false,
@@ -63,8 +61,7 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
               controller: _tabController,
               indicatorColor: AppColors.accent,
               labelColor: AppColors.accent,
-              unselectedLabelColor:
-                  isDarkMode ? Colors.grey[400] : Colors.grey[600],
+              unselectedLabelColor: Colors.grey[400],
               tabs: [
                 Tab(
                   child: followers.when(
@@ -86,8 +83,8 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  _buildUserList(ref, followers, isDarkMode, user.id, true),
-                  _buildUserList(ref, following, isDarkMode, user.id, false),
+                  _buildUserList(ref, followers, user.id, true),
+                  _buildUserList(ref, following, user.id, false),
                 ],
               ),
             ),
@@ -100,7 +97,6 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
   Widget _buildUserList(
     WidgetRef ref,
     AsyncValue<List<UserModel>> userList,
-    bool isDarkMode,
     String userId,
     bool isFollowers,
   ) {
@@ -122,7 +118,7 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
                   child: Text(
                     'No users yet',
                     style: GoogleFonts.inter(
-                      color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
+                      color: Colors.grey[400],
                     ),
                   ),
                 ),
@@ -145,20 +141,20 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
                     radius: 22,
                     backgroundColor: Colors.black, // inner background
                     backgroundImage: userItem.avatarUrl != null &&
-                        userItem.avatarUrl!.isNotEmpty
+                            userItem.avatarUrl!.isNotEmpty
                         ? NetworkImage(userItem.avatarUrl!)
                         : null,
                     child: userItem.avatarUrl == null ||
-                        userItem.avatarUrl!.isEmpty
+                            userItem.avatarUrl!.isEmpty
                         ? Text(
-                      userItem.name.isNotEmpty
-                          ? userItem.name[0].toUpperCase()
-                          : '?',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    )
+                            userItem.name.isNotEmpty
+                                ? userItem.name[0].toUpperCase()
+                                : '?',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          )
                         : null,
                   ),
                 ),
@@ -179,7 +175,7 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
                   '@${userItem.username}',
                   style: GoogleFonts.inter(
                     fontSize: 12,
-                    color: isDarkMode ? Colors.grey.shade400 : Colors.grey.shade600,
+                    color: Colors.grey.shade400,
                   ),
                 ),
                 onTap: () {
@@ -194,7 +190,6 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
               );
             },
           );
-
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) {

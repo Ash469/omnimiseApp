@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../utils/colors.dart';
 import '../../utils/text_styles.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class ProofDialog extends StatefulWidget {
   final String itemId;
@@ -45,13 +46,27 @@ class _ProofDialogState extends State<ProofDialog> {
 
   @override
   Widget build(BuildContext context) {
+    const Color kMidnight = Color(0xFF0A0F1C);
+
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.all(20),
       child: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          color: kMidnight,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: Colors.white.withOpacity(0.1),
+            width: 1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.5),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -61,32 +76,46 @@ class _ProofDialogState extends State<ProofDialog> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Verification Proof', style: AppTextStyles.h3),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close, color: AppColors.textSecondary),
+                Text('Verification Proof',
+                    style: GoogleFonts.inter(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    )),
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.05),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.close,
+                        color: Colors.white70, size: 20),
+                  ),
                 ),
               ],
             ),
-            const Divider(),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
 
             // Content
             if (_isLoading)
               const Center(
                   child: Padding(
                 padding: EdgeInsets.all(20.0),
-                child: CircularProgressIndicator(color: AppColors.primary),
+                child: CircularProgressIndicator(color: Colors.white),
               ))
             else if (_error != null)
               Center(
                   child: Text(_error!,
-                      style: AppTextStyles.bodyMedium
-                          .copyWith(color: AppColors.error)))
+                      style: GoogleFonts.inter(
+                          color: Colors.redAccent, fontSize: 14)))
             else if (_proofData != null)
               _buildProofContent(_proofData!)
             else
-              const Center(child: Text('No proof found.')),
+              Center(
+                  child: Text('No proof found.',
+                      style: GoogleFonts.inter(color: Colors.white70))),
           ],
         ),
       ),
@@ -126,67 +155,90 @@ class _ProofDialogState extends State<ProofDialog> {
           width: 80,
           height: 80,
           decoration: BoxDecoration(
-            color: AppColors.accent.withOpacity(0.1),
+            color: Colors.white.withOpacity(0.05),
             shape: BoxShape.circle,
+            border: Border.all(color: Colors.white.withOpacity(0.1)),
           ),
-          child: const Icon(Icons.verified, size: 40, color: AppColors.accent),
-        ),
-        const SizedBox(height: 12),
-        Text('VERIFIED',
-            style: AppTextStyles.h2.copyWith(color: AppColors.accent)),
-        const SizedBox(height: 24),
-
-        // Verifier Info
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (verifierImage != null)
-              CircleAvatar(
-                radius: 16,
-                backgroundImage: NetworkImage(verifierImage),
-                onBackgroundImageError: (_, __) {},
-              )
-            else
-              CircleAvatar(
-                radius: 16,
-                backgroundColor: AppColors.primary,
-                child: Text(
-                    verifierName.isNotEmpty
-                        ? verifierName[0].toUpperCase()
-                        : '?',
-                    style: const TextStyle(color: Colors.white)),
-              ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Verified by',
-                      style: AppTextStyles.caption
-                          .copyWith(color: AppColors.textSecondary)),
-                  Text(verifierName, style: AppTextStyles.bodyMedium),
-                ],
-              ),
-            ),
-          ],
+          child: const Icon(Icons.verified_user_rounded,
+              size: 32, color: Colors.white),
         ),
         const SizedBox(height: 16),
+        Text('VERIFIED',
+            style: GoogleFonts.inter(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+                letterSpacing: 2)),
+        const SizedBox(height: 32),
+
+        // Verifier Info
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.03),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.white.withOpacity(0.05)),
+          ),
+          child: Row(
+            children: [
+              if (verifierImage != null)
+                CircleAvatar(
+                  radius: 20,
+                  backgroundImage: NetworkImage(verifierImage),
+                  onBackgroundImageError: (_, __) {},
+                )
+              else
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor: Colors.white.withOpacity(0.1),
+                  child: Text(
+                      verifierName.isNotEmpty
+                          ? verifierName[0].toUpperCase()
+                          : '?',
+                      style: const TextStyle(color: Colors.white)),
+                ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Verified by',
+                        style: GoogleFonts.inter(
+                            fontSize: 12, color: Colors.white54)),
+                    const SizedBox(height: 2),
+                    Text(verifierName,
+                        style: GoogleFonts.inter(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 12),
 
         // Date Info (Record ID removed)
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.divider),
+            color: Colors.white.withOpacity(0.03),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.white.withOpacity(0.05)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Date', style: AppTextStyles.bodySmall),
+              Text('Issued Date',
+                  style:
+                      GoogleFonts.inter(fontSize: 13, color: Colors.white54)),
               Text(verifiedAt,
-                  style: AppTextStyles.bodySmall
-                      .copyWith(fontWeight: FontWeight.w600)),
+                  style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white)),
             ],
           ),
         ),

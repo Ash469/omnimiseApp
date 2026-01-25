@@ -41,10 +41,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
 
+    const Color kMidnight = Color(0xFF0A0F1C);
+    const Color kLime = Color(0xFFDFFF00);
+
     if (user == null) {
       return const Scaffold(
-        backgroundColor: AppColors.background,
-        body: Center(child: CircularProgressIndicator()),
+        backgroundColor: kMidnight,
+        body: Center(child: CircularProgressIndicator(color: kLime)),
       );
     }
     final portfolios = ref.watch(portfolioListProvider);
@@ -120,19 +123,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ProfileHeader(user: user),
-                const SizedBox(height: 12),
+                const SizedBox(height: 24),
+
+                // Roles Section
                 _SectionHeader(
                   title: 'NAVIGATE ROLES',
                   icon: Icons.auto_awesome_rounded,
-                  isDarkMode: isDarkMode,
+                  color: Colors.white,
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 SizedBox(
                   height: 130,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 2),
-                    itemCount: portfolios.length + 1, // +1 for Add New
+                    itemCount: portfolios.length + 1,
                     separatorBuilder: (_, __) => const SizedBox(width: 8),
                     itemBuilder: (context, index) {
                       if (index == portfolios.length) {
@@ -148,17 +153,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           await notifier
                               .setDefaultPortfolio(portfolios[index].id);
                           await ref.read(authProvider.notifier).refreshUser();
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                    '${portfolios[index].title} is now default'),
-                                behavior: SnackBarBehavior.floating,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
-                              ),
-                            );
-                          }
                         },
                         onTap: () => setState(() => selectedIndex = index),
                         onEdit: () => _showAddPortfolioDialog(
@@ -167,15 +161,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     },
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 32),
+
                 // Experience Section
                 _SectionHeader(
                   title: 'EXPERIENCE',
                   icon: Icons.work_rounded,
-                  isDarkMode: isDarkMode,
+                  color: Colors.white,
                   action: _buildAddButton(
                     context,
                     label: 'Add New',
+                    color: kLime,
                     onTap: () {
                       _showAuroraDialog(
                         context,
@@ -185,7 +181,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     },
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 ...displayExperiences.map((exp) => Padding(
                       padding: const EdgeInsets.only(bottom: 16),
                       child: ExperienceCard(
@@ -203,18 +199,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     onTap: () => setState(
                         () => _showAllExperience = !_showAllExperience),
                     isExpanded: _showAllExperience,
-                    isDarkMode: isDarkMode,
+                    color: Colors.white70,
                   ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 32),
 
-                // Selected Projects Section
+                // Projects Section
                 _SectionHeader(
                   title: 'KEY PROJECTS',
                   icon: Icons.rocket_launch_rounded,
-                  isDarkMode: isDarkMode,
+                  color: Colors.white,
                   action: _buildAddButton(
                     context,
                     label: 'Add New',
+                    color: kLime,
                     onTap: () {
                       _showAuroraDialog(
                         context,
@@ -249,54 +246,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 const SizedBox(height: 32),
 
-                // Integrations Section
-                _SectionHeader(
-                  title: 'INTEGRATIONS',
-                  icon: Icons.cable_rounded,
-                  isDarkMode: isDarkMode,
-                  action: _buildAddButton(
-                    context,
-                    label: 'Manage',
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const SyncProfilesScreen()),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: isDarkMode ? AppColors.darkCard : Colors.grey[50],
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: AppColors.primary.withOpacity(0.3),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Column(
-                    children: integrations
-                        .take(3)
-                        .map((integration) => IntegrationRow(
-                      name: integration.name,
-                      isLive: integration.status == IntegrationStatus.connected,
-                    ))
-                        .toList(),
-                  ),
-                ),
-                const SizedBox(height: 32),
-
                 // Education Section
                 _SectionHeader(
                   title: 'EDUCATION',
                   icon: Icons.school_rounded,
-                  isDarkMode: isDarkMode,
+                  color: Colors.white,
                   action: _buildAddButton(
                     context,
                     label: 'Add New',
+                    color: kLime,
                     onTap: () {
                       _showAuroraDialog(
                         context,
@@ -323,8 +281,75 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     onTap: () =>
                         setState(() => _showAllEducation = !_showAllEducation),
                     isExpanded: _showAllEducation,
-                    isDarkMode: isDarkMode,
+                    color: Colors.white70,
                   ),
+
+                const SizedBox(height: 48),
+
+                // Integrations Section (Moved to Bottom)
+                Center(
+                  child: Column(
+                    children: [
+                      Text(
+                        'CONNECTED APPS',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white38,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 24,
+                        runSpacing: 16,
+                        children: integrations.map((integration) {
+                          String? displayId;
+                          // Extract display ID from syncData if available
+                          if (integration.syncData != null) {
+                            displayId = integration.syncData!['username'] ??
+                                integration.syncData!['login'] ??
+                                integration.syncData!['handle'];
+                          }
+
+                          return IntegrationIcon(
+                            name: integration.name,
+                            isLive: integration.status ==
+                                IntegrationStatus.connected,
+                            displayId: displayId,
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 16),
+                      TextButton.icon(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const SyncProfilesScreen()),
+                          );
+                        },
+                        icon: const Icon(
+                            Icons.settings_input_component_outlined,
+                            size: 16,
+                            color: Colors.white38),
+                        label: Text('Manage Integrations',
+                            style: GoogleFonts.inter(
+                                color: Colors.white38, fontSize: 13)),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 8),
+                          backgroundColor: Colors.white.withOpacity(0.02),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 40),
               ],
             ),
           ),
@@ -333,21 +358,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-
   Widget _buildAddPortfolioButton() {
     return GestureDetector(
       onTap: _showAddPortfolioDialog,
       child: DottedBorder(
-        options: RoundedRectDottedBorderOptions(
-          radius: const Radius.circular(24),
-          color: AppColors.accent,
-          strokeWidth: 2,
-          dashPattern: const [6, 4],
+        options: const RoundedRectDottedBorderOptions(
+          radius: Radius.circular(24),
+          color: Colors.white30,
+          strokeWidth: 1.5,
+          dashPattern: [6, 4],
         ),
         child: Container(
           width: 110,
           decoration: BoxDecoration(
-            color: AppColors.accent.withOpacity(0.1),
+            color: Colors.white.withOpacity(0.02),
             borderRadius: BorderRadius.circular(24),
           ),
           child: Column(
@@ -356,11 +380,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.accent.withOpacity(0.2),
+                  color: Colors.white.withOpacity(0.05),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.add_rounded,
-                    color: AppColors.accent, size: 24),
+                    color: Colors.white60, size: 24),
               ),
               const SizedBox(height: 10),
               Text(
@@ -368,7 +392,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 style: GoogleFonts.inter(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.accent,
+                  color: Colors.white60,
                 ),
               ),
             ],
@@ -378,12 +402,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-
   Widget _buildViewMoreButton({
     required String label,
     required VoidCallback onTap,
     required bool isExpanded,
-    required bool isDarkMode,
+    required Color color,
   }) {
     return Material(
       color: Colors.transparent,
@@ -393,14 +416,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
-            color: isDarkMode
-                ? Colors.white.withOpacity(0.05)
-                : Colors.grey[100],
-            // borderRadius: BorderRadius.circular(16),
-            // border: Border.all(
-            //   color: AppColors.primary,
-            //   width: 1.5,
-            // ),
+            color: Colors.white.withOpacity(0.03),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -410,7 +426,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 style: GoogleFonts.inter(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
+                  color: color,
                 ),
               ),
               const SizedBox(width: 8),
@@ -418,7 +434,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 isExpanded
                     ? Icons.keyboard_arrow_up_rounded
                     : Icons.keyboard_arrow_down_rounded,
-                color: AppColors.primary,
+                color: color,
                 size: 20,
               ),
             ],
@@ -427,7 +443,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
   }
-
 
   void _showAuroraDialog(BuildContext context, {required Widget child}) {
     showGeneralDialog(
@@ -547,7 +562,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Widget _buildAddButton(BuildContext context,
-      {required String label, required VoidCallback onTap}) {
+      {required String label,
+      required VoidCallback onTap,
+      required Color color}) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -556,21 +573,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: AppColors.accent.withOpacity(0.15),
+            color: color.withOpacity(0.08),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.accent, width: 1.5),
+            border: Border.all(color: color.withOpacity(0.3), width: 1),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.add_rounded, color: AppColors.accent, size: 18),
+              Icon(Icons.add_rounded, color: color, size: 18),
               const SizedBox(width: 4),
               Text(
                 label,
                 style: GoogleFonts.inter(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.accent,
+                  color: color,
                 ),
               ),
             ],
@@ -585,13 +602,13 @@ class _SectionHeader extends StatelessWidget {
   final String title;
   final IconData icon;
   final Widget? action;
-  final bool isDarkMode;
+  final Color color;
 
   const _SectionHeader({
     required this.title,
     required this.icon,
     this.action,
-    required this.isDarkMode,
+    required this.color,
   });
 
   @override
@@ -601,19 +618,19 @@ class _SectionHeader extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.1),
+            color: color.withOpacity(0.1),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, size: 20, color: AppColors.primary),
+          child: Icon(icon, size: 20, color: color),
         ),
         const SizedBox(width: 12),
         Text(
           title,
           style: GoogleFonts.inter(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
-            color: isDarkMode ? AppColors.accent : AppColors.textPrimary,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1,
+            color: Colors.white.withOpacity(0.9),
           ),
         ),
         const Spacer(),

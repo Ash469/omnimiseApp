@@ -70,12 +70,17 @@ class MonthYearPicker extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: AppColors.border),
+              color: AppColors.background,
+              border: Border.all(color: AppColors.textPrimary),
               borderRadius: BorderRadius.circular(12),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
+                dropdownColor: AppColors.background, // 👈 MENU BACKGROUND
+                style: const TextStyle(
+                  color: AppColors.textPrimary, // 👈 SELECTED TEXT
+                  fontSize: 14,
+                ),
                 value: validMonth,
                 hint: Text('Month', style: AppTextStyles.bodySmall),
                 isExpanded: true,
@@ -95,12 +100,17 @@ class MonthYearPicker extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: AppColors.border),
+              color: AppColors.background,
+              border: Border.all(color: AppColors.textPrimary),
               borderRadius: BorderRadius.circular(12),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
+                dropdownColor: AppColors.background, // 👈 MENU BACKGROUND
+                style: const TextStyle(
+                  color: AppColors.textPrimary, // 👈 SELECTED TEXT
+                  fontSize: 14,
+                ),
                 value: availableYears.contains(year) ? year : null,
                 hint: Text('Year', style: AppTextStyles.bodySmall),
                 isExpanded: true,
@@ -186,6 +196,11 @@ class YearDropdown extends StatelessWidget {
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: availableYears.contains(value) ? value : null,
+          dropdownColor: AppColors.background, // 👈 MENU BACKGROUND
+          style: const TextStyle(
+            color: AppColors.textPrimary, // 👈 SELECTED TEXT
+            fontSize: 14,
+          ),
           hint: Text(
             'YYYY',
             style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textTertiary),

@@ -15,8 +15,7 @@ class EditExperienceScreen extends ConsumerStatefulWidget {
   const EditExperienceScreen({super.key, required this.experience});
 
   @override
-  ConsumerState<EditExperienceScreen> createState() =>
-      _EditExperienceScreenState();
+  ConsumerState<EditExperienceScreen> createState() => _EditExperienceScreenState();
 }
 
 class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
@@ -39,10 +38,8 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
     super.initState();
     _titleController = TextEditingController(text: widget.experience.title);
     _companyController = TextEditingController(text: widget.experience.company);
-    _locationController =
-        TextEditingController(text: widget.experience.location ?? '');
-    _descriptionController =
-        TextEditingController(text: widget.experience.description ?? '');
+    _locationController = TextEditingController(text: widget.experience.location ?? '');
+    _descriptionController = TextEditingController(text: widget.experience.description ?? '');
 
     _employmentType = widget.experience.employmentType;
     _locationType = widget.experience.locationType;
@@ -64,7 +61,6 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
   }
 
   void _saveChanges() {
-    // Validate required fields
     final titleError = Validators.validateRequired(_titleController.text, 'Title');
     final companyError = Validators.validateRequired(_companyController.text, 'Company');
 
@@ -74,23 +70,21 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
       );
       return;
     }
+
     final updatedExperience = ExperienceModel(
       id: widget.experience.id,
       userId: widget.experience.userId,
       title: _titleController.text,
       employmentType: _employmentType,
       company: _companyController.text,
-      location:
-          _locationController.text.isNotEmpty ? _locationController.text : null,
+      location: _locationController.text.isNotEmpty ? _locationController.text : null,
       locationType: _locationType,
       currentlyWorking: _currentlyWorking,
       startMonth: _startMonth,
       startYear: _startYear,
       endMonth: _endMonth,
       endYear: _endYear,
-      description: _descriptionController.text.isNotEmpty
-          ? _descriptionController.text
-          : null,
+      description: _descriptionController.text.isNotEmpty ? _descriptionController.text : null,
       skills: _skills,
       media: widget.experience.media,
       verificationStatus: widget.experience.verificationStatus,
@@ -103,9 +97,9 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
     Navigator.pop(context);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('Experience updated successfully!'),
-        backgroundColor: AppColors.success,
+        backgroundColor: AppColors.accent,
       ),
     );
   }
@@ -114,31 +108,27 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.background,
         title: Text('Delete Experience?', style: AppTextStyles.h3),
-        content: Text(
-          'This action cannot be undone.',
-          style: AppTextStyles.bodyMedium,
-        ),
+        content: Text('This action cannot be undone.', style: AppTextStyles.bodyMedium),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
           ),
           TextButton(
             onPressed: () {
-              ref
-                  .read(experienceListProvider.notifier)
-                  .deleteExperience(widget.experience.id);
-              Navigator.pop(context); // Close dialog
-              Navigator.pop(context); // Go back to profile
+              ref.read(experienceListProvider.notifier).deleteExperience(widget.experience.id);
+              Navigator.pop(context);
+              Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Experience deleted'),
-                  backgroundColor: AppColors.error,
+                  backgroundColor: Colors.red,
                 ),
               );
             },
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('Delete'),
           ),
         ],
@@ -155,7 +145,7 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
         showBackButton: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_outline, color: Colors.white),
+            icon: const Icon(Icons.delete_outline, color: Colors.red),
             onPressed: _deleteExperience,
           ),
           Padding(
@@ -163,15 +153,12 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
             child: TextButton(
               onPressed: _saveChanges,
               style: TextButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.primary,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20)),
+                backgroundColor: AppColors.accent,
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
-              child: const Text('Save',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              child: const Text('Save', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -192,14 +179,16 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: AppColors.border),
+                color: AppColors.background,
+                border: Border.all(color: AppColors.textPrimary.withOpacity(0.2)),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   value: _employmentType,
                   isExpanded: true,
+                  dropdownColor: AppColors.background,
+                  style: TextStyle(color: AppColors.textPrimary),
                   items: [
                     'Full-time',
                     'Part-time',
@@ -210,10 +199,7 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
                     'Apprenticeship',
                     'Seasonal'
                   ].map((type) {
-                    return DropdownMenuItem(
-                      value: type,
-                      child: Text(type),
-                    );
+                    return DropdownMenuItem(value: type, child: Text(type));
                   }).toList(),
                   onChanged: (val) => setState(() => _employmentType = val!),
                 ),
@@ -237,11 +223,10 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
                   _endYear = null;
                 }
               }),
-              title: Text('Currently working here',
-                  style: AppTextStyles.bodyMedium),
+              title: Text('Currently working here', style: AppTextStyles.bodyMedium),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
-              activeColor: AppColors.primary,
+              activeColor: AppColors.accent,
             ),
             const SizedBox(height: 16),
             Row(
@@ -251,15 +236,14 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Start Date',
-                          style: AppTextStyles.bodyMedium
-                              .copyWith(fontWeight: FontWeight.w600)),
+                          style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
                       MonthYearPicker(
                         month: _startMonth,
                         year: _startYear,
                         onMonthChanged: (val) => setState(() => _startMonth = val),
                         onYearChanged: (val) => setState(() => _startYear = val),
-                        allowFuture: false, // Experience can't start in future
+                        allowFuture: false,
                         allowPast: true,
                       ),
                     ],
@@ -272,15 +256,14 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('End Date',
-                            style: AppTextStyles.bodyMedium
-                                .copyWith(fontWeight: FontWeight.w600)),
+                            style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
                         const SizedBox(height: 8),
                         MonthYearPicker(
                           month: _endMonth,
                           year: _endYear,
                           onMonthChanged: (val) => setState(() => _endMonth = val),
                           onYearChanged: (val) => setState(() => _endYear = val),
-                          allowFuture: false, // Experience can't end in future
+                          allowFuture: false,
                           allowPast: true,
                         ),
                       ],
@@ -292,9 +275,6 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
             CustomTextField(
               label: 'Location',
               controller: _locationController,
-              required: true,
-              autoValidate: true,
-              validator: (value) => Validators.validateRequired(value, 'Location'),
             ),
             const SizedBox(height: 16),
             CustomTextField(
@@ -302,9 +282,6 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
               controller: _descriptionController,
               maxLines: 5,
               maxLength: 2000,
-              required: true,
-              autoValidate: true,
-              validator: (value) => Validators.validateRequired(value, 'Description'),
             ),
           ],
         ),

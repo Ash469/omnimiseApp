@@ -8,6 +8,7 @@ import '../../models/experience_model.dart';
 import '../../models/user_model.dart';
 import '../../services/api_service.dart';
 import '../../services/upload_service.dart';
+import '../../utils/colors.dart';
 import '../../utils/validators.dart';
 import '../documents_upload.dart';
 import 'form_components.dart';
@@ -305,15 +306,27 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
               Expanded(
                 child: TextField(
                   controller: _skillsController,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary, // typed text color
+                    fontSize: 14,
+                  ),
+                  cursorColor: AppColors.textPrimary, // 👈 cursor fix
                   decoration: const InputDecoration(
                     hintText: 'Add skill (e.g. React)',
+                    hintStyle: TextStyle(
+                      color: AppColors.textTertiary, // 👈 hint text color
+                      fontSize: 14,
+                    ),
                     border: InputBorder.none,
                   ),
                   onSubmitted: _addSkill,
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.add_circle_outline, color: Colors.teal),
+                icon: const Icon(
+                  Icons.add_circle_outline,
+                  color: AppColors.accent,
+                ),
                 onPressed: () => _addSkill(_skillsController.text),
               ),
             ],

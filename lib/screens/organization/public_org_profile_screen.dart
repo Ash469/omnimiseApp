@@ -180,7 +180,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                               children: [
                                 Text(
                                   org.name,
-                                  style: GoogleFonts.outfit(
+                                  style: GoogleFonts.inter(
                                     fontSize: 28,
                                     fontWeight: FontWeight.w900,
                                     color: Colors.white,
@@ -202,7 +202,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                                       ),
                                       child: Text(
                                         org.type.toUpperCase(),
-                                        style: GoogleFonts.spaceMono(
+                                        style: GoogleFonts.inter(
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
                                           color: AppColors.Green,
@@ -241,7 +241,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                     indicatorWeight: 3,
                     labelColor: Colors.white,
                     unselectedLabelColor: Colors.white.withOpacity(0.5),
-                    labelStyle: GoogleFonts.outfit(
+                    labelStyle: GoogleFonts.inter(
                         fontWeight: FontWeight.bold, fontSize: 14),
                     tabs: const [
                       Tab(text: 'POSTS'),
@@ -380,7 +380,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                 const SizedBox(width: 10),
                 Text(
                   label,
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.inter(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                     color: Colors.white, // ✅ white text
@@ -416,7 +416,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
       children: [
         Text(
           value,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.inter(
             fontSize: 18,
             fontWeight: FontWeight.w900,
             color: Colors.white,
@@ -425,7 +425,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
         const SizedBox(height: 4),
         Text(
           label,
-          style: GoogleFonts.spaceMono(
+          style: GoogleFonts.inter(
             fontSize: 10,
             color: Colors.white.withOpacity(0.5),
             fontWeight: FontWeight.bold,
@@ -493,7 +493,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                             const SizedBox(width: 12),
                             Text(
                               'Share an update for ${org.name}...',
-                              style: GoogleFonts.outfit(
+                              style: GoogleFonts.inter(
                                 fontSize: 14,
                                 color: Colors.white.withOpacity(0.4),
                               ),
@@ -515,7 +515,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                         const SizedBox(height: 16),
                         Text(
                           'No updates yet',
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.inter(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                             color: Colors.white.withOpacity(0.5),
@@ -605,7 +605,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                       children: [
                         Text(
                           member.user?.name ?? 'Unknown User',
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.inter(
                             color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -614,7 +614,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                         const SizedBox(height: 2),
                         Text(
                           member.role.toUpperCase(),
-                          style: GoogleFonts.spaceMono(
+                          style: GoogleFonts.inter(
                             fontSize: 10,
                             color: AppColors.Green,
                             fontWeight: FontWeight.bold,
@@ -646,7 +646,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
         if (org.description != null) ...[
           Text(
             'DESCRIPTION',
-            style: GoogleFonts.spaceMono(
+            style: GoogleFonts.inter(
               fontSize: 12,
               fontWeight: FontWeight.bold,
               color: AppColors.Green,
@@ -655,7 +655,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
           const SizedBox(height: 12),
           Text(
             org.description!,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.inter(
               fontSize: 15,
               color: Colors.white.withOpacity(0.7),
               height: 1.6,
@@ -667,7 +667,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
         const SizedBox(height: 32),
         Text(
           'ORGANIZATION DETAILS',
-          style: GoogleFonts.spaceMono(
+          style: GoogleFonts.inter(
             fontSize: 12,
             fontWeight: FontWeight.bold,
             color: AppColors.Green,
@@ -718,12 +718,12 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
               children: [
                 Text(
                   label,
-                  style: GoogleFonts.spaceMono(
+                  style: GoogleFonts.inter(
                       fontSize: 8, color: Colors.white.withOpacity(0.4)),
                 ),
                 Text(
                   value,
-                  style: GoogleFonts.outfit(fontSize: 12, color: Colors.white),
+                  style: GoogleFonts.inter(fontSize: 12, color: Colors.white),
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
@@ -762,9 +762,9 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label,
-            style: GoogleFonts.outfit(color: Colors.white.withOpacity(0.5))),
+            style: GoogleFonts.inter(color: Colors.white.withOpacity(0.5))),
         Text(value,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.inter(
                 color: Colors.white, fontWeight: FontWeight.bold)),
       ],
     );
@@ -814,7 +814,7 @@ class _PublicPostCard extends StatelessWidget {
                     children: [
                       Text(
                         org.name,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.inter(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
@@ -822,7 +822,7 @@ class _PublicPostCard extends StatelessWidget {
                       ),
                       Text(
                         'Posted 2 hours ago', // Placeholder
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.inter(
                           color: Colors.white.withOpacity(0.4),
                           fontSize: 11,
                         ),
@@ -843,7 +843,7 @@ class _PublicPostCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Text(
                 post.content,
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.inter(
                   color: Colors.white.withOpacity(0.9),
                   fontSize: 15,
                   height: 1.5,
@@ -891,7 +891,7 @@ class _PublicPostCard extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           count,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.inter(
               color: Colors.white.withOpacity(0.4), fontSize: 13),
         ),
       ],

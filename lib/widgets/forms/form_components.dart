@@ -28,17 +28,16 @@ class AuroraFormContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFFFFF),
+      backgroundColor: AppColors.background,
       resizeToAvoidBottomInset: true,
       body: Container(
-        color: const Color(0xED050819),
+        color: AppColors.background,
         child: Column(
           children: [
             _buildHeader(context),
             Expanded(
               child: SingleChildScrollView(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -58,63 +57,57 @@ class AuroraFormContainer extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppColors.darkBackground, AppColors.primary],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.neonYellow.withOpacity(0.2),
-            blurRadius: 15,
-            offset: const Offset(0, 4),
+        color: AppColors.background,
+        border: Border(
+          bottom: BorderSide(
+            color: AppColors.textPrimary.withOpacity(0.1),
+            width: 1,
           ),
-        ],
+        ),
       ),
       child: Row(
         children: [
           TextButton(
             onPressed: onCancel,
             child: Text('Cancel',
-                style: AppTextStyles.bodyMedium.copyWith(color: Colors.white)),
+                style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary)),
           ),
           Expanded(
             child: Text(
               title.toUpperCase(),
               textAlign: TextAlign.center,
-              style: GoogleFonts.playfairDisplay(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
+              style: GoogleFonts.inter(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
                 letterSpacing: 1.2,
               ),
             ),
           ),
           isLoading
               ? const SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
-                  ),
-                )
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(
+              color: AppColors.accent,
+              strokeWidth: 2,
+            ),
+          )
               : ElevatedButton(
-                  onPressed: onSave,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.neonYellow,
-                    foregroundColor: AppColors.darkBackground,
-                    elevation: 0,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25)),
-                  ),
-                  child: Text(
-                    saveButtonLabel,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
+            onPressed: onSave,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.accent,
+              foregroundColor: Colors.black,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
+            ),
+            child: Text(
+              saveButtonLabel,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
         ],
       ),
     );
@@ -125,14 +118,12 @@ class AuroraSection extends StatelessWidget {
   final String title;
   final IconData icon;
   final Widget child;
-  final List<Color>? gradientColors;
 
   const AuroraSection({
     super.key,
     required this.title,
     required this.icon,
     required this.child,
-    this.gradientColors,
   });
 
   @override
@@ -141,41 +132,25 @@ class AuroraSection extends StatelessWidget {
       margin: const EdgeInsets.only(top: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A2E),
-        borderRadius: BorderRadius.circular(24),
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.primary.withOpacity(0.3),
-          width: 1.5,
+          color: AppColors.textPrimary.withOpacity(0.2),
+          width: 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.neonYellow.withOpacity(0.1),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppColors.primary, AppColors.vibrantPurple],
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(icon, color: Colors.white, size: 20),
-              ),
+              Icon(icon, color: AppColors.textPrimary, size: 20),
               const SizedBox(width: 12),
               Text(
                 title,
                 style: GoogleFonts.inter(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -242,19 +217,12 @@ class AuroraCheckbox extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF1A1A2E),
-          borderRadius: BorderRadius.circular(20),
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: AppColors.primary.withOpacity(0.2),
+            color: AppColors.textPrimary.withOpacity(0.2),
             width: 1,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.neonYellow.withOpacity(0.05),
-              blurRadius: 15,
-              offset: const Offset(0, 5),
-            ),
-          ],
         ),
         child: Row(
           children: [
@@ -262,17 +230,15 @@ class AuroraCheckbox extends StatelessWidget {
               width: 24,
               height: 24,
               decoration: BoxDecoration(
-                gradient: value
-                    ? LinearGradient(
-                        colors: [AppColors.primary, AppColors.vibrantPurple],
-                      )
-                    : null,
-                color: value ? null : const Color(0xFF2D2D3D),
-                borderRadius: BorderRadius.circular(8),
+                color: value ? AppColors.accent : AppColors.background,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: value ? AppColors.accent : AppColors.textPrimary.withOpacity(0.3),
+                  width: 2,
+                ),
               ),
               child: value
-                  ? const Icon(Icons.check_rounded,
-                      color: Colors.white, size: 18)
+                  ? const Icon(Icons.check_rounded, color: Colors.black, size: 16)
                   : null,
             ),
             const SizedBox(width: 14),
@@ -324,25 +290,18 @@ class AuroraDropdown extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: const Color(0xFF1A1A2E),
-            borderRadius: BorderRadius.circular(20),
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: AppColors.primary.withOpacity(0.2),
+              color: AppColors.textPrimary.withOpacity(0.2),
               width: 1,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.neonYellow.withOpacity(0.05),
-                blurRadius: 15,
-                offset: const Offset(0, 5),
-              ),
-            ],
           ),
           child: Row(
             children: [
-              Icon(icon, color: AppColors.primary, size: 22),
+              Icon(icon, color: AppColors.textPrimary, size: 20),
               const SizedBox(width: 12),
               Expanded(
                 child: DropdownButtonHideUnderline(
@@ -354,6 +313,7 @@ class AuroraDropdown extends StatelessWidget {
                       fontSize: 15,
                       color: AppColors.textPrimary,
                     ),
+                    dropdownColor: AppColors.background,
                     items: items.map((type) {
                       return DropdownMenuItem(
                         value: type,
@@ -362,71 +322,6 @@ class AuroraDropdown extends StatelessWidget {
                     }).toList(),
                     onChanged: onChanged,
                   ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class AuroraYearPicker extends StatelessWidget {
-  final String label;
-  final String? value;
-  final ValueChanged<String?> onChanged;
-  final IconData icon;
-
-  const AuroraYearPicker({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.onChanged,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.inter(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1A1A2E),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: AppColors.primary.withOpacity(0.2),
-              width: 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.neonYellow.withOpacity(0.05),
-                blurRadius: 15,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Icon(icon, color: const Color(0xFF63B1A8), size: 20),
-              const SizedBox(width: 12),
-              Expanded(
-                child: YearDropdown(
-                  value: value,
-                  onChanged: onChanged,
-                  allowFuture: true,
-                  allowPast: true,
                 ),
               ),
             ],
@@ -469,22 +364,19 @@ class AuroraDatePicker extends StatelessWidget {
           style: GoogleFonts.inter(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF1A1A1A),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey[200]!,
-                blurRadius: 15,
-                offset: const Offset(0, 5),
-              ),
-            ],
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppColors.textPrimary.withOpacity(0.2),
+              width: 1,
+            ),
           ),
           child: MonthYearPicker(
             month: month,
@@ -520,8 +412,7 @@ class AuroraVerificationWidget extends StatefulWidget {
   });
 
   @override
-  State<AuroraVerificationWidget> createState() =>
-      _AuroraVerificationWidgetState();
+  State<AuroraVerificationWidget> createState() => _AuroraVerificationWidgetState();
 }
 
 class _AuroraVerificationWidgetState extends State<AuroraVerificationWidget> {
@@ -531,10 +422,10 @@ class _AuroraVerificationWidgetState extends State<AuroraVerificationWidget> {
       children: [
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF1A1A2E),
-            borderRadius: BorderRadius.circular(16),
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: AppColors.primary.withOpacity(0.2),
+              color: AppColors.textPrimary.withOpacity(0.2),
               width: 1,
             ),
           ),
@@ -548,14 +439,14 @@ class _AuroraVerificationWidgetState extends State<AuroraVerificationWidget> {
         const SizedBox(height: 20),
         widget.selectedTab == 0
             ? VerificationSection(
-                type: VerificationType.truePortMe,
-                onUserSelected: widget.onUserSelected,
-              )
+          type: VerificationType.truePortMe,
+          onUserSelected: widget.onUserSelected,
+        )
             : VerificationSection(
-                type: VerificationType.viaEmail,
-                nameController: widget.nameController,
-                emailController: widget.emailController,
-              ),
+          type: VerificationType.viaEmail,
+          nameController: widget.nameController,
+          emailController: widget.emailController,
+        ),
       ],
     );
   }
@@ -568,20 +459,16 @@ class _AuroraVerificationWidgetState extends State<AuroraVerificationWidget> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
-            gradient: isSelected
-                ? LinearGradient(
-                    colors: [AppColors.primary, AppColors.vibrantPurple],
-                  )
-                : null,
-            borderRadius: BorderRadius.circular(16),
+            color: isSelected ? AppColors.accent : AppColors.background,
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
             label,
             textAlign: TextAlign.center,
             style: GoogleFonts.inter(
               fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: isSelected ? AppColors.darkBackground : AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
+              color: isSelected ? Colors.black : AppColors.textSecondary,
             ),
           ),
         ),

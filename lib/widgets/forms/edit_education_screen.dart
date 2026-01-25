@@ -15,8 +15,7 @@ class EditEducationScreen extends ConsumerStatefulWidget {
   const EditEducationScreen({super.key, required this.education});
 
   @override
-  ConsumerState<EditEducationScreen> createState() =>
-      _EditEducationScreenState();
+  ConsumerState<EditEducationScreen> createState() => _EditEducationScreenState();
 }
 
 class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
@@ -36,16 +35,11 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
   void initState() {
     super.initState();
     _schoolController = TextEditingController(text: widget.education.school);
-    _degreeController =
-        TextEditingController(text: widget.education.degree ?? '');
-    _fieldController =
-        TextEditingController(text: widget.education.fieldOfStudy ?? '');
-    _gradeController =
-        TextEditingController(text: widget.education.grade ?? '');
-    _activitiesController =
-        TextEditingController(text: widget.education.activities ?? '');
-    _descriptionController =
-        TextEditingController(text: widget.education.description ?? '');
+    _degreeController = TextEditingController(text: widget.education.degree ?? '');
+    _fieldController = TextEditingController(text: widget.education.fieldOfStudy ?? '');
+    _gradeController = TextEditingController(text: widget.education.grade ?? '');
+    _activitiesController = TextEditingController(text: widget.education.activities ?? '');
+    _descriptionController = TextEditingController(text: widget.education.description ?? '');
 
     _startMonth = widget.education.startMonth;
     _startYear = widget.education.startYear;
@@ -65,7 +59,6 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
   }
 
   void _saveChanges() {
-    // Validate required field
     final schoolError = Validators.validateRequired(_schoolController.text, 'School name');
 
     if (schoolError != null) {
@@ -74,24 +67,20 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
       );
       return;
     }
+
     final updatedEducation = EducationModel(
       id: widget.education.id,
       userId: widget.education.userId,
       school: _schoolController.text,
       degree: _degreeController.text.isNotEmpty ? _degreeController.text : null,
-      fieldOfStudy:
-          _fieldController.text.isNotEmpty ? _fieldController.text : null,
+      fieldOfStudy: _fieldController.text.isNotEmpty ? _fieldController.text : null,
       grade: _gradeController.text.isNotEmpty ? _gradeController.text : null,
       startMonth: _startMonth,
       startYear: _startYear ?? DateTime.now().year.toString(),
       endMonth: _endMonth,
       endYear: _endYear,
-      activities: _activitiesController.text.isNotEmpty
-          ? _activitiesController.text
-          : null,
-      description: _descriptionController.text.isNotEmpty
-          ? _descriptionController.text
-          : null,
+      activities: _activitiesController.text.isNotEmpty ? _activitiesController.text : null,
+      description: _descriptionController.text.isNotEmpty ? _descriptionController.text : null,
       skills: widget.education.skills,
       media: widget.education.media,
       roleTag: widget.education.roleTag,
@@ -102,14 +91,13 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
       updatedAt: DateTime.now(),
     );
 
-
     ref.read(educationListProvider.notifier).updateEducation(updatedEducation);
     Navigator.pop(context);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('Education updated successfully!'),
-        backgroundColor: AppColors.success,
+        backgroundColor: AppColors.accent,
       ),
     );
   }
@@ -118,29 +106,27 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.background,
         title: Text('Delete Education?', style: AppTextStyles.h3),
-        content: Text('This action cannot be undone.',
-            style: AppTextStyles.bodyMedium),
+        content: Text('This action cannot be undone.', style: AppTextStyles.bodyMedium),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
           ),
           TextButton(
             onPressed: () {
-              ref
-                  .read(educationListProvider.notifier)
-                  .deleteEducation(widget.education.id);
+              ref.read(educationListProvider.notifier).deleteEducation(widget.education.id);
               Navigator.pop(context);
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Education deleted'),
-                  backgroundColor: AppColors.error,
+                  backgroundColor: Colors.red,
                 ),
               );
             },
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('Delete'),
           ),
         ],
@@ -157,7 +143,7 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
         showBackButton: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_outline, color: Colors.white),
+            icon: const Icon(Icons.delete_outline, color: Colors.red),
             onPressed: _deleteEducation,
           ),
           Padding(
@@ -165,15 +151,12 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
             child: TextButton(
               onPressed: _saveChanges,
               style: TextButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.primary,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20)),
+                backgroundColor: AppColors.accent,
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
-              child: const Text('Save',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              child: const Text('Save', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -194,17 +177,11 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
             CustomTextField(
               label: 'Degree',
               controller: _degreeController,
-              required: true,
-              autoValidate: true,
-              validator: (value) => Validators.validateRequired(value, 'Degree'),
             ),
             const SizedBox(height: 16),
             CustomTextField(
               label: 'Field of Study',
               controller: _fieldController,
-              required: true,
-              autoValidate: true,
-              validator: (value) => Validators.validateRequired(value, 'Field name'),
             ),
             const SizedBox(height: 16),
             CustomTextField(
@@ -220,8 +197,7 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Start Year',
-                          style: AppTextStyles.bodyMedium
-                              .copyWith(fontWeight: FontWeight.w600)),
+                          style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
                       YearDropdown(
                         value: _startYear,
@@ -238,8 +214,7 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Graduation Year',
-                          style: AppTextStyles.bodyMedium
-                              .copyWith(fontWeight: FontWeight.w600)),
+                          style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
                       YearDropdown(
                         value: _endYear,
@@ -258,9 +233,6 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
               controller: _activitiesController,
               maxLines: 3,
               maxLength: 500,
-              required: true,
-              autoValidate: true,
-              validator: (value) => Validators.validateRequired(value, 'Activities'),
             ),
             const SizedBox(height: 16),
             CustomTextField(
@@ -268,9 +240,6 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
               controller: _descriptionController,
               maxLines: 4,
               maxLength: 1000,
-              required: true,
-              autoValidate: true,
-              validator: (value) => Validators.validateRequired(value, 'Description'),
             ),
           ],
         ),

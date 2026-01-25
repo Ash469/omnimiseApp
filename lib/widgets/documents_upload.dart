@@ -1,10 +1,9 @@
 import 'dart:io';
-import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/colors.dart';
-import '../utils/text_styles.dart';
+import 'package:image_cropper/image_cropper.dart';
 
 class DocumentUpload extends StatefulWidget {
   final Function(File)? onFileSelected;
@@ -17,6 +16,7 @@ class DocumentUpload extends StatefulWidget {
 class _DocumentUploadState extends State<DocumentUpload> {
   File? _selectedFile;
   String? _fileName;
+  bool _isHovering = false;
 
   Future<void> _pickFile() async {
     final result = await FilePicker.platform.pickFiles(
@@ -24,16 +24,44 @@ class _DocumentUploadState extends State<DocumentUpload> {
       allowedExtensions: ['png', 'jpg', 'jpeg', 'pdf'],
     );
 
-    if (result != null && result.files.single.path != null) {
-      setState(() {
-        _selectedFile = File(result.files.single.path!);
-        _fileName = result.files.single.name;
-      });
-      if (widget.onFileSelected != null) {
-        widget.onFileSelected!(_selectedFile!);
-      }
+    if (result == null || result.files.single.path == null) return;
+
+    File file = File(result.files.single.path!);
+    final name = result.files.single.name.toLowerCase();
+
+    final isImage =
+        name.endsWith('.png') || name.endsWith('.jpg') || name.endsWith('.jpeg');
+
+    // 🖼️ Crop only if image
+    if (isImage) {
+      final cropped = await ImageCropper().cropImage(
+        sourcePath: file.path,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'Crop Document',
+            toolbarColor: AppColors.background,
+            toolbarWidgetColor: Colors.white,
+            lockAspectRatio: false,
+          ),
+          IOSUiSettings(
+            title: 'Crop Document',
+          ),
+        ],
+      );
+
+
+      if (cropped == null) return; // user cancelled crop
+      file = File(cropped.path);
     }
+
+    setState(() {
+      _selectedFile = file;
+      _fileName = result.files.single.name;
+    });
+
+    widget.onFileSelected?.call(file);
   }
+
 
   bool get _isImage {
     if (_fileName == null) return false;
@@ -44,129 +72,138 @@ class _DocumentUploadState extends State<DocumentUpload> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _pickFile,
-      child: SizedBox(
-        width: double.infinity,
-        child: DottedBorder(
-          options: RoundedRectDottedBorderOptions(
-            radius: const Radius.circular(16),
-            color: AppColors.primary.withOpacity(0.4),
-            strokeWidth: 1.5,
-            dashPattern: const [6, 4],
-          ),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
-            decoration: BoxDecoration(
-              color: AppColors.lightGreen,
-              borderRadius: BorderRadius.circular(16),
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovering = true),
+      onExit: (_) => setState(() => _isHovering = false),
+      child: GestureDetector(
+        onTap: _pickFile,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(40),
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: _isHovering
+                  ? AppColors.accent
+                  : AppColors.textSecondary.withOpacity(0.5),
+              width: 2,
+              style: BorderStyle.solid,
             ),
-            child: _selectedFile == null
-                ? _buildAuroraDocumentUpload()
-                : _filePreview(),
           ),
+          child: _selectedFile == null
+              ? _buildUploadPrompt()
+              : _buildFilePreview(),
         ),
       ),
     );
   }
 
-  Widget _buildAuroraDocumentUpload() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            const Color(0xFFBBECE8).withOpacity(0.5),
-            const Color(0xFFB9F4E9).withOpacity(0.5),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(25),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.5),
-          width: 1.5,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.7),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.cloud_upload_rounded,
-              size: 40,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Upload Degree / Transcript',
-            style: GoogleFonts.inter(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF1A1A1A),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'PDF, JPG or PNG (max. 8MB)',
-            style: GoogleFonts.inter(
-              fontSize: 13,
-              color: Colors.grey[600],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _filePreview() {
+  Widget _buildUploadPrompt() {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
+        Icon(
+          Icons.upload_file_rounded,
+          size: 48,
+          color: _isHovering ? AppColors.accent : AppColors.textSecondary,
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'UPLOAD PROOF',
+          style: GoogleFonts.inter(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: _isHovering ? AppColors.accent : AppColors.textSecondary,
+            letterSpacing: 1.2,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Click to upload document',
+          style: GoogleFonts.inter(
+            fontSize: 13,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'PDF, JPG or PNG (max. 8MB)',
+          style: GoogleFonts.inter(
+            fontSize: 12,
+            color: AppColors.textSecondary.withOpacity(0.7),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFilePreview() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Preview
         if (_isImage)
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Image.file(
               _selectedFile!,
-              height: 140,
+              height: 200,
+              width: double.infinity,
               fit: BoxFit.cover,
             ),
           )
         else
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.textSecondary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
-              Icons.picture_as_pdf,
-              size: 48,
-              color: AppColors.primary,
+            child: Icon(
+              Icons.picture_as_pdf_rounded,
+              size: 64,
+              color: AppColors.textPrimary,
             ),
           ),
-        const SizedBox(height: 12),
+
+        const SizedBox(height: 16),
+
+        // File name
         Text(
           _fileName ?? '',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.bodyMedium.copyWith(
+          style: GoogleFonts.inter(
+            fontSize: 14,
             fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          'Tap to change file',
-          style: AppTextStyles.bodySmall.copyWith(
-            color: AppColors.primary,
-          ),
+
+        const SizedBox(height: 12),
+
+        // Actions
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ElevatedButton.icon(
+              onPressed: _pickFile,
+              icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+              label: const Text('Change'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.textPrimary,
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );

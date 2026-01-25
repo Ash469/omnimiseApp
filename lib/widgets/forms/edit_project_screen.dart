@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../models/project_model.dart';
 import '../../../providers/project_provider.dart';
 import '../../../utils/colors.dart';
@@ -33,8 +34,7 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.project.title);
-    _descriptionController =
-        TextEditingController(text: widget.project.description ?? '');
+    _descriptionController = TextEditingController(text: widget.project.description ?? '');
     _urlController = TextEditingController(text: widget.project.url ?? '');
 
     _startMonth = widget.project.startMonth;
@@ -54,11 +54,8 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
   }
 
   void _saveChanges() {
-    // Validate required field
     final titleError = Validators.validateRequired(_titleController.text, 'Project title');
-    final urlError = _urlController.text.isNotEmpty
-        ? Validators.validateUrl(_urlController.text)
-        : null;
+    final urlError = _urlController.text.isNotEmpty ? Validators.validateUrl(_urlController.text) : null;
 
     if (titleError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -73,13 +70,12 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
       );
       return;
     }
+
     final updatedProject = ProjectModel(
       id: widget.project.id,
       userId: widget.project.userId,
       title: _titleController.text,
-      description: _descriptionController.text.isNotEmpty
-          ? _descriptionController.text
-          : null,
+      description: _descriptionController.text.isNotEmpty ? _descriptionController.text : null,
       url: _urlController.text.isNotEmpty ? _urlController.text : null,
       skills: _skills,
       currentlyWorking: _currentlyWorking,
@@ -97,9 +93,9 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
     Navigator.pop(context);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('Project updated successfully!'),
-        backgroundColor: AppColors.success,
+        backgroundColor: AppColors.accent,
       ),
     );
   }
@@ -108,29 +104,27 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.background,
         title: Text('Delete Project?', style: AppTextStyles.h3),
-        content: Text('This action cannot be undone.',
-            style: AppTextStyles.bodyMedium),
+        content: Text('This action cannot be undone.', style: AppTextStyles.bodyMedium),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
           ),
           TextButton(
             onPressed: () {
-              ref
-                  .read(projectListProvider.notifier)
-                  .deleteProject(widget.project.id);
+              ref.read(projectListProvider.notifier).deleteProject(widget.project.id);
               Navigator.pop(context);
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Project deleted'),
-                  backgroundColor: AppColors.error,
+                  backgroundColor: Colors.red,
                 ),
               );
             },
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('Delete'),
           ),
         ],
@@ -153,7 +147,7 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_outline, color: AppColors.error),
+            icon: const Icon(Icons.delete_outline, color: Colors.red),
             onPressed: _deleteProject,
           ),
           Padding(
@@ -161,14 +155,12 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
             child: TextButton(
               onPressed: _saveChanges,
               style: TextButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20)),
+                backgroundColor: AppColors.accent,
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
-              child: Text('Save', style: AppTextStyles.button),
+              child: Text('Save', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -192,9 +184,6 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
               controller: _descriptionController,
               maxLines: 5,
               maxLength: 2000,
-              required: true,
-              autoValidate: true,
-              validator: (value) => Validators.validateRequired(value, 'Description'),
             ),
             const SizedBox(height: 16),
 
@@ -208,31 +197,31 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
             const SizedBox(height: 16),
 
             Text('Tech Stack',
-                style: AppTextStyles.bodyMedium
-                    .copyWith(fontWeight: FontWeight.w600)),
+                style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 ..._skills.map((tech) => Chip(
-                      label: Text(tech, style: AppTextStyles.bodySmall),
-                      deleteIcon: const Icon(Icons.close, size: 18),
-                      onDeleted: () => setState(() => _skills.remove(tech)),
-                      backgroundColor: AppColors.lightGreen,
-                    )),
+                  label: Text(tech, style: GoogleFonts.inter(fontSize: 13)),
+                  deleteIcon: const Icon(Icons.close, size: 18),
+                  onDeleted: () => setState(() => _skills.remove(tech)),
+                  backgroundColor: AppColors.textPrimary.withOpacity(0.1),
+                  labelStyle: GoogleFonts.inter(color: AppColors.textPrimary),
+                )),
                 ActionChip(
-                  label: const Row(
+                  label: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.add, size: 18, color: AppColors.primary),
+                      Icon(Icons.add, size: 18, color: AppColors.accent),
                       SizedBox(width: 4),
-                      Text('Add', style: TextStyle(color: AppColors.primary)),
+                      Text('Add', style: TextStyle(color: AppColors.accent)),
                     ],
                   ),
                   onPressed: () => _showTechStackDialog(),
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(color: AppColors.primary),
+                  backgroundColor: AppColors.background,
+                  side: BorderSide(color: AppColors.accent),
                 ),
               ],
             ),
@@ -251,10 +240,10 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
                   style: AppTextStyles.bodyMedium),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
-              activeColor: AppColors.primary,
+              activeColor: AppColors.accent,
             ),
             const SizedBox(height: 16),
-            // Start and End Date
+
             Row(
               children: [
                 Expanded(
@@ -262,15 +251,14 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Start Date',
-                          style: AppTextStyles.bodyMedium
-                              .copyWith(fontWeight: FontWeight.w600)),
+                          style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
                       MonthYearPicker(
                         month: _startMonth,
                         year: _startYear,
                         onMonthChanged: (val) => setState(() => _startMonth = val),
                         onYearChanged: (val) => setState(() => _startYear = val),
-                        allowFuture: true, // Projects can start in future
+                        allowFuture: true,
                         allowPast: true,
                       ),
                     ],
@@ -283,15 +271,14 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('End Date',
-                            style: AppTextStyles.bodyMedium
-                                .copyWith(fontWeight: FontWeight.w600)),
+                            style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
                         const SizedBox(height: 8),
                         MonthYearPicker(
                           month: _endMonth,
                           year: _endYear,
                           onMonthChanged: (val) => setState(() => _endMonth = val),
                           onYearChanged: (val) => setState(() => _endYear = val),
-                          allowFuture: true, // Projects can end in future
+                          allowFuture: true,
                           allowPast: true,
                         ),
                       ],
@@ -310,28 +297,38 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.background,
         title: Text('Add Technology', style: AppTextStyles.h3),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(
+          style: TextStyle(color: AppColors.textPrimary),
+          decoration: InputDecoration(
             hintText: 'e.g. React, Node.js',
-            border: OutlineInputBorder(),
+            hintStyle: TextStyle(color: AppColors.textSecondary),
+            border: OutlineInputBorder(
+              borderSide: BorderSide(color: AppColors.textPrimary.withOpacity(0.2)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: AppColors.textPrimary.withOpacity(0.2)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: AppColors.accent),
+            ),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
           ),
           TextButton(
             onPressed: () {
-              if (controller.text.isNotEmpty &&
-                  !_skills.contains(controller.text)) {
+              if (controller.text.isNotEmpty && !_skills.contains(controller.text)) {
                 setState(() => _skills.add(controller.text));
               }
               Navigator.pop(context);
             },
-            child: const Text('Add'),
+            child: Text('Add', style: TextStyle(color: AppColors.accent)),
           ),
         ],
       ),

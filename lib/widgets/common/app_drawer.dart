@@ -66,7 +66,7 @@ class AppDrawer extends ConsumerWidget {
                             children: [
                               Text(
                                 currentUser?.name ?? 'Anonymous',
-                                style: GoogleFonts.lobsterTwo(
+                                style: GoogleFonts.merriweather(
                                   color: Colors.white,
                                   fontSize: 25,
                                   fontWeight: FontWeight.w800,
@@ -74,7 +74,7 @@ class AppDrawer extends ConsumerWidget {
                               ),
                               Text(
                                 '@${currentUser?.username ?? 'user'}',
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.merriweather(
                                   color: Colors.white70,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,
@@ -299,7 +299,7 @@ class AppDrawer extends ConsumerWidget {
       ),
       title: Text(
         title,
-        style: GoogleFonts.merriweather(
+        style: GoogleFonts.inter(
           fontSize: 15,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
           color: isSelected
@@ -346,7 +346,7 @@ class AppDrawer extends ConsumerWidget {
       ),
       title: Text(
         title,
-        style: GoogleFonts.merriweather(
+        style: GoogleFonts.inter(
           fontSize: 15,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
           color: isSelected

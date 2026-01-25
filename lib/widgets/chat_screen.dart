@@ -79,8 +79,8 @@ class SimpleChatScreen extends StatelessWidget {
                         color: AppColors.background,
                         borderRadius: BorderRadius.circular(30)),
                     child: Text('Type a message...',
-                        style:
-                            GoogleFonts.inter(color: AppColors.textTertiary)),
+                        style: GoogleFonts.inter(
+                            color: AppColors.textTertiary)),
                   ),
                 ),
                 const SizedBox(width: 12),

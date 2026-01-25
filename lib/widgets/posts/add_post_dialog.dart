@@ -28,7 +28,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
 
   Future<void> _pickImage() async {
     final XFile? pickedFile =
-        await _picker.pickImage(source: ImageSource.gallery);
+    await _picker.pickImage(source: ImageSource.gallery);
 
     if (pickedFile != null) {
       final imageFile = File(pickedFile.path);
@@ -58,7 +58,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppColors.darkBackground,
+        backgroundColor: AppColors.background,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Crop Image?', style: AppTextStyles.h3),
         content: Text('Would you like to crop this image before posting?',
@@ -72,7 +72,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
           TextButton(
             onPressed: () => Navigator.pop(context, false),
             child: Text('Use Original',
-                style: TextStyle(color: AppColors.accent)),
+                style: TextStyle(color: AppColors.textPrimary)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
@@ -96,7 +96,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
 
     try {
       final croppedFile =
-          await UploadService().cropImage(_selectedImage!, context);
+      await UploadService().cropImage(_selectedImage!, context);
       if (croppedFile != null) {
         setState(() {
           _selectedImage = croppedFile;
@@ -133,14 +133,14 @@ class _AddPostDialogState extends State<AddPostDialog> {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: Container(
-        width: screenWidth * 0.85, // 85% of screen width for wider dialog
+        width: screenWidth * 0.85,
         constraints: BoxConstraints(
           maxWidth: 700,
           maxHeight: screenHeight * 0.75,
         ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-         color: AppColors.darkBackground
+          color: AppColors.background,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -149,7 +149,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: const BoxDecoration(
-                color: AppColors.darkBackground,
+                color: AppColors.background,
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(24),
                   topRight: Radius.circular(24),
@@ -195,7 +195,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
                           return Text(
                             postingAs,
                             style: AppTextStyles.caption.copyWith(
-                              color: AppColors.glassBlack,
+                              color: AppColors.textSecondary,
                               fontWeight: FontWeight.w500,
                             ),
                           );
@@ -214,7 +214,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Image Upload Section - Takes most of the space
+                    // Image Upload Section
                     GestureDetector(
                       onTap: _selectedImage == null ? _pickImage : null,
                       child: Container(
@@ -224,211 +224,193 @@ class _AddPostDialogState extends State<AddPostDialog> {
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: _selectedImage != null
-                                ? AppColors.primary.withValues(alpha: 0.3)
-                                : AppColors.divider,
+                                ? AppColors.textPrimary.withValues(alpha: 0.3)
+                                : AppColors.textPrimary.withValues(alpha: 0.2),
                             width: 2,
                           ),
-                          gradient: _selectedImage == null
-                              ? LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    AppColors.primary.withValues(alpha: 0.05),
-                                    AppColors.primary.withValues(alpha: 0.02),
-                                  ],
-                                )
-                              : null,
                         ),
                         child: _selectedImage != null
                             ? Stack(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: Image.file(
+                                _selectedImage!,
+                                height: double.infinity,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            // Overlay actions
+                            Positioned(
+                              top: 10,
+                              right: 10,
+                              child: Row(
                                 children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(14),
-                                    child: Image.file(
-                                      _selectedImage!,
-                                      height: double.infinity,
-                                      width: double.infinity,
-                                      fit: BoxFit.cover,
+                                  // Crop button
+                                  GestureDetector(
+                                    onTap: _cropSelectedImage,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.textPrimary,
+                                        shape: BoxShape.circle,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black
+                                                .withValues(alpha: 0.3),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+                                      child: const Icon(
+                                        Icons.crop_rounded,
+                                        color: Colors.black,
+                                        size: 20,
+                                      ),
                                     ),
                                   ),
-                                  // Overlay actions
-                                  Positioned(
-                                    top: 10,
-                                    right: 10,
-                                    child: Row(
-                                      children: [
-                                        // Crop button
-                                        GestureDetector(
-                                          onTap: _cropSelectedImage,
-                                          child: Container(
-                                            padding: const EdgeInsets.all(8),
-                                            decoration: BoxDecoration(
-                                              color: AppColors.primary,
-                                              shape: BoxShape.circle,
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.black
-                                                      .withValues(alpha: 0.3),
-                                                  blurRadius: 8,
-                                                  offset: const Offset(0, 2),
-                                                ),
-                                              ],
-                                            ),
-                                            child: const Icon(
-                                              Icons.crop_rounded,
-                                              color: Colors.white,
-                                              size: 20,
-                                            ),
+                                  const SizedBox(width: 8),
+                                  // Remove button
+                                  GestureDetector(
+                                    onTap: _removeImage,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.9),
+                                        shape: BoxShape.circle,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black
+                                                .withValues(alpha: 0.3),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 2),
                                           ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        // Remove button
-                                        GestureDetector(
-                                          onTap: _removeImage,
-                                          child: Container(
-                                            padding: const EdgeInsets.all(8),
-                                            decoration: BoxDecoration(
-                                              color: Colors.black
-                                                  .withValues(alpha: 0.7),
-                                              shape: BoxShape.circle,
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.black
-                                                      .withValues(alpha: 0.3),
-                                                  blurRadius: 8,
-                                                  offset: const Offset(0, 2),
-                                                ),
-                                              ],
-                                            ),
-                                            child: const Icon(
-                                              Icons.close_rounded,
-                                              color: Colors.white,
-                                              size: 20,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  // Change image button
-                                  Positioned(
-                                    bottom: 6,
-                                    right: 6,
-                                    child: GestureDetector(
-                                      onTap: _pickImage,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.primary,
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: AppColors.primary
-                                                  .withValues(alpha: 0.4),
-                                              blurRadius: 8,
-                                              offset: const Offset(0, 2),
-                                            ),
-                                          ],
-                                        ),
-                                        child: const Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              Icons.swap_horiz_rounded,
-                                              color: Colors.white,
-                                              size: 18,
-                                            ),
-                                            SizedBox(width: 6),
-                                            Text(
-                                              'Change Image',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: 13,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
+                                        ],
+                                      ),
+                                      child: const Icon(
+                                        Icons.close_rounded,
+                                        color: Colors.black,
+                                        size: 20,
                                       ),
                                     ),
                                   ),
                                 ],
-                              )
+                              ),
+                            ),
+                            // Change image button
+                            Positioned(
+                              bottom: 6,
+                              right: 6,
+                              child: GestureDetector(
+                                onTap: _pickImage,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.textPrimary,
+                                    borderRadius:
+                                    BorderRadius.circular(12),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.textPrimary
+                                            .withValues(alpha: 0.4),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.swap_horiz_rounded,
+                                        color: Colors.black,
+                                        size: 18,
+                                      ),
+                                      SizedBox(width: 6),
+                                      Text(
+                                        'Change Image',
+                                        style: TextStyle(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
                             : Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color: AppColors.textPrimary
+                                    .withValues(alpha: 0.1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.add_photo_alternate_rounded,
+                                size: 64,
+                                color: AppColors.textPrimary
+                                    .withValues(alpha: 0.7),
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            Text(
+                              'Upload an Image',
+                              style: AppTextStyles.h3.copyWith(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.textPrimary,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(24),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primary
-                                          .withValues(alpha: 0.1),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Icon(
-                                      Icons.add_photo_alternate_rounded,
-                                      size: 64,
-                                      color: AppColors.primary
-                                          .withValues(alpha: 0.7),
-                                    ),
+                                  Icon(
+                                    Icons.image_outlined,
+                                    color: Colors.black,
+                                    size: 20,
                                   ),
-                                  const SizedBox(height: 24),
+                                  SizedBox(width: 8),
                                   Text(
-                                    'Upload an Image',
-                                    style: AppTextStyles.h3.copyWith(
-                                      color: AppColors.textPrimary,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 14),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 24,
-                                      vertical: 12,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primary,
-                                      borderRadius: BorderRadius.circular(12),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: AppColors.primary
-                                              .withValues(alpha: 0.3),
-                                          blurRadius: 12,
-                                          offset: const Offset(0, 4),
-                                        ),
-                                      ],
-                                    ),
-                                    child: const Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.image_outlined,
-                                          color: Colors.white,
-                                          size: 20,
-                                        ),
-                                        SizedBox(width: 8),
-                                        Text(
-                                          'Choose Image',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 15,
-                                          ),
-                                        ),
-                                      ],
+                                    'Choose Image',
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 15,
                                     ),
                                   ),
                                 ],
                               ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
 
                     const SizedBox(height: 20),
 
-                    // Caption Section - Smaller and compact
+                    // Caption Section
                     Row(
                       children: [
                         Text(
@@ -442,7 +424,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
                         Text(
                           '(Optional)',
                           style: AppTextStyles.caption.copyWith(
-                            color: AppColors.glassBlack,
+                            color: AppColors.textSecondary,
                             fontStyle: FontStyle.italic,
                           ),
                         ),
@@ -453,6 +435,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
                       controller: _contentController,
                       maxLines: 2,
                       maxLength: 2000,
+                      style: TextStyle(color: AppColors.textPrimary),
                       decoration: InputDecoration(
                         hintText: "Write a caption...",
                         hintStyle: TextStyle(
@@ -460,20 +443,20 @@ class _AddPostDialogState extends State<AddPostDialog> {
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.divider,
+                          borderSide: BorderSide(
+                            color: AppColors.textPrimary.withValues(alpha: 0.2),
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.divider,
+                          borderSide: BorderSide(
+                            color: AppColors.textPrimary.withValues(alpha: 0.2),
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.primary,
+                          borderSide: BorderSide(
+                            color: AppColors.textPrimary,
                             width: 2,
                           ),
                         ),
@@ -518,19 +501,17 @@ class _AddPostDialogState extends State<AddPostDialog> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: AppColors.darkBackground,
-                //color: AppColors.background,
+                color: AppColors.background,
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(24),
                   bottomRight: Radius.circular(24),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, -2),
+                border: Border(
+                  top: BorderSide(
+                    color: AppColors.textPrimary.withValues(alpha: 0.1),
+                    width: 1,
                   ),
-                ],
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -549,7 +530,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
                     child: Text(
                       'Cancel',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
                         fontSize: 15,
                       ),
@@ -559,7 +540,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
                   ElevatedButton(
                     onPressed: _isLoading ? null : _createPost,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: AppColors.accent,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 32,
                         vertical: 14,
@@ -568,36 +549,35 @@ class _AddPostDialogState extends State<AddPostDialog> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       elevation: 0,
-                      shadowColor: AppColors.primary.withValues(alpha: 0.4),
                     ),
                     child: _isLoading
                         ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          )
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.black,
+                        strokeWidth: 2,
+                      ),
+                    )
                         : const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.send_rounded,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                              SizedBox(width: 8),
-                              Text(
-                                'Post',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
-                                ),
-                              ),
-                            ],
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.send_rounded,
+                          color: Colors.black,
+                          size: 18,
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          'Post',
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
                           ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -621,11 +601,13 @@ class _AddPostDialogState extends State<AddPostDialog> {
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
             color: isSelected
-                ? AppColors.primary.withValues(alpha: 0.1)
+                ? AppColors.textPrimary.withValues(alpha: 0.1)
                 : AppColors.background,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.divider,
+              color: isSelected
+                  ? AppColors.textPrimary
+                  : AppColors.textPrimary.withValues(alpha: 0.2),
               width: 1.5,
             ),
           ),
@@ -635,14 +617,13 @@ class _AddPostDialogState extends State<AddPostDialog> {
               Icon(
                 icon,
                 size: 18,
-                color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
               ),
               const SizedBox(width: 8),
               Text(
                 label,
                 style: TextStyle(
-                  color:
-                      isSelected ? AppColors.primary : AppColors.textSecondary,
+                  color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                   fontSize: 14,
                 ),
@@ -679,7 +660,7 @@ class _AddPostDialogState extends State<AddPostDialog> {
 
       // Create post with the uploaded image and tags if it's an org
       await PostService().createPost(
-        content: content.isEmpty ? "" : content, // Caption is optional
+        content: content.isEmpty ? "" : content,
         orgId: widget.orgId,
         media: [url],
         tags: widget.orgId != null ? [_selectedCategory] : null,
@@ -688,9 +669,9 @@ class _AddPostDialogState extends State<AddPostDialog> {
       if (mounted) {
         Navigator.pop(context, true);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Post created successfully!'),
-            backgroundColor: AppColors.primary,
+            backgroundColor: AppColors.accent,
             duration: Duration(seconds: 2),
           ),
         );

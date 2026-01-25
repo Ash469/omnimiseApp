@@ -62,26 +62,30 @@ class _UserSearchFieldState extends State<UserSearchField> {
               controller: controller,
               focusNode: focusNode,
               onEditingComplete: onEditingComplete,
+              style: const TextStyle(
+                color: AppColors.textPrimary, // 👈 TEXT COLOR
+                fontSize: 14,
+              ),
               decoration: InputDecoration(
                 hintText: 'Search by name or email',
                 hintStyle: AppTextStyles.bodyMedium
                     .copyWith(color: AppColors.textTertiary),
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: AppColors.background,
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: const BorderSide(color: AppColors.textPrimary),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: const BorderSide(color: AppColors.textPrimary),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide:
-                      const BorderSide(color: AppColors.primary, width: 1.5),
+                      const BorderSide(color: AppColors.textPrimary, width: 1.5),
                 ),
                 prefixIcon:
                     const Icon(Icons.search, color: AppColors.textTertiary),
@@ -102,6 +106,7 @@ class _UserSearchFieldState extends State<UserSearchField> {
               alignment: Alignment.topLeft,
               child: Material(
                 elevation: 4,
+                color: AppColors.background, // ✅ WHITE
                 borderRadius: BorderRadius.circular(12),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(

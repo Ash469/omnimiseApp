@@ -8,6 +8,7 @@ import '../../models/project_model.dart';
 import '../../models/user_model.dart';
 import '../../services/api_service.dart';
 import '../../services/upload_service.dart';
+import '../../utils/colors.dart';
 import '../../utils/validators.dart';
 import '../documents_upload.dart';
 import 'form_components.dart';
@@ -276,16 +277,27 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
               Expanded(
                 child: TextField(
                   controller: _contributorsController,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary, // typed text color
+                    fontSize: 14,
+                  ),
+                  cursorColor: AppColors.textPrimary, // 👈 cursor fix
                   decoration: const InputDecoration(
                     hintText: 'Add contributor name',
+                    hintStyle: TextStyle(
+                      color: AppColors.textTertiary, // 👈 hint text color
+                      fontSize: 14,
+                    ),
                     border: InputBorder.none,
                   ),
                   onSubmitted: _addContributor,
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.person_add_alt_1_rounded,
-                    color: Colors.teal),
+                icon: const Icon(
+                  Icons.person_add_alt_1_rounded,
+                  color: AppColors.accent,
+                ),
                 onPressed: () => _addContributor(_contributorsController.text),
               ),
             ],
@@ -328,15 +340,27 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
               Expanded(
                 child: TextField(
                   controller: _techController,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary, // typed text color
+                    fontSize: 14,
+                  ),
+                  cursorColor: AppColors.textPrimary, // 👈 cursor fix
                   decoration: const InputDecoration(
-                    hintText: 'Add tech (e.g. Flutter)',
+                    hintText: 'Add skill (e.g. React)',
+                    hintStyle: TextStyle(
+                      color: AppColors.textTertiary, // 👈 hint text color
+                      fontSize: 14,
+                    ),
                     border: InputBorder.none,
                   ),
                   onSubmitted: _addTech,
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.add_circle_outline, color: Colors.teal),
+                icon: const Icon(
+                  Icons.add_circle_outline,
+                  color: AppColors.accent,
+                ),
                 onPressed: () => _addTech(_techController.text),
               ),
             ],

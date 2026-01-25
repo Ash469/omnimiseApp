@@ -121,11 +121,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                     // Banner Image / Gradient
                     Container(
                       decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: AppColors.holoGradient,
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        color: AppColors.holoGradient,
                       ),
                     ),
                     // Glassy Overlay
@@ -170,9 +166,9 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                               child: org.logo != null && org.logo!.isNotEmpty
                                   ? Image.network(org.logo!, fit: BoxFit.cover)
                                   : Container(
-                                      color: AppColors.primary,
+                                      color: AppColors.textPrimary,
                                       child: const Icon(Icons.business,
-                                          size: 50, color: Colors.white),
+                                          size: 50, color: Colors.black),
                                     ),
                             ),
                           ),
@@ -355,22 +351,12 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
     return Container(
       height: 54,
       decoration: BoxDecoration(
-        gradient: !isOutlined && gradient != null
-            ? LinearGradient(colors: gradient)
-            : null,
+        color: Colors.black, // ✅ black background
         borderRadius: BorderRadius.circular(16),
-        border: isOutlined
-            ? Border.all(color: Colors.white.withOpacity(0.2))
-            : null,
-        boxShadow: !isOutlined && gradient != null
-            ? [
-                BoxShadow(
-                  color: gradient.first.withOpacity(0.4),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                )
-              ]
-            : [],
+        border: Border.all(
+          color: Colors.white, // ✅ white border
+          width: 1.5,
+        ),
       ),
       child: Material(
         color: Colors.transparent,
@@ -380,27 +366,29 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
           child: Center(
             child: isLoading
                 ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white),
-                  )
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
                 : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(icon, color: Colors.white, size: 20),
-                      const SizedBox(width: 10),
-                      Text(
-                        label,
-                        style: GoogleFonts.outfit(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          letterSpacing: 1,
-                        ),
-                      ),
-                    ],
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: Colors.white, size: 20), // ✅ white
+                const SizedBox(width: 10),
+                Text(
+                  label,
+                  style: GoogleFonts.outfit(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white, // ✅ white text
+                    letterSpacing: 1,
                   ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

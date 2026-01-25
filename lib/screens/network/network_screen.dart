@@ -139,11 +139,7 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
                   padding: const EdgeInsets.all(2.5), // border thickness
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [AppColors.primary, AppColors.accent],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: AppColors.textPrimary
                   ),
                   child: CircleAvatar(
                     radius: 22,

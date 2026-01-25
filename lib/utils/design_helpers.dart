@@ -74,16 +74,10 @@ class DesignHelpers {
   }) {
     return BoxDecoration(
       borderRadius: BorderRadius.circular(borderRadius),
-      gradient: LinearGradient(
-        colors: (colors ?? AppColors.holoGradient)
-            .map((c) => c.withOpacity(opacity))
-            .toList(),
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
+      color: AppColors.holoGradient,
       boxShadow: [
         BoxShadow(
-          color: (colors ?? AppColors.holoGradient).first.withOpacity(0.3),
+          color: AppColors.holoGradient,
           blurRadius: 15,
           spreadRadius: 2,
         ),
@@ -102,11 +96,7 @@ class DesignHelpers {
       padding: EdgeInsets.all(borderWidth),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(borderRadius),
-        gradient: LinearGradient(
-          colors: colors ?? AppColors.holoGradient,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: AppColors.holoGradient,
       ),
       child: Container(
         decoration: BoxDecoration(

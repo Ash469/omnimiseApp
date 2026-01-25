@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/organization_model.dart';
 import '../../models/verification_request_model.dart';
 import '../../providers/organization_provider.dart';
 import '../../providers/verification_provider.dart';
 import '../../utils/colors.dart';
+import '../../utils/input_formatters.dart';
 import '../../utils/text_styles.dart';
+import '../../utils/validators.dart';
 import '../../widgets/common/custom_bottom_nav_bar.dart';
 import '../portfolio/my_portfolio_screen.dart';
 import '../network/search_screen.dart';
@@ -30,7 +33,7 @@ class OrganizationProfileScreen extends ConsumerStatefulWidget {
 
 class _OrganizationProfileScreenState
     extends ConsumerState<OrganizationProfileScreen> {
-  final int _currentIndex = 4; // Organization tab selected in bottom nav
+  final int _currentIndex = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -39,13 +42,12 @@ class _OrganizationProfileScreenState
       return orgAsync.when(
         data: (org) => _buildProfile(org),
         loading: () =>
-            const Scaffold(body: Center(child: CircularProgressIndicator())),
+        const Scaffold(body: Center(child: CircularProgressIndicator())),
         error: (err, stack) =>
             Scaffold(body: Center(child: Text('Error: $err'))),
       );
     }
 
-    // Fallback if no orgId
     return const Scaffold(body: Center(child: Text('Organization not found')));
   }
 
@@ -62,41 +64,21 @@ class _OrganizationProfileScreenState
         appBar: CustomAppBar(
           title: org.name,
           showBackButton: true,
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => PublicOrgProfileScreen(orgId: org.id),
-                  ),
-                );
-              },
-              child: const Text('PUBLIC VIEW',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold)),
-            ),
-          ],
         ),
         body: SafeArea(
           bottom: false,
           child: Column(
             children: [
-              // Header (Website Style) - keeping it for now as it contains logo and other info
               _buildDashboardHeader(org, role),
-
-              // Tab Bar
               Container(
-                color: Colors.white,
+                color: AppColors.darkBackground,
                 child: TabBar(
                   isScrollable: true,
                   tabAlignment: TabAlignment.start,
                   labelPadding: const EdgeInsets.symmetric(horizontal: 16),
-                  labelColor: AppColors.primary,
+                  labelColor: AppColors.textPrimary,
                   unselectedLabelColor: AppColors.textSecondary,
-                  indicatorColor: AppColors.primary,
+                  indicatorColor: AppColors.accent,
                   indicatorWeight: 3,
                   labelStyle: AppTextStyles.bodySmall.copyWith(
                     fontWeight: FontWeight.w600,
@@ -109,8 +91,6 @@ class _OrganizationProfileScreenState
                   ],
                 ),
               ),
-
-              // Tab Content
               Expanded(
                 child: TabBarView(
                   children: [
@@ -146,11 +126,9 @@ class _OrganizationProfileScreenState
                         builder: (_) => const VerificationScreen()));
                 break;
               case 3:
-                // Navigate to normal profile
                 Navigator.popUntil(context, (route) => route.isFirst);
                 break;
               case 4:
-                // Already here
                 break;
             }
           },
@@ -162,11 +140,10 @@ class _OrganizationProfileScreenState
   Widget _buildDashboardHeader(OrganizationModel org, String? role) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-      color: Colors.white,
+      color: AppColors.background,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Logo
           Container(
             width: 56,
             height: 56,
@@ -174,19 +151,17 @@ class _OrganizationProfileScreenState
               color: AppColors.background,
               borderRadius: BorderRadius.circular(12),
               border:
-                  Border.all(color: AppColors.divider.withValues(alpha: 0.5)),
+              Border.all(color: AppColors.divider.withOpacity(0.5)),
             ),
             child: org.logo != null && org.logo!.isNotEmpty
                 ? ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(org.logo!, fit: BoxFit.cover),
-                  )
+              borderRadius: BorderRadius.circular(12),
+              child: Image.network(org.logo!, fit: BoxFit.cover),
+            )
                 : const Icon(Icons.business,
-                    color: AppColors.primary, size: 28),
+                color: AppColors.textPrimary, size: 28),
           ),
           const SizedBox(width: 16),
-
-          // Title & Slug & Role
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,7 +183,7 @@ class _OrganizationProfileScreenState
                 const SizedBox(height: 6),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
                     color: const Color(0xFF1E293B),
                     borderRadius: BorderRadius.circular(20),
@@ -225,8 +200,6 @@ class _OrganizationProfileScreenState
               ],
             ),
           ),
-
-          // Public View Button
           ElevatedButton(
             onPressed: () {
               Navigator.push(
@@ -237,20 +210,19 @@ class _OrganizationProfileScreenState
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.darkBackground,
               foregroundColor: AppColors.textPrimary,
               elevation: 0,
               side: const BorderSide(color: AppColors.divider),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8)),
             ),
-            child: Row(
+            child: const Row(
               children: [
                 Text('Public View',
-                    style: AppTextStyles.bodySmall
-                        .copyWith(fontWeight: FontWeight.w600)),
-                const SizedBox(width: 4),
-                const Icon(Icons.open_in_new, size: 14),
+                    style: TextStyle(color: AppColors.textPrimary)),
+                SizedBox(width: 4),
+                Icon(Icons.open_in_new, size: 14),
               ],
             ),
           ),
@@ -281,8 +253,7 @@ class _OrganizationProfileScreenState
                           children: [
                             Icon(Icons.post_add,
                                 size: 64,
-                                color:
-                                    AppColors.iconGray.withValues(alpha: 0.5)),
+                                color: AppColors.iconGray.withOpacity(0.5)),
                             const SizedBox(height: 16),
                             Text('No posts yet', style: AppTextStyles.h3),
                           ],
@@ -320,8 +291,8 @@ class _OrganizationProfileScreenState
                     ref.invalidate(orgPostsProvider(org.id));
                   }
                 },
-                backgroundColor: AppColors.primary,
-                child: const Icon(Icons.add, color: Colors.white),
+                backgroundColor: AppColors.accent,
+                child: const Icon(Icons.add, color: Colors.black),
               ),
             ),
           ),
@@ -335,7 +306,7 @@ class _OrganizationProfileScreenState
     return membersAsync.when(
       data: (members) {
         final superAdmins =
-            members.where((m) => m.role == 'super_admin').toList();
+        members.where((m) => m.role == 'super_admin').toList();
         final admins = members.where((m) => m.role == 'admin').toList();
         final verifiers = members.where((m) => m.role == 'verifier').toList();
 
@@ -354,7 +325,7 @@ class _OrganizationProfileScreenState
                     child: Text(
                       'Manage',
                       style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -382,7 +353,7 @@ class _OrganizationProfileScreenState
                               _CircularAvatar(
                                 imageUrl: user.avatarUrl,
                                 borderColor: member.role == 'super_admin'
-                                    ? AppColors.primary
+                                    ? AppColors.textPrimary
                                     : Colors.transparent,
                               ),
                               const SizedBox(height: 8),
@@ -415,12 +386,12 @@ class _OrganizationProfileScreenState
                               member.id,
                               orgId,
                               user.name,
-                              () => ref.invalidate(
+                                  () => ref.invalidate(
                                   organizationMembersProvider(orgId)),
                             ),
                             child: Container(
                               decoration: BoxDecoration(
-                                color: Colors.red.withValues(alpha: 0.8),
+                                color: Colors.red.withOpacity(0.8),
                                 shape: BoxShape.circle,
                               ),
                               padding: const EdgeInsets.all(2),
@@ -445,7 +416,7 @@ class _OrganizationProfileScreenState
                 Text('Verifiers', style: AppTextStyles.h3),
                 IconButton(
                   icon: const Icon(Icons.add_circle_outline,
-                      color: AppColors.primary),
+                      color: AppColors.textPrimary),
                   onPressed: () async {
                     final result = await showDialog<bool>(
                       context: context,
@@ -490,12 +461,12 @@ class _OrganizationProfileScreenState
   }
 
   Future<void> _showRemoveAdminDialog(
-    BuildContext context,
-    String memberId,
-    String orgId,
-    String userName,
-    VoidCallback onRemoved,
-  ) async {
+      BuildContext context,
+      String memberId,
+      String orgId,
+      String userName,
+      VoidCallback onRemoved,
+      ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -564,7 +535,6 @@ class _OrganizationProfileScreenState
                     ),
                   ),
                 );
-                // Refresh queue after returning
                 ref.invalidate(orgVerificationRequestsProvider(orgId));
               },
               onApprove: () async {
@@ -609,7 +579,15 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
   late TextEditingController _taglineController;
   late TextEditingController _descriptionController;
   late TextEditingController _locationController;
+
   bool _isLoading = false;
+
+  String? _nameError;
+  String? _slugError;
+  String? _websiteError;
+  String? _taglineError;
+  String? _descriptionError;
+  String? _locationError;
 
   @override
   void initState() {
@@ -634,33 +612,73 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
     super.dispose();
   }
 
+  bool _validateForm() {
+    setState(() {
+      _nameError = Validators.validateName(_nameController.text);
+      _slugError = Validators.validateSlug(_slugController.text);
+      _websiteError = Validators.validateWebsite(_websiteController.text);
+      _taglineError = Validators.validateTagline(_taglineController.text);
+      _descriptionError =
+          Validators.validateDescription(_descriptionController.text);
+      _locationError = Validators.validateLocation(_locationController.text);
+    });
+
+    return _nameError == null &&
+        _slugError == null &&
+        _websiteError == null &&
+        _taglineError == null &&
+        _descriptionError == null &&
+        _locationError == null;
+  }
+
   Future<void> _saveChanges() async {
+    if (!_validateForm()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please fix the errors before saving'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
     try {
+      String website = _websiteController.text.trim();
+      if (!website.startsWith('http://') && !website.startsWith('https://')) {
+        website = 'https://$website';
+        _websiteController.text = website;
+      }
+
       await OrganizationService().updateOrganization(
         widget.org.id,
         {
-          'name': _nameController.text,
-          'slug': _slugController.text,
-          'website': _websiteController.text,
-          'tagline': _taglineController.text,
-          'description': _descriptionController.text,
-          'location': _locationController.text,
+          'name': _nameController.text.trim(),
+          'slug': _slugController.text.trim().toLowerCase(),
+          'website': website,
+          'tagline': _taglineController.text.trim(),
+          'description': _descriptionController.text.trim(),
+          'location': _locationController.text.trim(),
         },
       );
 
-      // Refresh the organization data in the provider
       ref.invalidate(organizationByIdProvider(widget.org.id));
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Organization updated successfully!')),
+          const SnackBar(
+            content: Text('Organization updated successfully!'),
+            backgroundColor: AppColors.success,
+          ),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${e.toString()}')),
+          SnackBar(
+            content: Text('Error: ${e.toString()}'),
+            backgroundColor: AppColors.error,
+          ),
         );
       }
     } finally {
@@ -673,12 +691,66 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        _buildTextField('Organization Name', _nameController),
-        _buildTextField('Slug (@username)', _slugController),
-        _buildTextField('Website', _websiteController),
-        _buildTextField('Tagline', _taglineController),
-        _buildTextField('Description', _descriptionController, maxLines: 5),
-        _buildTextField('Location', _locationController),
+        _buildTextField(
+          label: 'Organization Name',
+          controller: _nameController,
+          errorText: _nameError,
+          inputFormatters: [CapitalizeWordsFormatter()],
+          onChanged: (value) {
+            setState(() => _nameError = null);
+          },
+        ),
+        _buildTextField(
+          label: 'Slug (@username)',
+          controller: _slugController,
+          errorText: _slugError,
+          inputFormatters: [SlugFormatter()],
+          onChanged: (value) {
+            setState(() => _slugError = null);
+          },
+        ),
+        _buildTextField(
+          label: 'Website',
+          controller: _websiteController,
+          errorText: _websiteError,
+          keyboardType: TextInputType.url,
+          onChanged: (value) {
+            setState(() => _websiteError = null);
+          },
+        ),
+        _buildTextField(
+          label: 'Tagline',
+          controller: _taglineController,
+          maxLines: 2,
+          maxLength: 120,
+          errorText: _taglineError,
+          inputFormatters: [
+            LengthLimitingTextInputFormatter(120),
+            CapitalizeFirstLetterFormatter(),
+          ],
+          onChanged: (value) {
+            setState(() => _taglineError = null);
+          },
+        ),
+        _buildTextField(
+          label: 'Description',
+          controller: _descriptionController,
+          maxLines: 5,
+          errorText: _descriptionError,
+          inputFormatters: [CapitalizeFirstLetterFormatter()],
+          onChanged: (value) {
+            setState(() => _descriptionError = null);
+          },
+        ),
+        _buildTextField(
+          label: 'Location',
+          controller: _locationController,
+          errorText: _locationError,
+          inputFormatters: [CapitalizeWordsFormatter()],
+          onChanged: (value) {
+            setState(() => _locationError = null);
+          },
+        ),
         const SizedBox(height: 24),
         SizedBox(
           width: double.infinity,
@@ -686,16 +758,20 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
           child: ElevatedButton(
             onPressed: _isLoading ? null : _saveChanges,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.darkBackground,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             child: _isLoading
                 ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                        color: Colors.white, strokeWidth: 2))
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                color: Colors.white,
+                strokeWidth: 2,
+              ),
+            )
                 : Text('Save Changes', style: AppTextStyles.button),
           ),
         ),
@@ -703,36 +779,100 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
     );
   }
 
-  Widget _buildTextField(String label, TextEditingController controller,
-      {int maxLines = 1}) {
+  Widget _buildTextField({
+    required String label,
+    required TextEditingController controller,
+    int maxLines = 1,
+    int? maxLength,
+    String? errorText,
+    TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
+    Function(String)? onChanged,
+    bool isRequired = false,
+    String? helperText,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: AppTextStyles.bodySmall.copyWith(
-                fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+        Row(
+          children: [
+            Text(
+              label,
+              style: AppTextStyles.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            if (isRequired) ...[
+              const SizedBox(width: 4),
+              const Text(
+                '*',
+                style: TextStyle(
+                  color: AppColors.error,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ],
+        ),
         const SizedBox(height: 8),
         TextField(
           controller: controller,
           maxLines: maxLines,
-          style: AppTextStyles.bodyMedium,
+          maxLength: maxLength,
+          keyboardType: keyboardType,
+          inputFormatters: inputFormatters,
+          onChanged: onChanged,
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: AppColors.textPrimary,
+          ),
           decoration: InputDecoration(
             filled: true,
-            fillColor: Colors.white,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            fillColor: Colors.black,
+            errorText: errorText,
+            helperText: helperText,
+            helperStyle: AppTextStyles.caption.copyWith(
+              color: AppColors.textSecondary,
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 12,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(color: AppColors.divider),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.divider),
+              borderSide: BorderSide(
+                color: errorText != null ? AppColors.error : AppColors.divider,
+                width: 1,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.primary, width: 2),
+              borderSide: BorderSide(
+                color:
+                errorText != null ? AppColors.error : AppColors.textPrimary,
+                width: 2,
+              ),
             ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.error,
+                width: 1,
+              ),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.error,
+                width: 2,
+              ),
+            ),
+            counterText: '',
           ),
         ),
         const SizedBox(height: 16),
@@ -740,6 +880,154 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
     );
   }
 }
+
+// class _SettingsTabContent extends ConsumerStatefulWidget {
+//   final OrganizationModel org;
+//   const _SettingsTabContent({required this.org});
+//
+//   @override
+//   ConsumerState<_SettingsTabContent> createState() =>
+//       _SettingsTabContentState();
+// }
+//
+// class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
+//   late TextEditingController _nameController;
+//   late TextEditingController _slugController;
+//   late TextEditingController _websiteController;
+//   late TextEditingController _taglineController;
+//   late TextEditingController _descriptionController;
+//   late TextEditingController _locationController;
+//   bool _isLoading = false;
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     _nameController = TextEditingController(text: widget.org.name);
+//     _slugController = TextEditingController(text: widget.org.slug);
+//     _websiteController = TextEditingController(text: widget.org.website);
+//     _taglineController = TextEditingController(text: widget.org.tagline);
+//     _descriptionController =
+//         TextEditingController(text: widget.org.description);
+//     _locationController = TextEditingController(text: widget.org.location);
+//   }
+//
+//   @override
+//   void dispose() {
+//     _nameController.dispose();
+//     _slugController.dispose();
+//     _websiteController.dispose();
+//     _taglineController.dispose();
+//     _descriptionController.dispose();
+//     _locationController.dispose();
+//     super.dispose();
+//   }
+//
+//   Future<void> _saveChanges() async {
+//     setState(() => _isLoading = true);
+//     try {
+//       await OrganizationService().updateOrganization(
+//         widget.org.id,
+//         {
+//           'name': _nameController.text,
+//           'slug': _slugController.text,
+//           'website': _websiteController.text,
+//           'tagline': _taglineController.text,
+//           'description': _descriptionController.text,
+//           'location': _locationController.text,
+//         },
+//       );
+//
+//       // Refresh the organization data in the provider
+//       ref.invalidate(organizationByIdProvider(widget.org.id));
+//
+//       if (mounted) {
+//         ScaffoldMessenger.of(context).showSnackBar(
+//           const SnackBar(content: Text('Organization updated successfully!')),
+//         );
+//       }
+//     } catch (e) {
+//       if (mounted) {
+//         ScaffoldMessenger.of(context).showSnackBar(
+//           SnackBar(content: Text('Error: ${e.toString()}')),
+//         );
+//       }
+//     } finally {
+//       if (mounted) setState(() => _isLoading = false);
+//     }
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return ListView(
+//       padding: const EdgeInsets.all(20),
+//       children: [
+//         _buildTextField('Organization Name', _nameController),
+//         _buildTextField('Slug (@username)', _slugController),
+//         _buildTextField('Website', _websiteController),
+//         _buildTextField('Tagline', _taglineController),
+//         _buildTextField('Description', _descriptionController, maxLines: 5),
+//         _buildTextField('Location', _locationController),
+//         const SizedBox(height: 24),
+//         SizedBox(
+//           width: double.infinity,
+//           height: 50,
+//           child: ElevatedButton(
+//             onPressed: _isLoading ? null : _saveChanges,
+//             style: ElevatedButton.styleFrom(
+//               backgroundColor: AppColors.darkBackground,
+//               shape: RoundedRectangleBorder(
+//                   borderRadius: BorderRadius.circular(12)),
+//             ),
+//             child: _isLoading
+//                 ? const SizedBox(
+//                     width: 20,
+//                     height: 20,
+//                     child: CircularProgressIndicator(
+//                         color: Colors.white, strokeWidth: 2))
+//                 : Text('Save Changes', style: AppTextStyles.button),
+//           ),
+//         ),
+//       ],
+//     );
+//   }
+//
+//   Widget _buildTextField(String label, TextEditingController controller,
+//       {int maxLines = 1}) {
+//     return Column(
+//       crossAxisAlignment: CrossAxisAlignment.start,
+//       children: [
+//         Text(label,
+//             style: AppTextStyles.bodySmall.copyWith(
+//                 fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+//         const SizedBox(height: 8),
+//         TextField(
+//           controller: controller,
+//           maxLines: maxLines,
+//           style: AppTextStyles.bodyMedium,
+//           decoration: InputDecoration(
+//             filled: true,
+//             fillColor: Colors.black,
+//             contentPadding:
+//                 const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+//             border: OutlineInputBorder(
+//               borderRadius: BorderRadius.circular(12),
+//               borderSide: const BorderSide(color: AppColors.divider),
+//             ),
+//             enabledBorder: OutlineInputBorder(
+//               borderRadius: BorderRadius.circular(12),
+//               borderSide: const BorderSide(color: AppColors.divider),
+//             ),
+//             focusedBorder: OutlineInputBorder(
+//               borderRadius: BorderRadius.circular(12),
+//               borderSide: const BorderSide(color: AppColors.textPrimary, width: 2),
+//             ),
+//           ),
+//         ),
+//         const SizedBox(height: 16),
+//       ],
+//     );
+//   }
+// }
 
 class _CircularAvatar extends StatelessWidget {
   final String? imageUrl;
@@ -763,7 +1051,7 @@ class _CircularAvatar extends StatelessWidget {
       child: ClipOval(
         child: (imageUrl != null && imageUrl!.startsWith('http'))
             ? Image.network(imageUrl!, fit: BoxFit.cover)
-            : const Icon(Icons.person, color: AppColors.primary),
+            : const Icon(Icons.person, color: AppColors.textPrimary),
       ),
     );
   }
@@ -1050,7 +1338,7 @@ class _EmptyStatePlaceholder extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.darkBackground,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.divider.withValues(alpha: 0.5)),
       ),
@@ -1058,7 +1346,7 @@ class _EmptyStatePlaceholder extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon,
-              size: 48, color: AppColors.iconGray.withValues(alpha: 0.5)),
+              size: 48, color: AppColors.textPrimary.withValues(alpha: 0.5)),
           const SizedBox(height: 12),
           Text(
             text,
@@ -1084,7 +1372,7 @@ class _PostCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      color: Colors.white,
+      color: AppColors.background,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1095,13 +1383,13 @@ class _PostCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 18,
-                  backgroundColor: AppColors.background,
+                  backgroundColor: AppColors.textTertiary,
                   backgroundImage: org.logo != null && org.logo!.isNotEmpty
                       ? NetworkImage(org.logo!)
                       : null,
                   child: org.logo == null || org.logo!.isEmpty
                       ? const Icon(Icons.business,
-                          size: 18, color: AppColors.primary)
+                          size: 18, color: AppColors.textPrimary)
                       : null,
                 ),
                 const SizedBox(width: 12),

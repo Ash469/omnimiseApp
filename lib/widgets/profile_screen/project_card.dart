@@ -54,7 +54,10 @@ class _ProjectCardState extends State<ProjectCard> {
 // Replace the entire Widget build method with this:
 
   Widget build(BuildContext context) {
+    // ignore: unused_local_variable
     final bool isActive = widget.isInPortfolio ?? isVisible;
+    const Color kMidnight = Color(0xFF0A0F1C);
+    const Color kActiveBorder = Color(0xFF4A5565);
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -62,102 +65,213 @@ class _ProjectCardState extends State<ProjectCard> {
         duration: const Duration(milliseconds: 300),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          boxShadow: isActive
-              ? [
-                  BoxShadow(
-                    color: const Color(0xFFFF6B9D).withOpacity(0.3),
-                    blurRadius: 25,
-                    offset: const Offset(0, 12),
-                  ),
-                ]
-              : [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 12,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: kMidnight,
               border: Border.all(
-                color: isActive
-                    ? const Color(0xFFFF6B9D)
-                    : Colors.grey.withOpacity(0.2),
-                width: isActive ? 2 : 1,
+                color:
+                    isActive ? kActiveBorder : Colors.white.withOpacity(0.05),
+                width: 1,
               ),
               borderRadius: BorderRadius.circular(24),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Image/Preview Area
-                Stack(
-                  children: [
-                    Container(
-                      height: 130,
-                      width: double.infinity,
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Color(0xFFFF6B9D),
-                            Color(0xFFC06C84),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                      ),
-                      child: Center(
-                        child: (widget.project.media.isNotEmpty ||
-                                widget.project.image != null)
-                            ? Image.network(
-                                widget.project.media.isNotEmpty
-                                    ? widget.project.media[0]
-                                    : widget.project.image!,
-                                width: double.infinity,
-                                height: double.infinity,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Container(
-                                  padding: const EdgeInsets.all(16),
+                // Image/Preview Area (Clean, no overlays)
+                Container(
+                  height: 130,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.blueGrey.withOpacity(0.1),
+                  ),
+                  child: Center(
+                    child: (widget.project.media.isNotEmpty ||
+                            widget.project.image != null)
+                        ? Image.network(
+                            widget.project.media.isNotEmpty
+                                ? widget.project.media[0]
+                                : widget.project.image!,
+                            width: double.infinity,
+                            height: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.05),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: const Icon(
+                                Icons.rocket_launch_rounded,
+                                size: 48,
+                                color: Colors.white54,
+                              ),
+                            ),
+                          )
+                        : Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.05),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: const Icon(
+                              Icons.rocket_launch_rounded,
+                              size: 48,
+                              color: Colors.white54,
+                            ),
+                          ),
+                  ),
+                ),
+
+                // Content Section
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Title & Actions Row
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              widget.project.title,
+                              style: GoogleFonts.inter(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          // Action Icons Row
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Visibility Toggle
+                              GestureDetector(
+                                onTap: widget.onVisibilityToggle ??
+                                    () async {
+                                      setState(() => isVisible = !isVisible);
+                                      try {
+                                        await ApiService().updateProject(
+                                            widget.project.id,
+                                            {'isVisible': isVisible});
+                                      } catch (e) {
+                                        setState(() => isVisible = !isVisible);
+                                        if (mounted) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                                content: Text(
+                                                    'Failed to update visibility: $e')),
+                                          );
+                                        }
+                                      }
+                                    },
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.2),
-                                    borderRadius: BorderRadius.circular(16),
+                                    color: Colors.white.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: (widget.isInPortfolio ?? isVisible)
+                                          ? Colors.white.withOpacity(0.3)
+                                          : Colors.transparent,
+                                      width: 1,
+                                    ),
                                   ),
-                                  child: const Icon(
-                                    Icons.rocket_launch_rounded,
-                                    size: 48,
-                                    color: Colors.white,
+                                  child: Icon(
+                                    (widget.isInPortfolio ?? isVisible)
+                                        ? Icons.visibility_rounded
+                                        : Icons.visibility_off_rounded,
+                                    size: 16,
+                                    color: (widget.isInPortfolio ?? isVisible)
+                                        ? Colors.white
+                                        : Colors.white54,
                                   ),
-                                ),
-                              )
-                            : Container(
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.2),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: const Icon(
-                                  Icons.rocket_launch_rounded,
-                                  size: 48,
-                                  color: Colors.white,
                                 ),
                               ),
-                      ),
-                    ),
 
-                    // Verification Badge
-                    Positioned(
-                      top: 12,
-                      left: 12,
-                      child: (widget.project.verificationStatus.toLowerCase() ==
+                              // Edit Button (Only if NOT verified/approved)
+                              if (widget.project.verificationStatus
+                                          .toLowerCase() !=
+                                      'approved' &&
+                                  widget.project.verificationStatus
+                                          .toLowerCase() !=
+                                      'verified') ...[
+                                const SizedBox(width: 8),
+                                GestureDetector(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => EditProjectScreen(
+                                            project: widget.project),
+                                      ),
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Icon(
+                                      Icons.edit_outlined,
+                                      size: 16,
+                                      color: Colors.white54,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      // Date & Proof Row
+                      Row(
+                        children: [
+                          if (_formatDateRange().isNotEmpty) ...[
+                            Icon(
+                              Icons.calendar_today_rounded,
+                              size: 12,
+                              color: Colors.white54,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              _formatDateRange(),
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white54,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                          ],
+
+                          // Verification Badge
+                          if (widget.project.verificationStatus.toLowerCase() ==
                                   'approved' ||
                               widget.project.verificationStatus.toLowerCase() ==
                                   'verified')
-                          ? GestureDetector(
+                            GestureDetector(
                               onTap: () {
                                 showDialog(
                                   context: context,
@@ -168,38 +282,29 @@ class _ProjectCardState extends State<ProjectCard> {
                               },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 6),
+                                    horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Color(0xFFFFFFFF),
-                                      Color(0xFFF5F5F5),
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(20),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
+                                  color: Colors.white.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                      color: Colors.white.withOpacity(0.1),
+                                      width: 1),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     const Icon(
                                       Icons.verified,
-                                      size: 14,
-                                      color: Color(0xFFFF6B9D),
+                                      size: 10,
+                                      color: Colors.white70,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      'VERIFIED',
+                                      'PROOF',
                                       style: GoogleFonts.inter(
-                                        fontSize: 10,
+                                        fontSize: 9,
                                         fontWeight: FontWeight.w700,
-                                        color: const Color(0xFFFF6B9D),
+                                        color: Colors.white70,
                                         letterSpacing: 0.5,
                                       ),
                                     ),
@@ -207,167 +312,38 @@ class _ProjectCardState extends State<ProjectCard> {
                                 ),
                               ),
                             )
-                          : Container(
+                          else
+                            // Show Pending/Rejected status text if needed, or nothing
+                            Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 6),
+                                  horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.9),
-                                borderRadius: BorderRadius.circular(20),
+                                color: Colors.white.withOpacity(0.05),
+                                borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
                                 widget.project.verificationStatus.toUpperCase(),
                                 style: GoogleFonts.inter(
-                                  fontSize: 10,
+                                  fontSize: 9,
                                   fontWeight: FontWeight.w700,
-                                  color: Colors.grey.shade700,
+                                  color: Colors.white38,
                                   letterSpacing: 0.5,
                                 ),
                               ),
                             ),
-                    ),
-
-                    // Action Icons
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Visibility Toggle
-                          GestureDetector(
-                            onTap: widget.onVisibilityToggle ??
-                                () async {
-                                  setState(() => isVisible = !isVisible);
-                                  try {
-                                    await ApiService().updateProject(
-                                        widget.project.id,
-                                        {'isVisible': isVisible});
-                                  } catch (e) {
-                                    setState(() => isVisible = !isVisible);
-                                    if (mounted) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                            content: Text(
-                                                'Failed to update visibility: $e')),
-                                      );
-                                    }
-                                  }
-                                },
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.9),
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.1),
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Icon(
-                                (widget.isInPortfolio ?? isVisible)
-                                    ? Icons.visibility_rounded
-                                    : Icons.visibility_off_rounded,
-                                size: 18,
-                                color: (widget.isInPortfolio ?? isVisible)
-                                    ? const Color(0xFFFF6B9D)
-                                    : Colors.grey.shade600,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-
-                          // Edit Button
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => EditProjectScreen(
-                                      project: widget.project),
-                                ),
-                              );
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.9),
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.1),
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Icon(
-                                Icons.edit_outlined,
-                                size: 18,
-                                color: Colors.grey.shade600,
-                              ),
-                            ),
-                          ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-
-                // Content Section
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Project Title
-                      Text(
-                        widget.project.title,
-                        style: GoogleFonts.inter(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF1A1A1A),
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-
-                      // Date Range
-                      if (_formatDateRange().isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.calendar_today_rounded,
-                              size: 12,
-                              color: Colors.grey.shade600,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              _formatDateRange(),
-                              style: GoogleFonts.inter(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.grey.shade600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
 
                       // Description
                       if (widget.project.description != null) ...[
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
                         Text(
                           widget.project.description!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.inter(
                             fontSize: 13,
-                            color: Colors.grey.shade700,
+                            color: Colors.white70,
                             height: 1.4,
                           ),
                         ),

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_neumorphic_plus/flutter_neumorphic.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +6,7 @@ import 'package:omnimise/screens/portfolio/public_portfolio_screen.dart';
 import 'dart:async';
 import '../../utils/colors.dart';
 import '../../providers/service_providers.dart';
-import '../../providers/theme_provider.dart';
+
 import '../../widgets/common/app_drawer.dart';
 import '../../widgets/common/custom_app_bar.dart';
 import '../organization/public_org_profile_screen.dart';
@@ -75,9 +74,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = ref.watch(themeProvider);
-    final bgColor = isDark ? const Color(0xFF0A0F1C) : const Color(0xFFF5F5F5);
-    final cardColor = isDark ? const Color(0xFF1A1A2E) : Colors.white;
+    final bgColor = const Color(0xFF0A0F1C);
+    final cardColor = const Color(0xFF1A1A2E);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -90,24 +88,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            _buildSearchBar(isDark, cardColor),
+            _buildSearchBar(cardColor),
             const SizedBox(height: 20),
-            _buildResultsCount(isDark),
+            _buildResultsCount(),
             const SizedBox(height: 10),
-            Expanded(child: _buildSearchResults(isDark)),
+            Expanded(child: _buildSearchResults()),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSearchBar(bool isDark, Color cardColor) {
+  Widget _buildSearchBar(Color cardColor) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Neumorphic(
         style: NeumorphicStyle(
-          depth: isDark ? -4 : -8,
-          intensity: isDark ? 0.6 : 0.9,
+          depth: -4,
+          intensity: 0.6,
           surfaceIntensity: 0.25,
           color: cardColor,
           boxShape: NeumorphicBoxShape.roundRect(
@@ -120,13 +118,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           style: GoogleFonts.inter(
             fontSize: 15,
             fontWeight: FontWeight.w500,
-            color: isDark ? Colors.white : const Color(0xFF0A0F1C),
+            color: Colors.white,
           ),
           decoration: InputDecoration(
             hintText: 'Search people, orgs...',
             hintStyle: GoogleFonts.inter(
               fontSize: 14,
-              color: isDark ? Colors.grey.shade500 : Colors.grey.shade600,
+              color: Colors.grey.shade500,
             ),
             prefixIcon: Icon(
               Icons.search_rounded,
@@ -134,29 +132,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
             suffixIcon: _isSearching
                 ? IconButton(
-              icon: Icon(
-                Icons.close_rounded,
-                color: AppColors.lightBackground,
-              ),
-              onPressed: () {
-                _searchController.clear();
-                _performSearch('');
-              },
-            )
+                    icon: Icon(
+                      Icons.close_rounded,
+                      color: AppColors.lightBackground,
+                    ),
+                    onPressed: () {
+                      _searchController.clear();
+                      _performSearch('');
+                    },
+                  )
                 : const Icon(
-              Icons.trending_up_rounded,
-              color: AppColors.lightBackground,
-            ),
+                    Icons.trending_up_rounded,
+                    color: AppColors.lightBackground,
+                  ),
             border: InputBorder.none,
             contentPadding:
-            const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+                const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildResultsCount(bool isDark) {
+  Widget _buildResultsCount() {
     if (_isLoading) return const SizedBox.shrink();
     if (!_isSearching) return const SizedBox.shrink();
 
@@ -177,7 +175,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  Widget _buildSearchResults(bool isDark) {
+  Widget _buildSearchResults() {
     if (_isLoading) {
       return const Center(
         child: CircularProgressIndicator(
@@ -195,14 +193,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               padding: const EdgeInsets.all(32),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark
-                    ? Colors.white.withOpacity(0.05)
-                    : Colors.black.withOpacity(0.03),
+                color: Colors.white.withOpacity(0.05),
               ),
               child: Icon(
                 _isSearching ? Icons.search_off_rounded : Icons.search_rounded,
                 size: 64,
-                color: isDark ? Colors.grey.shade600 : Colors.grey.shade400,
+                color: Colors.grey.shade600,
               ),
             ),
             const SizedBox(height: 24),
@@ -213,7 +209,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               style: GoogleFonts.inter(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                color: Colors.grey.shade400,
               ),
             ),
             const SizedBox(height: 8),
@@ -223,7 +219,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   : 'Discover professionals and organizations',
               style: GoogleFonts.inter(
                 fontSize: 12,
-                color: isDark ? Colors.grey.shade600 : Colors.grey.shade500,
+                color: Colors.grey.shade600,
               ),
             ),
           ],
@@ -237,12 +233,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       separatorBuilder: (context, index) => const SizedBox(height: 14),
       itemBuilder: (context, index) {
         final result = _searchResults[index];
-        return _buildResultCard(result, isDark);
+        return _buildResultCard(result);
       },
     );
   }
 
-  Widget _buildResultCard(Map<String, dynamic> result, bool isDark) {
+  Widget _buildResultCard(Map<String, dynamic> result) {
     final type = result['type'] ?? 'user';
     final name = (result['name'] ?? 'Unknown').toString();
     final subtext = (result['subtext'] ?? '').toString();
@@ -298,7 +294,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           style: GoogleFonts.inter(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: Colors.white,
                           ),
                         ),
                       ),
@@ -319,9 +315,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.inter(
                       fontSize: 12,
-                      color: isDark
-                          ? Colors.grey.shade400
-                          : Colors.grey.shade600,
+                      color: Colors.grey.shade400,
                     ),
                   ),
                 ],
@@ -337,11 +331,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ),
     );
   }
-
 }
-
-
-
 
 // import 'package:flutter/material.dart';
 // import 'package:flutter_neumorphic_plus/flutter_neumorphic.dart';

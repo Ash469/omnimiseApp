@@ -8,225 +8,205 @@ import '../models/user_model.dart';
 import '../providers/follow_provider.dart';
 
 class PortfolioSharedWidgets {
-  static Widget buildCompactHeader(
-    UserModel user,
-    String roleTitle,
-    String roleDescription,
-    bool isDarkMode,
-  ) {
-    return Column(
-      children: [
-        const SizedBox(height: 4),
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: Stack(
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(40),
-                      image: DecorationImage(
-                        image: NetworkImage(
-                          (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
-                              ? user.avatarUrl!
-                              : 'https://i.pravatar.cc/300?img=5',
-                        ),
-                        fit: BoxFit.cover,
-                      ),
-                      boxShadow: isDarkMode
-                          ? [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.4),
-                                blurRadius: 20,
-                                offset: const Offset(0, 8),
-                              ),
-                            ]
-                          : [
-                              BoxShadow(
-                                color: Colors.grey[400]!,
-                                offset: const Offset(15, 15),
-                                blurRadius: 30,
-                              ),
-                              const BoxShadow(
-                                color: Colors.white,
-                                offset: Offset(-15, -15),
-                                blurRadius: 30,
-                              ),
-                            ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 20),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                user.name,
-                style: GoogleFonts.tinos(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                  color: isDarkMode ? Colors.white : const Color(0xFF1A1A1A),
-                ),
-              ),
-              Text(
-                roleTitle,
-                style: GoogleFonts.tinos(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
-                  letterSpacing: 0.3,
-                ),
-              ),
-              if (roleDescription.isNotEmpty) ...[
-                Text(
-                  roleDescription,
-                  style: GoogleFonts.tinos(
-                    fontSize: 18,
-                    color: isDarkMode ? Colors.grey[500] : Colors.grey[600],
-                    height: 1.6,
-                  ),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  static Widget buildCompactActionButtons(
-    VoidCallback onConnect,
-    VoidCallback onDocument,
-    bool isDarkMode,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+  static Widget buildCompactHeader(UserModel user, String roleTitle,
+      String roleDescription, bool isDarkMode) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      // No background color, inherits form parent (Already dark)
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: isDarkMode ? const Color(0xFF2D2D2D) : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: isDarkMode
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: Colors.grey[300]!,
-                          offset: const Offset(6, 6),
-                          blurRadius: 12,
-                        ),
-                        const BoxShadow(
-                          color: Colors.white,
-                          offset: Offset(-6, -6),
-                          blurRadius: 12,
-                        ),
-                      ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: onConnect,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.chat_bubble_outline_rounded,
-                          size: 20,
-                          color: isDarkMode
-                              ? Colors.white
-                              : const Color(0xFF1A1A1A),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          "Connect",
-                          style: GoogleFonts.inter(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                            color: isDarkMode
-                                ? Colors.white
-                                : const Color(0xFF1A1A1A),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white.withOpacity(0.1)),
+            ),
+            child: CircleAvatar(
+              radius: 32,
+              backgroundColor: const Color(0xFF0A0F1C),
+              backgroundImage: NetworkImage(
+                user.avatarUrl?.isNotEmpty == true
+                    ? user.avatarUrl!
+                    : 'https://i.pravatar.cc/300?img=5',
               ),
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 20),
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: isDarkMode ? const Color(0xFF2D2D2D) : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: isDarkMode
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: Colors.grey[300]!,
-                          offset: const Offset(6, 6),
-                          blurRadius: 12,
-                        ),
-                        const BoxShadow(
-                          color: Colors.white,
-                          offset: Offset(-6, -6),
-                          blurRadius: 12,
-                        ),
-                      ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: onDocument,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.description_outlined,
-                          size: 20,
-                          color: isDarkMode
-                              ? Colors.white
-                              : const Color(0xFF1A1A1A),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          "Request",
-                          style: GoogleFonts.inter(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                            color: isDarkMode
-                                ? Colors.white
-                                : const Color(0xFF1A1A1A),
-                          ),
-                        ),
-                      ],
-                    ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  user.name,
+                  style: GoogleFonts.inter(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
                 ),
-              ),
+                if (roleTitle.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      roleTitle,
+                      style: GoogleFonts.inter(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFFDFFF00), // Lime accent
+                      ),
+                    ),
+                  ),
+                if (roleDescription.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      roleDescription,
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.inter(
+                        fontSize: 13,
+                        height: 1.5,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ],
       ),
     );
+  }
+
+  // Simplified Professional Item (Clean Row)
+  static Widget buildProfessionalItem(
+    BuildContext context,
+    String title,
+    String subtitle,
+    String start,
+    String end,
+    String description,
+    bool isDarkMode, {
+    String? imageUrl,
+    String verificationStatus = 'unverified',
+    VoidCallback? onVerifyTap,
+  }) {
+    final bool isVerified = verificationStatus == 'verified';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Timeline dot / Small Logo
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.05),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.white.withOpacity(0.1)),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: imageUrl != null && imageUrl.isNotEmpty
+                  ? Image.network(imageUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const SizedBox())
+                  : const Center(
+                      child:
+                          Icon(Icons.circle, size: 8, color: Colors.white38)),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: GoogleFonts.inter(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    if (start.isNotEmpty)
+                      Text(
+                        end.isEmpty || end == "Present" ? "Present" : start,
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          color: Colors.white38,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    color:
+                        const Color(0xFFDFFF00).withOpacity(0.8), // Lime tint
+                  ),
+                ),
+                if (description.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    description,
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      height: 1.5,
+                      color: Colors.white54,
+                    ),
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+                // Verification Button
+                if (isVerified) ...[
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: onVerifyTap,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.verified_user_rounded,
+                            size: 14, color: Color(0xFF00FF94)),
+                        const SizedBox(width: 6),
+                        Text(
+                          "View Official Proof",
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF00FF94),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Keeping buildCompactActionButtons but simplified if not heavily used
+  static Widget buildCompactActionButtons(
+    VoidCallback onConnect,
+    VoidCallback onDocument,
+    bool isDarkMode,
+  ) {
+    return const SizedBox.shrink(); // Previously commented out in CompanyView
   }
 
   static Widget buildFollowButtonOnly(
@@ -255,66 +235,9 @@ class PortfolioSharedWidgets {
     WidgetRef ref,
   ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Row(
         children: [
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: isDarkMode ? const Color(0xFF2D2D2D) : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: isDarkMode
-                    ? []
-                    : [
-                        BoxShadow(
-                          color: Colors.grey[300]!,
-                          offset: const Offset(6, 6),
-                          blurRadius: 12,
-                        ),
-                        const BoxShadow(
-                          color: Colors.white,
-                          offset: Offset(-6, -6),
-                          blurRadius: 12,
-                        ),
-                      ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: onConnect,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.chat_bubble_outline_rounded,
-                          size: 20,
-                          color: isDarkMode
-                              ? Colors.white
-                              : const Color(0xFF1A1A1A),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          "Connect",
-                          style: GoogleFonts.inter(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                            color: isDarkMode
-                                ? Colors.white
-                                : const Color(0xFF1A1A1A),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Follow Button
           Expanded(
             child: _FollowButton(
               userId: userId,
@@ -757,83 +680,35 @@ class _FollowButton extends ConsumerWidget {
                     ).notifier)
                     .toggleFollow();
               } catch (e) {
-                print('Error toggling follow: $e');
+                // ignore
               }
             },
       child: Container(
+        height: 44,
         decoration: BoxDecoration(
           color: followState.isFollowing
-              ? (isDarkMode ? const Color(0xFF2D2D2D) : Colors.white)
-              : const Color(0xFF10B981),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: isDarkMode
-              ? []
-              : [
-                  BoxShadow(
-                    color: followState.isFollowing
-                        ? Colors.grey[300]!
-                        : Colors.green[300]!,
-                    offset: const Offset(6, 6),
-                    blurRadius: 12,
-                  ),
-                  BoxShadow(
-                    color: followState.isFollowing
-                        ? Colors.white
-                        : Colors.green[100]!,
-                    offset: const Offset(-6, -6),
-                    blurRadius: 12,
-                  ),
-                ],
+              ? Colors.white.withOpacity(0.1)
+              : const Color(0xFFDFFF00), // Lime
+          borderRadius: BorderRadius.circular(12),
+          border: followState.isFollowing
+              ? Border.all(color: Colors.white24)
+              : null,
         ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Center(
-            child: followState.isLoading
-                ? SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation(
-                        followState.isFollowing
-                            ? (isDarkMode
-                                ? Colors.white
-                                : const Color(0xFF1A1A1A))
-                            : Colors.white,
-                      ),
-                    ),
-                  )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        followState.isFollowing
-                            ? Icons.check_circle
-                            : Icons.person_add_rounded,
-                        size: 20,
-                        color: followState.isFollowing
-                            ? (isDarkMode
-                                ? Colors.white
-                                : const Color(0xFF1A1A1A))
-                            : Colors.white,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        followState.isFollowing ? "Following" : "Follow",
-                        style: GoogleFonts.inter(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                          color: followState.isFollowing
-                              ? (isDarkMode
-                                  ? Colors.white
-                                  : const Color(0xFF1A1A1A))
-                              : Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-        ),
+        alignment: Alignment.center,
+        child: followState.isLoading
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: Colors.black),
+              )
+            : Text(
+                followState.isFollowing ? "Following" : "Follow",
+                style: GoogleFonts.inter(
+                  fontWeight: FontWeight.w600,
+                  color: followState.isFollowing ? Colors.white : Colors.black,
+                ),
+              ),
       ),
     );
   }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/portfolio_model.dart';
-import '../../utils/colors.dart';
 
 // Replace your existing RolePortfolioCard widget
 class RolePortfolioCard extends StatelessWidget {
@@ -24,6 +23,8 @@ class RolePortfolioCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const Color kMidnight = Color(0xFF0A0F1C);
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -32,32 +33,17 @@ class RolePortfolioCard extends StatelessWidget {
         width: 140,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: isSelected
-              ? const LinearGradient(
-            colors: AppColors.primaryGradient,
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          )
-              : null,
-          color: isSelected ? null : Colors.white,
+          color: isSelected ? kMidnight : Colors.white.withOpacity(0.03),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected
-                ? Colors.transparent
-                : AppColors.lightBorder,
-            width: 1.5,
+                ? Colors.white.withOpacity(0.2)
+                : Colors.white.withOpacity(0.05),
+            width: 1,
           ),
-          boxShadow: isSelected
-              ? [
+          boxShadow: [
             BoxShadow(
-              color: AppColors.lightPrimary.withOpacity(0.4),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ]
-              : [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: Colors.black.withOpacity(0.1),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -77,19 +63,15 @@ class RolePortfolioCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: isDefault
                           ? Colors.amber.withOpacity(0.2)
-                          : (isSelected
-                          ? Colors.white.withOpacity(0.2)
-                          : AppColors.lightBackground),
+                          : Colors.white.withOpacity(0.05),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
-                      isDefault ? Icons.star : Icons.star_border,
-                      color: isDefault
-                          ? Colors.amber
-                          : (isSelected
-                          ? Colors.white
-                          : AppColors.lightTextSecondary),
-                      size: 12,
+                      isDefault
+                          ? Icons.star_rounded
+                          : Icons.star_border_rounded,
+                      color: isDefault ? Colors.amber : Colors.white38,
+                      size: 14,
                     ),
                   ),
                 ),
@@ -99,12 +81,12 @@ class RolePortfolioCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(
                         Icons.edit_outlined,
-                        color: Colors.white,
+                        color: Colors.white70,
                         size: 16,
                       ),
                     ),
@@ -122,9 +104,7 @@ class RolePortfolioCard extends StatelessWidget {
                   style: GoogleFonts.inter(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
-                    color: isSelected
-                        ? Colors.white.withOpacity(0.8)
-                        : AppColors.lightTextSecondary,
+                    color: Colors.white54,
                     height: 1.3,
                   ),
                   maxLines: 2,
@@ -137,7 +117,7 @@ class RolePortfolioCard extends StatelessWidget {
               style: GoogleFonts.inter(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: isSelected ? Colors.white : AppColors.lightText,
+                color: isSelected ? Colors.white : Colors.white70,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -148,12 +128,6 @@ class RolePortfolioCard extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
 
 // import 'package:flutter/cupertino.dart';
 // import 'package:flutter/material.dart';

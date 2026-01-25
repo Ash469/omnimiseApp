@@ -6,6 +6,8 @@ import '../../utils/colors.dart';
 import '../../models/education_model.dart';
 import '../../models/experience_model.dart';
 import '../../models/project_model.dart';
+import '../../models/connection_story_model.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class HighlightStoryBuilder {
   final IconData categoryIcon;
@@ -25,6 +27,7 @@ class HighlightStoryBuilder {
     if (item is SkillModel) return _buildSkillStory(item);
     if (item is CertificationModel) return _buildCertStory(item);
     if (item is PublicationModel) return _buildPublicationStory(item);
+    if (item is ConnectionStoryModel) return _buildConnectionStory(item);
     return const SizedBox();
   }
 
@@ -545,6 +548,121 @@ class HighlightStoryBuilder {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildConnectionStory(ConnectionStoryModel connection) {
+    IconData icon;
+    Color color;
+    switch (connection.platform.toLowerCase()) {
+      case 'github':
+        icon = FontAwesomeIcons.github;
+        color = Colors.white;
+        break;
+      case 'linkedin':
+        icon = FontAwesomeIcons.linkedin;
+        color = const Color(0xFF0077B5);
+        break;
+      case 'twitter':
+      case 'x':
+        icon = FontAwesomeIcons.xTwitter;
+        color = Colors.white;
+        break;
+      case 'website':
+        icon = Icons.language;
+        color = AppColors.primary;
+        break;
+      default:
+        icon = Icons.link;
+        color = Colors.white;
+    }
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 150,
+              height: 150,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.1),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.2),
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withOpacity(0.3),
+                    blurRadius: 30,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Center(
+                child: FaIcon(
+                  icon,
+                  size: 70,
+                  color: color,
+                ),
+              ),
+            ),
+            const SizedBox(height: 48),
+            Text(
+              connection.platform,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                fontSize: 32,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              connection.url,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                color: Colors.white60,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 48),
+            GestureDetector(
+              onTap: () {
+                // Open URL
+              },
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: color.withOpacity(0.5), width: 1.5),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FaIcon(icon, color: color, size: 20),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Connect',
+                      style: GoogleFonts.inter(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),

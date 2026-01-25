@@ -25,12 +25,6 @@ class AppDrawer extends ConsumerWidget {
           Container(
             padding: EdgeInsets.zero,
             decoration: BoxDecoration(
-              // gradient: LinearGradient(
-              //   colors: [
-              //     AppColors.primary,
-              //     AppColors.primary.withOpacity(0.8),
-              //   ],
-              // ),
               color: AppColors.glassDark
             ),
             child: SafeArea(

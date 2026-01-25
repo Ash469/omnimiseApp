@@ -95,4 +95,13 @@ class PostService {
       return [];
     }
   }
+
+  Future<void> likePost(String postId) async {
+    try {
+      await _dio.post('/posts/$postId/like');
+    } catch (e) {
+      print('Error liking post: $e');
+      rethrow;
+    }
+  }
 }

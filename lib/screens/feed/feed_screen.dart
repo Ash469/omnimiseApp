@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/post_model.dart';
+import '../../services/post_service.dart';
 import '../../providers/feed_provider.dart';
 import '../../utils/colors.dart';
 import '../../widgets/animations/animation_widgets.dart';
@@ -18,7 +20,7 @@ class FeedScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const bool isDarkMode = true; // Forced brand theme
+    const bool isDarkMode = true;
     final feed = ref.watch(globalFeedProvider);
 
     return Scaffold(
@@ -29,7 +31,6 @@ class FeedScreen extends ConsumerWidget {
           return ref.read(globalFeedProvider.future);
         },
         color: kMidnight,
-        backgroundColor: kLime,
         child: feed.when(
           data: (posts) => posts.isEmpty
               ? const _EmptyState(isDarkMode)
@@ -212,11 +213,14 @@ class _PostCard extends StatefulWidget {
 
 class _PostCardState extends State<_PostCard> {
   bool _isLiked = false;
-
+  int _likeCount = 0;
+  final PostService _postService = PostService();
   @override
   void initState() {
     super.initState();
-    _isLiked = widget.post[widget.index].isLiked;
+    final post = widget.post[widget.index];
+    _isLiked = post.isLiked;
+    _likeCount = post.likes;
   }
 
   @override
@@ -224,8 +228,34 @@ class _PostCardState extends State<_PostCard> {
     super.dispose();
   }
 
-  void _handleLike() {
-    setState(() => _isLiked = !_isLiked);
+  Future<void> _handleLike() async {
+    final previousLiked = _isLiked;
+    final previousCount = _likeCount;
+    setState(() {
+      if (_isLiked) {
+        _isLiked = false;
+        _likeCount--;
+      } else {
+        _isLiked = true;
+        _likeCount++;
+      }
+    });
+    try {
+      await _postService.likePost(widget.post[widget.index].id);
+    } catch (e) {
+      setState(() {
+        _isLiked = previousLiked;
+        _likeCount = previousCount;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to update like: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -236,54 +266,36 @@ class _PostCardState extends State<_PostCard> {
     final post = widget.post[widget.index];
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: themeBg,
-        borderRadius: BorderRadius.circular(32),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withValues(alpha: 0.6),
-              blurRadius: 40,
-              offset: const Offset(0, 20))
-        ],
-        border:
-            Border.all(color: Colors.white.withValues(alpha: 0.06), width: 2),
-      ),
+      color: themeBg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildHeader(post, themeBg, primaryText, secondaryText),
-          if (post.content.isNotEmpty)
-            Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(post.content,
-                    style: GoogleFonts.outfit(
-                        fontSize: 15,
-                        height: 1.6,
-                        color: Colors.grey[300],
-                        letterSpacing: 0.2))),
           if (post.imageUrl?.isNotEmpty ?? false) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: Image.network(post.imageUrl!,
-                    width: double.infinity,
-                    height: 320,
-                    fit: BoxFit.cover,
-                    loadingBuilder: (context, child, progress) =>
-                        progress == null
-                            ? child
-                            : Container(
-                                height: 320,
-                                color: Colors.grey[900],
-                                child: const Center(
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2)))),
-              ),
+            GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        _FullScreenImageViewer(imageUrl: post.imageUrl!),
+                  ),
+                );
+              },
+              child: _buildPostImage(post.imageUrl!),
             ),
           ],
           _buildActionBar(post, primaryText),
+          if (post.content.isNotEmpty)
+            Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(post.content,
+                    style: GoogleFonts.robotoSlab(
+                        fontSize: 15,
+                        height: 1.5,
+                        color: Colors.white,
+                        letterSpacing: 0.1))),
+          const SizedBox(height: 16),
         ],
       ),
     );
@@ -297,28 +309,19 @@ class _PostCardState extends State<_PostCard> {
         children: [
           GestureDetector(
             onTap: () => _navigateToProfile(post),
-            child: Container(
-              padding: const EdgeInsets.all(2.5),
-              decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                      colors: [FeedScreen.kPurple, FeedScreen.kLime],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight)),
-              child: CircleAvatar(
-                radius: 24,
-                backgroundColor: themeBg,
-                backgroundImage: post.authorAvatar != null
-                    ? NetworkImage(post.authorAvatar!)
-                    : null,
-                child: post.authorAvatar == null
-                    ? Text(post.authorName[0],
-                        style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w800,
-                            color: FeedScreen.kLime,
-                            fontSize: 18))
-                    : null,
-              ),
+            child: CircleAvatar(
+              radius: 20,
+              backgroundColor: Colors.grey[800],
+              backgroundImage: post.authorAvatar != null
+                  ? NetworkImage(post.authorAvatar!)
+                  : null,
+              child: post.authorAvatar == null
+                  ? Text(post.authorName[0],
+                      style: GoogleFonts.inter(
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                          fontSize: 16))
+                  : null,
             ),
           ),
           const SizedBox(width: 14),
@@ -329,9 +332,9 @@ class _PostCardState extends State<_PostCard> {
                 GestureDetector(
                     onTap: () => _navigateToProfile(post),
                     child: Text(post.authorName,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.inter(
                             fontSize: 17,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: primaryText,
                             letterSpacing: -0.4))),
                 Text(_getTimeAgo(post.createdAt),
@@ -349,11 +352,7 @@ class _PostCardState extends State<_PostCard> {
 
   Widget _buildActionBar(PostModel post, Color primaryText) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.03),
-          borderRadius: BorderRadius.circular(22)),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: InkWell(
         onTap: _handleLike,
         borderRadius: BorderRadius.circular(16),
@@ -367,6 +366,9 @@ class _PostCardState extends State<_PostCard> {
                       : Icons.favorite_outline_rounded,
                   size: 22,
                   color: _isLiked ? Colors.red : primaryText),
+              if (_likeCount > 0) ...[
+                // Like count hidden as requested, but logic kept in state
+              ],
             ],
           ),
         ),
@@ -391,9 +393,84 @@ class _PostCardState extends State<_PostCard> {
 
   String _getTimeAgo(DateTime date) {
     final diff = DateTime.now().difference(date);
-    if (diff.inDays > 0) return '${diff.inDays}d ago';
-    if (diff.inHours > 0) return '${diff.inHours}h ago';
-    if (diff.inMinutes > 0) return '${diff.inMinutes}m ago';
-    return 'just now';
+    if (diff.inDays > 0) return '${diff.inDays}d';
+    if (diff.inHours > 0) return '${diff.inHours}h';
+    if (diff.inMinutes > 0) return '${diff.inMinutes}m';
+    return 'now';
+  }
+
+  Widget _buildPostImage(String url) {
+    if (url.startsWith('data:image')) {
+      try {
+        final base64String = url.split(',').last;
+        return Image.memory(
+          base64Decode(base64String),
+          width: double.infinity,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => Container(
+            height: 300,
+            color: Colors.grey[900],
+            child: const Center(
+                child: Icon(Icons.broken_image, color: Colors.grey)),
+          ),
+        );
+      } catch (e) {
+        return Container(
+          height: 300,
+          color: Colors.grey[900],
+          child: const Center(child: Icon(Icons.error, color: Colors.red)),
+        );
+      }
+    }
+    return Image.network(
+      url,
+      width: double.infinity,
+      fit: BoxFit.cover,
+      loadingBuilder: (context, child, progress) => progress == null
+          ? child
+          : Container(
+              height: 300,
+              color: Colors.grey[900],
+              child: const Center(
+                  child: CircularProgressIndicator(strokeWidth: 2))),
+      errorBuilder: (context, error, stackTrace) => Container(
+        height: 300,
+        color: Colors.grey[900],
+        child:
+            const Center(child: Icon(Icons.broken_image, color: Colors.grey)),
+      ),
+    );
+  }
+}
+
+class _FullScreenImageViewer extends StatelessWidget {
+  final String imageUrl;
+  const _FullScreenImageViewer({required this.imageUrl});
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF0A0F1C),
+      body: Stack(
+        children: [
+          Center(
+            child: InteractiveViewer(
+              minScale: 0.5,
+              maxScale: 4.0,
+              child: imageUrl.startsWith('data:image')
+                  ? Image.memory(base64Decode(imageUrl.split(',').last))
+                  : Image.network(imageUrl),
+            ),
+          ),
+          Positioned(
+            top: 40,
+            right: 20,
+            child: IconButton(
+              icon: const Icon(Icons.close, color: Colors.white, size: 30),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

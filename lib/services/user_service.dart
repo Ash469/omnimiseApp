@@ -69,14 +69,12 @@ class UserService {
         final data = response.data;
         final list = data is List ? data : (data['followers'] ?? []);
 
-        return (list as List)
-            .map((json) {
-              // Extract the nested followerId object
-              final userData = json is Map ? (json['followerId'] ?? json) : json;
-              print('Follower User Data: $userData');
-              return UserModel.fromJson(userData as Map<String, dynamic>);
-            })
-            .toList();
+        return (list as List).map((json) {
+          // Extract the nested followerId object
+          final userData = json is Map ? (json['followerId'] ?? json) : json;
+          print('Follower User Data: $userData');
+          return UserModel.fromJson(userData as Map<String, dynamic>);
+        }).toList();
       }
       return [];
     } catch (e) {
@@ -94,19 +92,32 @@ class UserService {
         final data = response.data;
         final list = data is List ? data : (data['following'] ?? []);
 
-        return (list as List)
-            .map((json) {
-              // Extract the nested followingId object
-              final userData = json is Map ? (json['followingId'] ?? json) : json;
-              print('Following User Data: $userData');
-              return UserModel.fromJson(userData as Map<String, dynamic>);
-            })
-            .toList();
+        return (list as List).map((json) {
+          // Extract the nested followingId object
+          final userData = json is Map ? (json['followingId'] ?? json) : json;
+          print('Following User Data: $userData');
+          return UserModel.fromJson(userData as Map<String, dynamic>);
+        }).toList();
       }
       return [];
     } catch (e) {
       print('Error fetching following: $e');
       return [];
+    }
+  }
+
+  Future<String> uploadAvatar(dynamic file) async {
+    try {
+      String fileName = file.path.split('/').last;
+      FormData formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(file.path, filename: fileName),
+      });
+
+      final response = await _dio.post('upload', data: formData);
+      return response.data['url'];
+    } catch (e) {
+      print('Upload Avatar Error: $e');
+      rethrow;
     }
   }
 }

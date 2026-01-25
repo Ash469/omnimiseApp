@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_neumorphic_plus/flutter_neumorphic.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../utils/colors.dart';
 import '../../utils/animation_constants.dart';
 
@@ -27,29 +25,9 @@ class _CustomBottomNavBarState extends State<CustomBottomNavBar>
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 85,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    return SizedBox(
+      height: 70,
       child: Container(
-        // decoration: BoxDecoration(
-        //   gradient: LinearGradient(
-        //     begin: Alignment.topLeft,
-        //     end: Alignment.bottomRight,
-        //     colors: [
-        //       Colors.white,
-        //       AppColors.cardGradientOverlay[1],
-        //     ],
-        //   ),
-        //   borderRadius: BorderRadius.circular(30),
-        //   boxShadow: [
-        //     BoxShadow(
-        //       color: AppColors.primary.withOpacity(0.1),
-        //       blurRadius: 20,
-        //       offset: const Offset(0, -4),
-        //       spreadRadius: 0,
-        //     ),
-        //   ],
-        // ),
         decoration: BoxDecoration(
           color: Colors.black54, // or AppColors.darkCard for dark mode
           borderRadius: BorderRadius.circular(30),
@@ -57,40 +35,39 @@ class _CustomBottomNavBarState extends State<CustomBottomNavBar>
             BoxShadow(
               color: Colors.black.withOpacity(0.08),
               blurRadius: 16,
-              offset: const Offset(0, -4),
             ),
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _NavItem(
                 icon: Icons.home_rounded,
-                label: 'Home',
                 index: 0,
                 currentIndex: widget.currentIndex,
                 onTap: widget.onTap,
               ),
+              const SizedBox(width: 15),
               _NavItem(
                 icon: Icons.verified_user_rounded,
-                label: 'Verify',
                 index: 1,
                 currentIndex: widget.currentIndex,
                 onTap: widget.onTap,
               ),
+              const SizedBox(width: 15),
               _CenterButton(onTap: () => widget.onTap(4)),
+              const SizedBox(width: 15),
               _NavItem(
                 icon: Icons.person_rounded,
-                label: 'Portfolio',
                 index: 2,
                 currentIndex: widget.currentIndex,
                 onTap: widget.onTap,
               ),
+              const SizedBox(width: 15),
               _NavItem(
                 icon: Icons.settings_rounded,
-                label: 'Profile',
                 index: 3,
                 currentIndex: widget.currentIndex,
                 onTap: widget.onTap,
@@ -105,14 +82,12 @@ class _CustomBottomNavBarState extends State<CustomBottomNavBar>
 
 class _NavItem extends StatefulWidget {
   final IconData icon;
-  final String label;
   final int index;
   final int currentIndex;
   final ValueChanged<int> onTap;
 
   const _NavItem({
     required this.icon,
-    required this.label,
     required this.index,
     required this.currentIndex,
     required this.onTap,
@@ -178,19 +153,8 @@ class _NavItemState extends State<_NavItem>
         scale: _scaleAnimation,
         child: AnimatedContainer(
           duration: AnimationConstants.normal,
-          curve: AnimationConstants.smoothBounce,
+          curve: Curves.easeOut,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          // decoration: BoxDecoration(
-          //   gradient: isActive
-          //       ? LinearGradient(
-          //           colors: [
-          //             AppColors.primary.withOpacity(0.15),
-          //             AppColors.primary.withOpacity(0.05),
-          //           ],
-          //         )
-          //       : null,
-          //   borderRadius: BorderRadius.circular(20),
-          // ),
           decoration: BoxDecoration(
             color: isActive
                 ? AppColors.accent.withOpacity(0.18)
@@ -198,35 +162,21 @@ class _NavItemState extends State<_NavItem>
             borderRadius: BorderRadius.circular(20),
             boxShadow: isActive
                 ? [
-              BoxShadow(
-                color: AppColors.accent.withOpacity(0.35),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ]
+                    BoxShadow(
+                      color: AppColors.accent.withOpacity(0.35),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
                 : [],
           ),
-
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ScaleTransition(
-                scale: _iconScaleAnimation,
-                child: Icon(
-                  widget.icon,
-                  size: 22,
-                  color: isActive ? Colors.black : Colors.white,
-                ),
-              ),
-              const SizedBox(height: 2),
-              AnimatedDefaultTextStyle(
-                duration: AnimationConstants.fast,
-                style: GoogleFonts.inter(
-                  fontSize: 10,
-                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                  color: isActive ? Colors.black87 : Colors.white,
-                ),
-                child: Text(widget.label),
+              Icon(
+                widget.icon,
+                size: 26,
+                color: isActive ? Colors.black : Colors.white,
               ),
             ],
           ),
@@ -306,16 +256,11 @@ class _CenterButtonState extends State<_CenterButton>
         child: RotationTransition(
           turns: _rotationAnimation,
           child: Container(
-            width: 56,
-            height: 56,
+            width: 50,
+            height: 50,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.accent,
-              // gradient: LinearGradient(
-              //   begin: Alignment.topLeft,
-              //   end: Alignment.bottomRight,
-              //   colors: AppColors.animatedGradient1,
-              // ),
+              color: const Color.fromARGB(164, 221, 255, 0),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.accent.withOpacity(0.4),

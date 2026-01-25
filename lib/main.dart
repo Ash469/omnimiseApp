@@ -45,10 +45,6 @@ class MyApp extends ConsumerWidget {
       title: 'Omnimise App',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.primary,
-          primary: AppColors.primary,
-        ),
         useMaterial3: true,
         scaffoldBackgroundColor: AppColors.background,
       ),

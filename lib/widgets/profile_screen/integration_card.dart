@@ -1,289 +1,145 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../utils/colors.dart';
-import '../../utils/text_styles.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../const/baseUrl.dart';
 
-class IntegrationRow extends StatelessWidget {
+class IntegrationIcon extends StatelessWidget {
   final String name;
   final bool isLive;
+  final String? displayId;
 
-  const IntegrationRow({
+  const IntegrationIcon({
     super.key,
     required this.name,
     required this.isLive,
+    this.displayId,
   });
 
   IconData _getIcon() {
     switch (name.toLowerCase()) {
       case 'github':
-        return Icons.code_rounded;
+        return Icons.code_rounded; // Or a custom asset if available
+      case 'linkedin':
+        return Icons.business_center_rounded; // Approximate
+      case 'dribbble':
+        return Icons.sports_basketball_rounded; // Brand icon substitute
       case 'leetcode':
         return Icons.terminal_rounded;
       case 'codeforces':
         return Icons.bar_chart_rounded;
+      case 'hackerrank':
+        return Icons.integration_instructions_rounded;
       default:
         return Icons.link_rounded;
     }
   }
 
+  Color _getActiveColor() {
+    // Brand-like colors or bright accents for connected state
+    switch (name.toLowerCase()) {
+      case 'github':
+        return Colors.white;
+      case 'linkedin':
+        return const Color(0xFF0077B5);
+      case 'dribbble':
+        return const Color(0xFFEA4C89);
+      case 'leetcode':
+        return const Color(0xFFFFA116); // LeetCode Orange
+      case 'codeforces':
+        return const Color(0xFF1F8ACB); // Codeforces Blue
+      case 'hackerrank':
+        return const Color(0xFF00EA64); // HackerRank Green
+      default:
+        return const Color(0xFFDFFF00); // Default Lime
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.white,
-            Colors.grey.shade50,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isLive
-              ? AppColors.success.withOpacity(0.3)
-              : AppColors.lightBorder,
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
+    final activeColor = _getActiveColor();
+
+    return GestureDetector(
+      onTap: () async {
+        final provider = name.toLowerCase();
+        final urlString = '${baseUrl}integrations/$provider';
+        final Uri url = Uri.parse(urlString);
+
+        try {
+          if (await canLaunchUrl(url)) {
+            await launchUrl(url, mode: LaunchMode.externalApplication);
+          } else {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Could not launch $urlString')),
+              );
+            }
+          }
+        } catch (e) {
+          print('Launch Error: $e');
+        }
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Icon Container
           Container(
-            width: 44,
-            height: 44,
+            width: 50,
+            height: 50,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: isLive
-                    ? [
-                  AppColors.success,
-                  AppColors.success.withOpacity(0.7),
-                ]
-                    : [
-                  Colors.grey.shade300,
-                  Colors.grey.shade400,
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+              shape: BoxShape.circle,
+              color: isLive
+                  ? activeColor.withOpacity(0.15)
+                  : Colors.white.withOpacity(0.05),
+              border: Border.all(
+                color: isLive
+                    ? activeColor.withOpacity(0.5)
+                    : Colors.white.withOpacity(0.1),
+                width: 1.5,
               ),
-              borderRadius: BorderRadius.circular(12),
+              boxShadow: isLive
+                  ? [
+                      BoxShadow(
+                        color: activeColor.withOpacity(0.2),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      )
+                    ]
+                  : [],
             ),
             child: Icon(
               _getIcon(),
-              size: 22,
-              color: Colors.white,
+              size: 24,
+              color: isLive ? activeColor : Colors.white24,
             ),
           ),
-          const SizedBox(width: 14),
-
-          // Name
-          Expanded(
-            child: Text(
-              name,
+          if (isLive && displayId != null && displayId!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              displayId!,
               style: GoogleFonts.inter(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: AppColors.lightText,
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                color: Colors.white70,
               ),
+              overflow: TextOverflow.ellipsis,
             ),
-          ),
-
-          // Status Badge
-          if (isLive)
+          ] else if (isLive) ...[
+            const SizedBox(height: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              width: 4,
+              height: 4,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.success,
-                    AppColors.success.withOpacity(0.8),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.success.withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'LIVE',
-                    style: GoogleFonts.inter(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade200,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: Colors.grey.shade300,
-                  width: 1,
-                ),
-              ),
-              child: Text(
-                'CONNECT',
-                style: GoogleFonts.inter(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.grey.shade600,
-                  letterSpacing: 0.5,
-                ),
-              ),
+                  color: activeColor,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: activeColor.withOpacity(0.5),
+                      blurRadius: 4,
+                    )
+                  ]),
             ),
+          ]
         ],
       ),
     );
   }
 }
-
-
-
-
-
-// class IntegrationRow extends StatelessWidget {
-//   final String name;
-//   final bool isLive;
-//
-//   const IntegrationRow({
-//     super.key,
-//     required this.name,
-//     required this.isLive,
-//   });
-//
-//   IconData _getIcon() {
-//     switch (name.toLowerCase()) {
-//       case 'github':
-//         return Icons.catching_pokemon; // closest clean GitHub-style icon
-//       case 'leetcode':
-//         return Icons.code;
-//       case 'codeforces':
-//         return Icons.bar_chart_rounded;
-//       default:
-//         return Icons.link;
-//     }
-//   }
-//
-//   Color _getIconBg() {
-//     switch (name.toLowerCase()) {
-//       case 'github':
-//         return const Color(0xFFEFF6F6);
-//       case 'leetcode':
-//         return const Color(0xFFF4F6FB);
-//       case 'codeforces':
-//         return const Color(0xFFF4F6FB);
-//       default:
-//         return AppColors.lightGreen;
-//     }
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Container(
-//       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(14),
-//         border: Border.all(color: Colors.grey.withOpacity(0.5)),
-//       ),
-//       child: Row(
-//         children: [
-//           Container(
-//             width: 40,
-//             height: 40,
-//             decoration: BoxDecoration(
-//               color: _getIconBg(),
-//               borderRadius: BorderRadius.circular(10),
-//             ),
-//             child: Icon(
-//               _getIcon(),
-//               size: 20,
-//               color: AppColors.primary,
-//             ),
-//           ),
-//           const SizedBox(width: 12),
-//           Expanded(
-//             child: Text(
-//               name,
-//               style: AppTextStyles.bodyMedium.copyWith(
-//                 fontWeight: FontWeight.w600,
-//               ),
-//             ),
-//           ),
-//           if (isLive)
-//             Row(
-//               mainAxisSize: MainAxisSize.min,
-//               children: [
-//                 Container(
-//                   width: 6,
-//                   height: 6,
-//                   decoration: const BoxDecoration(
-//                     color: Colors.green,
-//                     shape: BoxShape.circle,
-//                   ),
-//                 ),
-//                 const SizedBox(width: 6),
-//                 Text(
-//                   'LIVE',
-//                   style: AppTextStyles.caption.copyWith(
-//                     color: Colors.green,
-//                     fontWeight: FontWeight.w600,
-//                     fontSize: 11,
-//                   ),
-//                 ),
-//               ],
-//             )
-//           else
-//             Container(
-//               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-//               decoration: BoxDecoration(
-//                 borderRadius: BorderRadius.circular(20),
-//                 border: Border.all(
-//                   color: AppColors.border.withOpacity(0.6),
-//                 ),
-//               ),
-//               child: Text(
-//                 'CONNECT',
-//                 style: AppTextStyles.caption.copyWith(
-//                   color: AppColors.textTertiary,
-//                   fontWeight: FontWeight.w600,
-//                   fontSize: 11,
-//                   letterSpacing: 0.6,
-//                 ),
-//               ),
-//             ),
-//         ],
-//       ),
-//     );
-//   }
-// }

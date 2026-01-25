@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/experience_model.dart';
 import '../../services/api_service.dart';
-import '../../utils/colors.dart';
 import '../../widgets/forms/edit_exprience_screen.dart';
 import '../../widgets/common/proof_dialog.dart';
 
@@ -52,154 +51,47 @@ class _ExperienceCardState extends State<ExperienceCard> {
 
   @override
   Widget build(BuildContext context) {
+    // ignore: unused_local_variable
     final bool isActive = widget.isInPortfolio ?? isVisible;
+    const Color kMidnight = Color(0xFF0A0F1C);
+    const Color kActiveBorder = Color(0xFF4A5565);
 
     return GestureDetector(
       onTap: widget.onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
-        // margin: const EdgeInsets.only(bottom: 12),
-        // decoration: BoxDecoration(
-        //   gradient: isActive
-        //       ? const LinearGradient(
-        //           colors: [
-        //             Color(0xFFF0FDFA),
-        //             Color(0xFFE6FAF5),
-        //           ],
-        //           begin: Alignment.topLeft,
-        //           end: Alignment.bottomRight,
-        //         )
-        //       : null,
-        //   color: isActive ? null : Colors.white.withOpacity(0.5),
-        //   borderRadius: BorderRadius.circular(20),
-        //   border: Border.all(
-        //     color: isActive
-        //         ? const Color(0xFF00E676)
-        //         : Colors.grey.withOpacity(0.2),
-        //     width: isActive ? 2 : 1,
-        //   ),
-        //   boxShadow: isActive
-        //       ? [
-        //           BoxShadow(
-        //             color: const Color(0xFF00E676).withOpacity(0.2),
-        //             blurRadius: 20,
-        //             offset: const Offset(0, 10),
-        //           ),
-        //         ]
-        //       : [
-        //           BoxShadow(
-        //             color: Colors.black.withOpacity(0.03),
-        //             blurRadius: 8,
-        //             offset: const Offset(0, 4),
-        //           ),
-        //         ],
-        // ),
         decoration: BoxDecoration(
-          color: isActive
-              ?const Color(0xFF1A1A2E)
-              : const Color(0xFF1A1A2E).withOpacity(0.7) ,
+          color: kMidnight,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isActive ? AppColors.accent : Colors.grey.withOpacity(0.2),
-            width: isActive ? 2 : 1,
+            color: isActive ? kActiveBorder : Colors.white.withOpacity(0.05),
+            width: 1,
           ),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20),
           child: Stack(
             children: [
-              // Glassmorphism overlay
-              if (isActive)
-                Positioned.fill(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.white.withOpacity(0.1),
-                          Colors.transparent,
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                    ),
-                  ),
-                ),
-
               Padding(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(12),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Icon Container
-                    // Container(
-                    //   width: 48,
-                    //   height: 48,
-                    //   decoration: BoxDecoration(
-                    //     gradient: const LinearGradient(
-                    //       colors: [
-                    //         Color(0xFF00E676),
-                    //         Color(0xFF00D9FF),
-                    //       ],
-                    //       begin: Alignment.topLeft,
-                    //       end: Alignment.bottomRight,
-                    //     ),
-                    //     borderRadius: BorderRadius.circular(14),
-                    //     boxShadow: isActive
-                    //         ? [
-                    //             BoxShadow(
-                    //               color:
-                    //                   const Color(0xFF00E676).withOpacity(0.3),
-                    //               blurRadius: 12,
-                    //               offset: const Offset(0, 4),
-                    //             ),
-                    //           ]
-                    //         : [],
-                    //   ),
-                    //   child: ClipRRect(
-                    //     borderRadius: BorderRadius.circular(14),
-                    //     child: (widget.experience.media.isNotEmpty ||
-                    //             widget.experience.logo != null)
-                    //         ? Image.network(
-                    //             widget.experience.media.isNotEmpty
-                    //                 ? widget.experience.media[0]
-                    //                 : widget.experience.logo!,
-                    //             fit: BoxFit.cover,
-                    //             errorBuilder: (context, error, stackTrace) =>
-                    //                 Icon(
-                    //               Icons.business_center_rounded,
-                    //               size: 24,
-                    //               color: isActive
-                    //                   ? Colors.white
-                    //                   : Colors.grey.shade600,
-                    //             ),
-                    //           )
-                    //         : Icon(
-                    //             Icons.business_center_rounded,
-                    //             size: 24,
-                    //             color: isActive
-                    //                 ? Colors.white
-                    //                 : Colors.grey.shade600,
-                    //           ),
-                    //   ),
-                    // ),
-
                     Container(
-                      width: 52,
-                      height: 52,
+                      width: 48,
+                      height: 48,
                       decoration: BoxDecoration(
-                        color: isActive
-                            ? AppColors.accent.withOpacity(0.15)
-                            : Colors.grey.shade100,
+                        color: Colors.white.withOpacity(0.05),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: isActive ? AppColors.accent : Colors.grey.shade300,
-                          width: 1.5,
+                          color: Colors.transparent,
+                          width: 1,
                         ),
                       ),
-                      child: Icon(
+                      child: const Icon(
                         Icons.business_center_rounded,
-                        size: 22,
-                        color: isActive ? AppColors.accent : Colors.grey.shade600,
+                        size: 20,
+                        color: Colors.white54,
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -211,15 +103,13 @@ class _ExperienceCardState extends State<ExperienceCard> {
                         children: [
                           // Title Row
                           Padding(
-                            padding: const EdgeInsets.only(right: 60),
+                            padding: const EdgeInsets.only(right: 40),
                             child: Text(
                               widget.experience.title,
                               style: GoogleFonts.inter(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: isActive
-                                    ? const Color(0xFF1A1A1A)
-                                    : Colors.grey.shade800,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
                               ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -243,72 +133,32 @@ class _ExperienceCardState extends State<ExperienceCard> {
                                   ),
                                 );
                               },
-                              // child: Container(
-                              //   padding: const EdgeInsets.symmetric(
-                              //       horizontal: 10, vertical: 5),
-                              //   decoration: BoxDecoration(
-                              //     gradient: const LinearGradient(
-                              //       colors: [
-                              //         Color(0xFF00E676),
-                              //         Color(0xFF00D9FF),
-                              //       ],
-                              //     ),
-                              //     borderRadius: BorderRadius.circular(20),
-                              //     boxShadow: [
-                              //       BoxShadow(
-                              //         color: const Color(0xFF00E676)
-                              //             .withOpacity(0.3),
-                              //         blurRadius: 8,
-                              //         offset: const Offset(0, 2),
-                              //       ),
-                              //     ],
-                              //   ),
-                              //   child: Row(
-                              //     mainAxisSize: MainAxisSize.min,
-                              //     children: [
-                              //       const Icon(
-                              //         Icons.verified,
-                              //         size: 12,
-                              //         color: Colors.white,
-                              //       ),
-                              //       const SizedBox(width: 4),
-                              //       Text(
-                              //         'VERIFIED',
-                              //         style: GoogleFonts.inter(
-                              //           fontSize: 9,
-                              //           fontWeight: FontWeight.w700,
-                              //           color: Colors.white,
-                              //           letterSpacing: 0.5,
-                              //         ),
-                              //       ),
-                              //     ],
-                              //   ),
-                              // ),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primary.withOpacity(0.15),
-                                  borderRadius: BorderRadius.circular(12),
+                                  color: Colors.white.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
-                                    color: AppColors.primary,
+                                    color: Colors.white.withOpacity(0.1),
                                     width: 1,
                                   ),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(
+                                    const Icon(
                                       Icons.verified_rounded,
-                                      size: 12,
-                                      color: AppColors.primary,
+                                      size: 10,
+                                      color: Colors.white70,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      'VERIFIED',
+                                      'PROOF',
                                       style: GoogleFonts.inter(
                                         fontSize: 9,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.primary,
+                                        color: Colors.white70,
                                         letterSpacing: 0.5,
                                       ),
                                     ),
@@ -319,10 +169,10 @@ class _ExperienceCardState extends State<ExperienceCard> {
                           else
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 5),
+                                  horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: Colors.grey.shade200,
-                                borderRadius: BorderRadius.circular(20),
+                                color: Colors.white.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
                                 widget.experience.verificationStatus
@@ -330,7 +180,7 @@ class _ExperienceCardState extends State<ExperienceCard> {
                                 style: GoogleFonts.inter(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w700,
-                                  color: Colors.grey.shade600,
+                                  color: Colors.white54,
                                   letterSpacing: 0.5,
                                 ),
                               ),
@@ -342,9 +192,9 @@ class _ExperienceCardState extends State<ExperienceCard> {
                           Text(
                             widget.experience.company,
                             style: GoogleFonts.inter(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF128C7E),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white70,
                             ),
                           ),
 
@@ -354,8 +204,8 @@ class _ExperienceCardState extends State<ExperienceCard> {
                             _formatDateRange(),
                             style: GoogleFonts.inter(
                               fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.grey.shade600,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.white54,
                             ),
                           ),
 
@@ -366,7 +216,7 @@ class _ExperienceCardState extends State<ExperienceCard> {
                               widget.experience.description!,
                               style: GoogleFonts.inter(
                                 fontSize: 13,
-                                color: Colors.grey.shade700,
+                                color: Colors.white60,
                                 height: 1.4,
                               ),
                               maxLines: 2,
@@ -380,11 +230,11 @@ class _ExperienceCardState extends State<ExperienceCard> {
                 ),
               ),
 
-              // Action Icons
+              // Action Icons (Column)
               Positioned(
                 top: 12,
                 right: 12,
-                child: Row(
+                child: Column(
                   children: [
                     // Visibility Toggle
                     GestureDetector(
@@ -409,48 +259,51 @@ class _ExperienceCardState extends State<ExperienceCard> {
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: (widget.isInPortfolio ?? isVisible)
-                              ? const Color(0xFF00E676).withOpacity(0.2)
-                              : Colors.grey.shade200,
-                          borderRadius: BorderRadius.circular(10),
+                          color: Colors.white.withOpacity(0.05),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: Icon(
                           (widget.isInPortfolio ?? isVisible)
                               ? Icons.visibility_rounded
                               : Icons.visibility_off_rounded,
-                          size: 18,
+                          size: 16,
                           color: (widget.isInPortfolio ?? isVisible)
-                              ? const Color(0xFF00E676)
-                              : Colors.grey.shade600,
+                              ? Colors.white
+                              : Colors.white54,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
 
-                    // Edit Button
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => EditExperienceScreen(
-                                experience: widget.experience),
+                    // Edit Button (Only if NOT verified/approved)
+                    if (widget.experience.verificationStatus.toLowerCase() !=
+                            'approved' &&
+                        widget.experience.verificationStatus.toLowerCase() !=
+                            'verified') ...[
+                      const SizedBox(height: 8),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => EditExperienceScreen(
+                                  experience: widget.experience),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade200,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(
-                          Icons.edit_outlined,
-                          size: 18,
-                          color: Colors.grey.shade600,
+                          child: const Icon(
+                            Icons.edit_outlined,
+                            size: 16,
+                            color: Colors.white54,
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

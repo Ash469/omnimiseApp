@@ -53,7 +53,7 @@ class ApiService {
   Future<Map<String, dynamic>> syncFirebaseUser(
           Map<String, dynamic> userData) =>
       _authService.syncFirebaseUser(userData);
-      
+
   Future<void> logout() => _authService.logout();
 
   // --- User Endpoints ---
@@ -67,6 +67,8 @@ class ApiService {
 
   Future<List<Map<String, dynamic>>> globalSearch(String query) =>
       _userService.globalSearch(query);
+
+  Future<String> uploadAvatar(dynamic file) => _userService.uploadAvatar(file);
 
   // --- Education Endpoints ---
   Future<List<EducationModel>> getEducations() =>

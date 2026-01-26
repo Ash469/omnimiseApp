@@ -496,7 +496,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                             ),
                             const SizedBox(width: 12),
                             Text(
-                              'Share an update for ${org.name}...',
+                              'Share an update for ${org.name}',
                               style: GoogleFonts.inter(
                                 fontSize: 14,
                                 color: Colors.white.withOpacity(0.4),

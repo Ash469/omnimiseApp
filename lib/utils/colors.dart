@@ -63,7 +63,7 @@ class AppColors {
   static const Color gradientEnd = Color(0xFFDFFF00);
 
   // ===== BACKGROUND COLORS =====
-  static const Color background = Color( 0xFF0A0F1C);
+  static const Color background = Color(0xFF0A0F1C);
   static const Color backgroundDark = Color(0xFF0A0F1C);
   static const Color cardBackground = Color(0xFFDFFF00);
   static const Color lightGreen = Color(0xFFF5FFE6);
@@ -186,11 +186,6 @@ class AppColors {
     const Color(0xFFDFFF00).withOpacity(0.1),
   ];
 }
-
-
-
-
-
 
 // import 'package:flutter/material.dart';
 //

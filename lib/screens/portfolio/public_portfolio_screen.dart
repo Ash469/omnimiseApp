@@ -16,11 +16,12 @@ import '../main_wrapper_screen.dart';
 import '../../widgets/common/custom_bottom_nav_bar.dart';
 import './company_view_widget.dart';
 import '../../widgets/highlights/highlights_screen.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../models/connection_story_model.dart';
 import '../../models/verification_record_model.dart';
 import '../../services/verification_service.dart';
 import '../../widgets/verification/proof_certificate_widget.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class PublicPortfolioScreen extends ConsumerStatefulWidget {
   final String username;
@@ -425,21 +426,34 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
                 return;
               }
               final List<ConnectionStoryModel> stories = [];
-              if (links.github?.isNotEmpty ?? false) {
-                stories.add(ConnectionStoryModel(
-                    platform: 'GitHub', url: links.github!));
+              final platforms = [
+                'github',
+                'linkedin',
+                'twitter',
+                'website',
+                'dribbble',
+                'leetcode',
+                'codeforces',
+                'hackerrank'
+              ];
+
+              for (final platform in platforms) {
+                final url = links.getFullUrl(platform);
+                if (url != null) {
+                  stories.add(ConnectionStoryModel(
+                    platform: platform[0].toUpperCase() + platform.substring(1),
+                    url: url,
+                  ));
+                }
               }
-              if (links.linkedin?.isNotEmpty ?? false) {
-                stories.add(ConnectionStoryModel(
-                    platform: 'LinkedIn', url: links.linkedin!));
-              }
-              if (links.twitter?.isNotEmpty ?? false) {
-                stories.add(ConnectionStoryModel(
-                    platform: 'Twitter', url: links.twitter!));
-              }
-              if (links.website?.isNotEmpty ?? false) {
-                stories.add(ConnectionStoryModel(
-                    platform: 'Website', url: links.website!));
+
+              if (user.customLinks != null) {
+                for (var cl in user.customLinks!) {
+                  stories.add(ConnectionStoryModel(
+                    platform: cl.name,
+                    url: cl.url,
+                  ));
+                }
               }
 
               if (stories.isNotEmpty) {
@@ -726,7 +740,12 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
       final hasAnyLink = (links.github?.isNotEmpty ?? false) ||
           (links.linkedin?.isNotEmpty ?? false) ||
           (links.twitter?.isNotEmpty ?? false) ||
-          (links.website?.isNotEmpty ?? false);
+          (links.website?.isNotEmpty ?? false) ||
+          (links.dribbble?.isNotEmpty ?? false) ||
+          (links.leetcode?.isNotEmpty ?? false) ||
+          (links.codeforces?.isNotEmpty ?? false) ||
+          (links.hackerrank?.isNotEmpty ?? false) ||
+          (user.customLinks != null && user.customLinks!.isNotEmpty);
 
       if (!hasAnyLink) {
         return Padding(
@@ -735,22 +754,63 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
                 child: Text('No connections added yet.',
                     style: GoogleFonts.inter(color: Colors.white38))));
       }
-
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         child: Column(
           children: [
-            if (links.github?.isNotEmpty ?? false)
-              _buildConnectionItem("GitHub", links.github!, Icons.code, kLime),
-            if (links.linkedin?.isNotEmpty ?? false)
-              _buildConnectionItem(
-                  "LinkedIn", links.linkedin!, Icons.business, kLime),
-            if (links.twitter?.isNotEmpty ?? false)
-              _buildConnectionItem(
-                  "Twitter", links.twitter!, Icons.alternate_email, kLime),
-            if (links.website?.isNotEmpty ?? false)
-              _buildConnectionItem(
-                  "Website", links.website!, Icons.language, kLime),
+            ...[
+              'github',
+              'linkedin',
+              'twitter',
+              'website',
+              'dribbble',
+              'leetcode',
+              'codeforces',
+              'hackerrank'
+            ].map((platform) {
+              final url = links.getFullUrl(platform);
+              if (url == null) return const SizedBox.shrink();
+
+              IconData icon;
+              switch (platform) {
+                case 'github':
+                  icon = Icons.code;
+                  break;
+                case 'linkedin':
+                  icon = Icons.business;
+                  break;
+                case 'twitter':
+                  icon = Icons.alternate_email;
+                  break;
+                case 'website':
+                  icon = Icons.language;
+                  break;
+                case 'dribbble':
+                  icon = FontAwesomeIcons.dribbble;
+                  break;
+                case 'leetcode':
+                  icon = Icons.terminal_rounded;
+                  break;
+                case 'codeforces':
+                  icon = Icons.bar_chart_rounded;
+                  break;
+                case 'hackerrank':
+                  icon = FontAwesomeIcons.hackerrank;
+                  break;
+                default:
+                  icon = Icons.link_rounded;
+              }
+
+              return _buildConnectionItem(
+                platform[0].toUpperCase() + platform.substring(1),
+                url,
+                icon,
+                kLime,
+              );
+            }),
+            if (user.customLinks != null)
+              ...user.customLinks!.map((cl) => _buildConnectionItem(
+                  cl.name, cl.url, Icons.link_rounded, kLime)),
           ],
         ),
       );
@@ -779,8 +839,11 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
     }
 
     return GestureDetector(
-      onTap: () {
-        // Handle URL launch
+      onTap: () async {
+        final uri = Uri.parse(url.startsWith('http') ? url : 'https://$url');
+        if (await canLaunchUrl(uri)) {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        }
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
@@ -810,16 +873,24 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: Colors.white)),
-                  Text(url,
-                      style: GoogleFonts.inter(
-                          fontSize: 12, color: Colors.white54),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis),
+                  Text(
+                    () {
+                      String display = url;
+                      if (display.endsWith('/'))
+                        display = display.substring(0, display.length - 1);
+                      display = display.split('/').last;
+                      return display;
+                    }(),
+                    style:
+                        GoogleFonts.inter(fontSize: 12, color: Colors.white54),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ],
               ),
             ),
             const Icon(Icons.arrow_outward_rounded,
-                color: Colors.white54, size: 18),
+                size: 16, color: Colors.white24),
           ],
         ),
       ),

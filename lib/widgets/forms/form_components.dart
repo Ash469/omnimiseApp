@@ -173,6 +173,7 @@ class AuroraTextField extends StatelessWidget {
   final TextEditingController controller;
   final IconData icon;
   final int maxLines;
+  final int? maxLength;
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
 
@@ -183,6 +184,7 @@ class AuroraTextField extends StatelessWidget {
     required this.controller,
     required this.icon,
     this.maxLines = 1,
+    this.maxLength,
     this.keyboardType,
     this.validator,
   });
@@ -195,6 +197,7 @@ class AuroraTextField extends StatelessWidget {
       controller: controller,
       icon: icon,
       maxLines: maxLines,
+      maxLength: maxLength,
       keyboardType: keyboardType,
       validator: validator,
     );

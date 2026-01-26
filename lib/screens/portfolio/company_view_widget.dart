@@ -464,7 +464,12 @@ class _CompanyViewState extends State<CompanyView> {
     final hasLinks = (links.github?.isNotEmpty ?? false) ||
         (links.linkedin?.isNotEmpty ?? false) ||
         (links.twitter?.isNotEmpty ?? false) ||
-        (links.website?.isNotEmpty ?? false);
+        (links.website?.isNotEmpty ?? false) ||
+        (links.dribbble?.isNotEmpty ?? false) ||
+        (links.leetcode?.isNotEmpty ?? false) ||
+        (links.codeforces?.isNotEmpty ?? false) ||
+        (links.hackerrank?.isNotEmpty ?? false) ||
+        (user.customLinks != null && user.customLinks!.isNotEmpty);
 
     if (!hasLinks) return const SizedBox.shrink();
 
@@ -487,17 +492,65 @@ class _CompanyViewState extends State<CompanyView> {
             spacing: 24,
             runSpacing: 16,
             children: [
-              if (links.github?.isNotEmpty ?? false)
-                _buildMinimalIntegrationItem(
-                    FontAwesomeIcons.github, links.github!),
-              if (links.linkedin?.isNotEmpty ?? false)
-                _buildMinimalIntegrationItem(
-                    FontAwesomeIcons.linkedin, links.linkedin!),
-              if (links.twitter?.isNotEmpty ?? false)
-                _buildMinimalIntegrationItem(
-                    FontAwesomeIcons.xTwitter, links.twitter!),
-              if (links.website?.isNotEmpty ?? false)
-                _buildMinimalIntegrationItem(Icons.language, links.website!),
+              ...[
+                'github',
+                'linkedin',
+                'twitter',
+                'website',
+                'dribbble',
+                'leetcode',
+                'codeforces',
+                'hackerrank'
+              ].map((platform) {
+                final url = links.getFullUrl(platform);
+                final display = links.getDisplayHandle(platform);
+                if (url == null || display == null)
+                  return const SizedBox.shrink();
+
+                IconData icon;
+                switch (platform) {
+                  case 'github':
+                    icon = FontAwesomeIcons.github;
+                    break;
+                  case 'linkedin':
+                    icon = FontAwesomeIcons.linkedinIn;
+                    break;
+                  case 'twitter':
+                    icon = FontAwesomeIcons.xTwitter;
+                    break;
+                  case 'website':
+                    icon = Icons.language;
+                    break;
+                  case 'dribbble':
+                    icon = FontAwesomeIcons.dribbble;
+                    break;
+                  case 'leetcode':
+                    icon = Icons.terminal_rounded;
+                    break;
+                  case 'codeforces':
+                    icon = Icons.bar_chart_rounded;
+                    break;
+                  case 'hackerrank':
+                    icon = FontAwesomeIcons.hackerrank;
+                    break;
+                  default:
+                    icon = Icons.link_rounded;
+                }
+
+                return _buildMinimalIntegrationItem(icon, url, display);
+              }),
+              if (user.customLinks != null)
+                ...user.customLinks!.map((cl) {
+                  String url = cl.url;
+                  // Simplified display for custom link
+                  String display = url;
+                  if (display.endsWith('/'))
+                    display = display.substring(0, display.length - 1);
+                  display = display.split('/').last;
+
+                  return _buildMinimalIntegrationItem(
+                      Icons.link_rounded, url, display);
+                }),
             ],
           ),
           const SizedBox(height: 24),
@@ -506,22 +559,8 @@ class _CompanyViewState extends State<CompanyView> {
     );
   }
 
-  Widget _buildMinimalIntegrationItem(IconData icon, String url) {
-    // Extract handle/ID if possible, otherwise use a placeholder or truncated URL
-    // Simple extraction logic for demo
-    String display = "View"; // Default
-    if (url.contains("github.com/"))
-      display = url.split("github.com/").last;
-    else if (url.contains("linkedin.com/in/"))
-      display = url.split("linkedin.com/in/").last;
-    else if (url.contains("twitter.com/"))
-      display = "@${url.split("twitter.com/").last}";
-    else if (url.contains("x.com/")) display = "@${url.split("x.com/").last}";
-
-    // Clean up slash if exists at end
-    if (display.endsWith("/"))
-      display = display.substring(0, display.length - 1);
-
+  Widget _buildMinimalIntegrationItem(
+      IconData icon, String url, String display) {
     return InkWell(
       onTap: () => _launchUrl(url),
       borderRadius: BorderRadius.circular(8),
@@ -529,24 +568,29 @@ class _CompanyViewState extends State<CompanyView> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.05),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withOpacity(0.05)),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white.withOpacity(0.1)),
             ),
-            child: Icon(icon, size: 20, color: Colors.white70),
+            child: Icon(icon, size: 22, color: Colors.white),
           ),
           const SizedBox(height: 8),
-          Text(
-            display,
-            style: GoogleFonts.inter(
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
-              color: Colors.white38,
+          SizedBox(
+            width: 60,
+            child: Text(
+              display,
+              style: GoogleFonts.inter(
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                color: Colors.white70,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

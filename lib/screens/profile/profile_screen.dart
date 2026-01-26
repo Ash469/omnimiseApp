@@ -317,17 +317,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         runSpacing: 16,
                         children: integrations.map((integration) {
                           String? displayId;
-                          // Extract display ID from syncData if available
+                          // Extract display ID from syncData or socialLinks
                           if (integration.syncData != null) {
                             displayId = integration.syncData!['username'] ??
                                 integration.syncData!['login'] ??
                                 integration.syncData!['handle'];
                           }
 
+                          final providerId = integration.id.toLowerCase();
+                          String? manualHandle;
+                          if (user.socialLinks != null) {
+                            final linksMap = user.socialLinks!.toJson();
+                            manualHandle = linksMap[providerId] as String?;
+                          }
+
+                          if (displayId == null || displayId.isEmpty) {
+                            displayId =
+                                user.socialLinks?.getDisplayHandle(providerId);
+                          }
+
                           return IntegrationIcon(
                             name: integration.name,
                             isLive: integration.status ==
-                                IntegrationStatus.connected,
+                                    IntegrationStatus.connected ||
+                                (manualHandle != null &&
+                                    manualHandle.isNotEmpty),
                             displayId: displayId,
                           );
                         }).toList(),

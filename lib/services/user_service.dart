@@ -71,9 +71,15 @@ class UserService {
 
         return (list as List).map((json) {
           // Extract the nested followerId object
-          final userData = json is Map ? (json['followerId'] ?? json) : json;
-          print('Follower User Data: $userData');
-          return UserModel.fromJson(userData as Map<String, dynamic>);
+          if (json is Map) {
+            final userData =
+                Map<String, dynamic>.from(json['followerId'] ?? json);
+            if (json.containsKey('onModel')) {
+              userData['onModel'] = json['onModel'];
+            }
+            return UserModel.fromJson(userData);
+          }
+          return UserModel.fromJson(json as Map<String, dynamic>);
         }).toList();
       }
       return [];
@@ -94,9 +100,15 @@ class UserService {
 
         return (list as List).map((json) {
           // Extract the nested followingId object
-          final userData = json is Map ? (json['followingId'] ?? json) : json;
-          print('Following User Data: $userData');
-          return UserModel.fromJson(userData as Map<String, dynamic>);
+          if (json is Map) {
+            final userData =
+                Map<String, dynamic>.from(json['followingId'] ?? json);
+            if (json.containsKey('onModel')) {
+              userData['onModel'] = json['onModel'];
+            }
+            return UserModel.fromJson(userData);
+          }
+          return UserModel.fromJson(json as Map<String, dynamic>);
         }).toList();
       }
       return [];

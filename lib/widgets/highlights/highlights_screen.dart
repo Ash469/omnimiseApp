@@ -198,10 +198,23 @@ class _HighlightsScreenState extends State<HighlightsScreen>
             children: [
               CircleAvatar(
                 radius: 18,
-                backgroundImage: widget.userAvatar != null
-                    ? NetworkImage(widget.userAvatar!)
-                    : const NetworkImage('https://i.pravatar.cc/100?img=5'),
+                backgroundImage:
+                    (widget.userAvatar != null && widget.userAvatar!.isNotEmpty)
+                        ? NetworkImage(widget.userAvatar!)
+                        : null,
                 backgroundColor: AppColors.primary.withOpacity(0.1),
+                child: (widget.userAvatar == null || widget.userAvatar!.isEmpty)
+                    ? Text(
+                        widget.userName.isNotEmpty
+                            ? widget.userName[0].toUpperCase()
+                            : '?',
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      )
+                    : null,
               ),
               const SizedBox(width: 10),
               Expanded(

@@ -12,14 +12,21 @@ final currentUserProvider = Provider<UserModel?>((ref) {
   return ref.watch(authProvider);
 });
 
+final appInitializedProvider = FutureProvider<void>((ref) async {
+  await ref.read(authProvider.notifier).init();
+});
+
 class AuthNotifier extends StateNotifier<UserModel?> {
   final ApiService _api = ApiService();
   final FirebaseAuthService _firebaseAuth = FirebaseAuthService();
   bool _isSigningUp = false;
 
   AuthNotifier() : super(null) {
-    _checkAuth();
     _listenToAuthChanges();
+  }
+
+  Future<void> init() async {
+    await _checkAuth();
   }
 
   void _listenToAuthChanges() {
@@ -132,10 +139,10 @@ class AuthNotifier extends StateNotifier<UserModel?> {
   Future<void> signOut() async {
     try {
       await _firebaseAuth.signOut();
-      await _api.logout(); 
+      await _api.logout();
       state = null;
     } catch (e) {
-      state = null; 
+      state = null;
     }
   }
 }

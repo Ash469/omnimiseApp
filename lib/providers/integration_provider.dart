@@ -36,6 +36,27 @@ class IntegrationListNotifier extends StateNotifier<List<IntegrationModel>> {
             icon: 'assets/icons/dribbble.png',
             status: IntegrationStatus.disconnected,
           ),
+          IntegrationModel(
+            id: 'leetcode',
+            name: 'LeetCode',
+            description: 'Problems, Contest Rating',
+            icon: 'assets/icons/leetcode.png',
+            status: IntegrationStatus.disconnected,
+          ),
+          IntegrationModel(
+            id: 'codeforces',
+            name: 'Codeforces',
+            description: 'Contest Rating',
+            icon: 'assets/icons/codeforces.png',
+            status: IntegrationStatus.disconnected,
+          ),
+          IntegrationModel(
+            id: 'hackerrank',
+            name: 'HackerRank',
+            description: 'Certifications',
+            icon: 'assets/icons/hackerrank.png',
+            status: IntegrationStatus.disconnected,
+          ),
         ]);
 
   Future<void> connectIntegration(String id) async {

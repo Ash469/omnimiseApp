@@ -179,23 +179,40 @@ class _PublicProfileViewScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               GestureDetector(
-                onTap: () => _showFullScreenImage(
-                    context, 'https://i.pravatar.cc/300?img=5'),
+                onTap: () =>
+                    _showFullScreenImage(context, user.avatarUrl ?? ''),
                 child: Container(
                   width: 80,
                   height: 80,
                   padding: const EdgeInsets.all(2.5), // border thickness
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(
+                    gradient: const LinearGradient(
                       colors: [AppColors.primary, AppColors.accent],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    image: const DecorationImage(
-                        image: NetworkImage('https://i.pravatar.cc/300?img=5'),
-                        fit: BoxFit.cover),
+                    image:
+                        (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
+                            ? DecorationImage(
+                                image: NetworkImage(user.avatarUrl!),
+                                fit: BoxFit.cover)
+                            : null,
                   ),
+                  child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
+                      ? Center(
+                          child: Text(
+                            user.name.isNotEmpty
+                                ? user.name[0].toUpperCase()
+                                : '?',
+                            style: GoogleFonts.inter(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        )
+                      : null,
                 ),
               ),
               const SizedBox(width: 16),

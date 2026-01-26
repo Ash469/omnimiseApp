@@ -23,7 +23,7 @@ class PostService {
       );
       return PostModel.fromJson(response.data);
     } catch (e) {
-      print('Error creating post: $e');
+      // print('Error creating post: $e');
       rethrow;
     }
   }
@@ -39,7 +39,7 @@ class PostService {
       }
       return [];
     } catch (e) {
-      print('Error fetching global feed: $e');
+      // print('Error fetching global feed: $e');
       return [];
     }
   }
@@ -55,7 +55,7 @@ class PostService {
       }
       return [];
     } catch (e) {
-      print('Error fetching user posts: $e');
+      // print('Error fetching user posts: $e');
       return [];
     }
   }
@@ -71,7 +71,7 @@ class PostService {
       }
       return [];
     } catch (e) {
-      print('Error fetching organization posts: $e');
+      // print('Error fetching organization posts: $e');
       return [];
     }
   }
@@ -91,7 +91,7 @@ class PostService {
       }
       return [];
     } catch (e) {
-      print('Error fetching portfolio posts: $e');
+      // print('Error fetching portfolio posts: $e');
       return [];
     }
   }
@@ -100,7 +100,7 @@ class PostService {
     try {
       await _dio.post('/posts/$postId/like');
     } catch (e) {
-      print('Error liking post: $e');
+      // print('Error liking post: $e');
       rethrow;
     }
   }

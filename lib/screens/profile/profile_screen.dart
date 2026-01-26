@@ -24,6 +24,7 @@ import '../../widgets/forms/add_experience_screen.dart';
 import '../../widgets/forms/add_project_screen.dart';
 import '../../widgets/forms/form_components.dart';
 import '../../widgets/common/item_detail_dialog.dart';
+import '../../widgets/portfolio_skeleton.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -104,6 +105,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           );
         }
       }
+    }
+
+    if (portfolios.isEmpty) {
+      return Scaffold(
+        backgroundColor: kMidnight,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              child: Column(
+                children: [
+                  ProfileHeader(user: user),
+                  const SizedBox(height: 32),
+                  PortfolioSkeleton(
+                    centerWidget: _buildAddButton(
+                      context,
+                      label: 'Create Your First Role',
+                      color: kLime,
+                      onTap: () => _showAddPortfolioDialog(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
     }
 
     return SafeArea(
@@ -317,17 +345,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         runSpacing: 16,
                         children: integrations.map((integration) {
                           String? displayId;
-                          // Extract display ID from syncData if available
+                          // Extract display ID from syncData or socialLinks
                           if (integration.syncData != null) {
                             displayId = integration.syncData!['username'] ??
                                 integration.syncData!['login'] ??
                                 integration.syncData!['handle'];
                           }
 
+                          final providerId = integration.id.toLowerCase();
+                          String? manualHandle;
+                          if (user.socialLinks != null) {
+                            final linksMap = user.socialLinks!.toJson();
+                            manualHandle = linksMap[providerId] as String?;
+                          }
+
+                          if (displayId == null || displayId.isEmpty) {
+                            displayId =
+                                user.socialLinks?.getDisplayHandle(providerId);
+                          }
+
                           return IntegrationIcon(
                             name: integration.name,
                             isLive: integration.status ==
-                                IntegrationStatus.connected,
+                                    IntegrationStatus.connected ||
+                                (manualHandle != null &&
+                                    manualHandle.isNotEmpty),
                             displayId: displayId,
                           );
                         }).toList(),
@@ -536,14 +578,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             maxLines: 3,
             icon: Icons.notes_rounded,
           ),
-          if (isEditing) ...[
-            const SizedBox(height: 30),
-            AuroraCheckbox(
-              value: makeDefault,
-              label: 'Set as Default Portfolio',
-              onChanged: isDefault ? (val) {} : (val) => makeDefault = val!,
-            ),
-          ],
         ],
       ),
     );

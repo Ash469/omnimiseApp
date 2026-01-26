@@ -48,9 +48,6 @@ class ProfileHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Using Container instead of GlassCard for exact color control as requested
-    // "same color as background but with different color opacity"
-    // Background is #0A0F1C so we use white with very low opacity
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -78,8 +75,7 @@ class ProfileHeader extends ConsumerWidget {
               child: Stack(
                 children: [
                   GenZAvatar(
-                    imageUrl:
-                        user.avatarUrl ?? 'https://i.pravatar.cc/50?img=5',
+                    imageUrl: user.avatarUrl,
                     initials: user.name.substring(0, 1).toUpperCase(),
                     size: 64,
                     showBorder: false,
@@ -119,19 +115,6 @@ class ProfileHeader extends ConsumerWidget {
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.verified,
-                        color: Colors.white70,
-                        size: 14,
                       ),
                     ),
                   ],

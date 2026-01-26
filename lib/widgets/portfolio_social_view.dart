@@ -8,6 +8,8 @@ import '../models/project_model.dart';
 import '../models/post_model.dart';
 import '../providers/posts_provider.dart';
 import '../utils/colors.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class PortfolioSocialView extends ConsumerStatefulWidget {
   final UserModel user;
@@ -80,16 +82,29 @@ class _PortfolioSocialViewState extends ConsumerState<PortfolioSocialView> {
                 child: Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    image: DecorationImage(
-                      image: NetworkImage(
-                        (widget.user.avatarUrl != null &&
-                                widget.user.avatarUrl!.isNotEmpty)
-                            ? widget.user.avatarUrl!
-                            : 'https://i.pravatar.cc/300?img=5',
-                      ),
-                      fit: BoxFit.cover,
-                    ),
+                    image: (widget.user.avatarUrl != null &&
+                            widget.user.avatarUrl!.isNotEmpty)
+                        ? DecorationImage(
+                            image: NetworkImage(widget.user.avatarUrl!),
+                            fit: BoxFit.cover,
+                          )
+                        : null,
                   ),
+                  child: (widget.user.avatarUrl == null ||
+                          widget.user.avatarUrl!.isEmpty)
+                      ? Center(
+                          child: Text(
+                            widget.user.name.isNotEmpty
+                                ? widget.user.name[0].toUpperCase()
+                                : '?',
+                            style: GoogleFonts.merriweather(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                            ),
+                          ),
+                        )
+                      : null,
                 ),
               ),
               const SizedBox(width: 20),
@@ -150,6 +165,126 @@ class _PortfolioSocialViewState extends ConsumerState<PortfolioSocialView> {
               ),
             ),
           ],
+          _buildSocialLinksHeader(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSocialLinksHeader() {
+    final links = widget.user.socialLinks;
+    final customLinks = widget.user.customLinks;
+    if (links == null && (customLinks == null || customLinks.isEmpty)) {
+      return const SizedBox.shrink();
+    }
+
+    final List<Widget> socialIcons = [];
+    final platforms = [
+      'github',
+      'linkedin',
+      'twitter',
+      'website',
+      'dribbble',
+      'leetcode',
+      'codeforces',
+      'hackerrank'
+    ];
+
+    for (final platform in platforms) {
+      final url = links?.getFullUrl(platform);
+      if (url != null) {
+        IconData icon;
+        switch (platform) {
+          case 'github':
+            icon = FontAwesomeIcons.github;
+            break;
+          case 'linkedin':
+            icon = FontAwesomeIcons.linkedinIn;
+            break;
+          case 'twitter':
+            icon = FontAwesomeIcons.xTwitter;
+            break;
+          case 'website':
+            icon = Icons.language;
+            break;
+          case 'dribbble':
+            icon = FontAwesomeIcons.dribbble;
+            break;
+          case 'leetcode':
+            icon = Icons.terminal_rounded;
+            break;
+          case 'codeforces':
+            icon = Icons.bar_chart_rounded;
+            break;
+          case 'hackerrank':
+            icon = FontAwesomeIcons.hackerrank;
+            break;
+          default:
+            icon = Icons.link_rounded;
+        }
+        socialIcons.add(_buildCircularSocialIcon(icon, url));
+      }
+    }
+
+    if (customLinks != null) {
+      for (var link in customLinks) {
+        socialIcons.add(_buildCircularSocialIcon(Icons.link_rounded, link.url));
+      }
+    }
+
+    if (socialIcons.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        children: socialIcons,
+      ),
+    );
+  }
+
+  Widget _buildCircularSocialIcon(IconData icon, String url) {
+    // Extract handle for display
+    String display = url;
+    if (display.endsWith('/'))
+      display = display.substring(0, display.length - 1);
+    display = display.split('/').last;
+    if (display.length > 15) display = "${display.substring(0, 12)}...";
+
+    return GestureDetector(
+      onTap: () async {
+        final uri = Uri.parse(url.startsWith('http') ? url : 'https://$url');
+        if (await canLaunchUrl(uri)) {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        }
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.05),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+            ),
+            child: Icon(
+              icon,
+              color: Colors.white.withValues(alpha: 0.8),
+              size: 18,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            display,
+            style: GoogleFonts.inter(
+              fontSize: 9,
+              color: Colors.white.withValues(alpha: 0.5),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ),
     );

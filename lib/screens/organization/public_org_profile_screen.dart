@@ -103,11 +103,11 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                     color: Colors.black.withOpacity(0.3),
                     shape: BoxShape.circle,
                   ),
-                  child: IconButton(
-                    icon: const Icon(Icons.share_outlined,
-                        color: Colors.white, size: 20),
-                    onPressed: () {},
-                  ),
+                  // child: IconButton(
+                  //   icon: const Icon(Icons.share_outlined,
+                  //       color: Colors.white, size: 20),
+                  //   onPressed: () {},
+                  // ),
                 ),
               ],
               flexibleSpace: FlexibleSpaceBar(
@@ -370,29 +370,29 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
           child: Center(
             child: isLoading
                 ? const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            )
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
                 : Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, color: Colors.white, size: 20), // ✅ white
-                const SizedBox(width: 10),
-                Text(
-                  label,
-                  style: GoogleFonts.inter(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white, // ✅ white text
-                    letterSpacing: 1,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, color: Colors.white, size: 20), // ✅ white
+                      const SizedBox(width: 10),
+                      Text(
+                        label,
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white, // ✅ white text
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
           ),
         ),
       ),
@@ -496,7 +496,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                             ),
                             const SizedBox(width: 12),
                             Text(
-                              'Share an update for ${org.name}...',
+                              'Share an update for ${org.name}',
                               style: GoogleFonts.inter(
                                 fontSize: 14,
                                 color: Colors.white.withOpacity(0.4),
@@ -868,21 +868,21 @@ class _PublicPostCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                _buildPostAction(
-                    Icons.favorite_border_rounded, '${post.likes}'),
-                const SizedBox(width: 24),
-                _buildPostAction(
-                    Icons.chat_bubble_outline_rounded, '${post.comments}'),
-                const Spacer(),
-                Icon(Icons.bookmark_border_rounded,
-                    color: Colors.white.withOpacity(0.3)),
-              ],
-            ),
-          ),
+          // Padding(
+          //   padding: const EdgeInsets.all(16),
+          //   child: Row(
+          //     children: [
+          //       _buildPostAction(
+          //           Icons.favorite_border_rounded, '${post.likes}'),
+          //       const SizedBox(width: 24),
+          //       _buildPostAction(
+          //           Icons.chat_bubble_outline_rounded, '${post.comments}'),
+          //       const Spacer(),
+          //       Icon(Icons.bookmark_border_rounded,
+          //           color: Colors.white.withOpacity(0.3)),
+          //     ],
+          //   ),
+          // ),
         ],
       ),
     );

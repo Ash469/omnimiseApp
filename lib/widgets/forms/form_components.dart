@@ -173,6 +173,7 @@ class AuroraTextField extends StatelessWidget {
   final TextEditingController controller;
   final IconData icon;
   final int maxLines;
+  final int? maxLength;
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
 
@@ -183,6 +184,7 @@ class AuroraTextField extends StatelessWidget {
     required this.controller,
     required this.icon,
     this.maxLines = 1,
+    this.maxLength,
     this.keyboardType,
     this.validator,
   });
@@ -195,6 +197,7 @@ class AuroraTextField extends StatelessWidget {
       controller: controller,
       icon: icon,
       maxLines: maxLines,
+      maxLength: maxLength,
       keyboardType: keyboardType,
       validator: validator,
     );
@@ -440,7 +443,7 @@ class _AuroraVerificationWidgetState extends State<AuroraVerificationWidget> {
           ),
           child: Row(
             children: [
-              _buildTab(0, 'TruePortMe'),
+              _buildTab(0, 'Omnimise'),
               _buildTab(1, 'Via Email'),
             ],
           ),
@@ -448,7 +451,7 @@ class _AuroraVerificationWidgetState extends State<AuroraVerificationWidget> {
         const SizedBox(height: 20),
         widget.selectedTab == 0
             ? VerificationSection(
-                type: VerificationType.truePortMe,
+                type: VerificationType.OmnimiseUser,
                 onUserSelected: widget.onUserSelected,
               )
             : VerificationSection(

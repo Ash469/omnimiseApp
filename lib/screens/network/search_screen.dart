@@ -247,9 +247,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final id = (result['_id'] ?? result['id']).toString();
     final username = (result['username'] ?? '').toString();
 
-    final image = (imageUrl != null && imageUrl.isNotEmpty)
-        ? imageUrl
-        : 'https://i.pravatar.cc/100?img=${(id.hashCode).abs() % 70}';
+    final image = (imageUrl != null && imageUrl.isNotEmpty) ? imageUrl : null;
 
     return InkWell(
       onTap: () {
@@ -283,19 +281,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             CircleAvatar(
               radius: 24,
               backgroundColor: AppColors.accent.withOpacity(0.2),
-              backgroundImage:
-              (imageUrl != null && imageUrl.isNotEmpty)
+              backgroundImage: (imageUrl != null && imageUrl.isNotEmpty)
                   ? NetworkImage(imageUrl)
                   : null,
               child: (imageUrl == null || imageUrl.isEmpty)
                   ? Text(
-                name.isNotEmpty ? name[0].toUpperCase() : '?',
-                style: GoogleFonts.inter(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
-              )
+                      name.isNotEmpty ? name[0].toUpperCase() : '?',
+                      style: GoogleFonts.inter(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    )
                   : null,
             ),
 

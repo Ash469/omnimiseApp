@@ -9,6 +9,7 @@ import '../../utils/colors.dart';
 import '../../widgets/common/app_drawer.dart';
 import '../../widgets/common/custom_app_bar.dart';
 import '../portfolio/public_portfolio_screen.dart';
+import '../organization/public_org_profile_screen.dart';
 
 class NetworkScreen extends ConsumerStatefulWidget {
   const NetworkScreen({super.key});
@@ -134,9 +135,7 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
                 leading: Container(
                   padding: const EdgeInsets.all(2.5), // border thickness
                   decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.textPrimary
-                  ),
+                      shape: BoxShape.circle, color: AppColors.textPrimary),
                   child: CircleAvatar(
                     radius: 22,
                     backgroundColor: Colors.black, // inner background
@@ -180,13 +179,27 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
                 ),
 
                 onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          PublicPortfolioScreen(username: userItem.username),
-                    ),
-                  );
+                  if (userItem.type == 'organization') {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            PublicOrgProfileScreen(orgId: userItem.id),
+                      ),
+                    );
+                  } else {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => PublicPortfolioScreen(
+                          username: userItem.username.isNotEmpty
+                              ? userItem.username
+                              : userItem.id,
+                          initialIndex: 1,
+                        ),
+                      ),
+                    );
+                  }
                 },
               );
             },

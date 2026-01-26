@@ -39,7 +39,7 @@ class _UserSearchFieldState extends State<UserSearchField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('SEARCH USER (TruePortMe)', style: AppTextStyles.label),
+        Text('SEARCH USER (Omnnimise)', style: AppTextStyles.label),
         const SizedBox(height: 8),
         Autocomplete<UserModel>(
           displayStringForOption: (option) => option.name,
@@ -131,8 +131,6 @@ class _UserSearchFieldState extends State<UserSearchField> {
                               : null,
                         ),
                         title: Text(user.name, style: AppTextStyles.bodyMedium),
-                        subtitle:
-                            Text(user.email, style: AppTextStyles.caption),
                         onTap: () => onSelected(user),
                       );
                     },

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import '../utils/colors.dart';
 
 class PortfolioSkeleton extends StatefulWidget {
-  const PortfolioSkeleton({super.key});
+  final Widget? centerWidget;
+  const PortfolioSkeleton({super.key, this.centerWidget});
 
   @override
   State<PortfolioSkeleton> createState() => _PortfolioSkeletonState();
@@ -31,40 +32,43 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      physics: const NeverScrollableScrollPhysics(),
-      child: Column(
-        children: [
-          _buildProfileCardSkeleton(),
-          const SizedBox(height: 20),
-          _buildCategoryIconsSkeleton(),
-          const Divider(color: AppColors.divider, height: 32),
-          _buildTabSkeleton(),
-          const SizedBox(height: 20),
-          _buildItemCardSkeleton(),
-          _buildItemCardSkeleton(),
-          _buildItemCardSkeleton(),
-        ],
-      ),
+    const Color skeletonColor = Color(0xFF1E293B);
+
+    return Stack(
+      children: [
+        Column(
+          children: [
+            _buildProfileCardSkeleton(skeletonColor),
+            const SizedBox(height: 20),
+            _buildCategoryIconsSkeleton(skeletonColor),
+            const Divider(color: AppColors.divider, height: 32),
+            _buildTabSkeleton(skeletonColor),
+            const SizedBox(height: 20),
+            _buildItemCardSkeleton(skeletonColor),
+            _buildItemCardSkeleton(skeletonColor),
+            _buildItemCardSkeleton(skeletonColor),
+          ],
+        ),
+        if (widget.centerWidget != null)
+          Positioned.fill(
+            child: Center(
+              child: widget.centerWidget!,
+            ),
+          ),
+      ],
     );
   }
 
-  Widget _buildProfileCardSkeleton() {
+  Widget _buildProfileCardSkeleton(Color skeletonColor) {
     return FadeTransition(
       opacity: _animation,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Colors.white.withOpacity(0.03),
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            )
-          ],
+          border: Border.all(color: Colors.white.withOpacity(0.05)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,8 +76,8 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
             Container(
               width: 80,
               height: 80,
-              decoration: const BoxDecoration(
-                color: Color(0xFFE2E8F0),
+              decoration: BoxDecoration(
+                color: skeletonColor,
                 shape: BoxShape.circle,
               ),
             ),
@@ -86,7 +90,7 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
                     width: 150,
                     height: 20,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE2E8F0),
+                      color: skeletonColor,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -95,7 +99,7 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
                     width: 100,
                     height: 16,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE2E8F0),
+                      color: skeletonColor,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -104,7 +108,7 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
                     width: 120,
                     height: 14,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE2E8F0),
+                      color: skeletonColor,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -117,7 +121,7 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
     );
   }
 
-  Widget _buildCategoryIconsSkeleton() {
+  Widget _buildCategoryIconsSkeleton(Color skeletonColor) {
     return FadeTransition(
       opacity: _animation,
       child: Padding(
@@ -128,10 +132,10 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
             return Column(
               children: [
                 Container(
-                  width: 70,
-                  height: 70,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFE2E8F0),
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: skeletonColor,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -140,7 +144,7 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
                   width: 50,
                   height: 12,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2E8F0),
+                    color: skeletonColor,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -152,7 +156,7 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
     );
   }
 
-  Widget _buildTabSkeleton() {
+  Widget _buildTabSkeleton(Color skeletonColor) {
     return FadeTransition(
       opacity: _animation,
       child: Padding(
@@ -165,8 +169,8 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
                 Container(
                   width: 24,
                   height: 24,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFE2E8F0),
+                  decoration: BoxDecoration(
+                    color: skeletonColor,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -175,7 +179,7 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
                   width: 60,
                   height: 10,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2E8F0),
+                    color: skeletonColor,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -187,16 +191,16 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
     );
   }
 
-  Widget _buildItemCardSkeleton() {
+  Widget _buildItemCardSkeleton(Color skeletonColor) {
     return FadeTransition(
       opacity: _animation,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Colors.white.withOpacity(0.03),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: Colors.white.withOpacity(0.05)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,8 +210,8 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
                 Container(
                   width: 24,
                   height: 24,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFE2E8F0),
+                  decoration: BoxDecoration(
+                    color: skeletonColor,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -219,7 +223,7 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
                       width: 120,
                       height: 16,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE2E8F0),
+                        color: skeletonColor,
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -228,7 +232,7 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
                       width: 80,
                       height: 14,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE2E8F0),
+                        color: skeletonColor,
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -241,7 +245,7 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
               width: double.infinity,
               height: 12,
               decoration: BoxDecoration(
-                color: const Color(0xFFE2E8F0),
+                color: skeletonColor,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -250,7 +254,7 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
               width: 200,
               height: 12,
               decoration: BoxDecoration(
-                color: const Color(0xFFE2E8F0),
+                color: skeletonColor,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),

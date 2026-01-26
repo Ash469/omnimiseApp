@@ -16,7 +16,7 @@ class AppDrawer extends ConsumerWidget {
     final isDark = ref.watch(themeProvider);
     final currentIndex = ref.watch(navigationProvider);
 
-    final bgColor =  AppColors.darkBackground;
+    final bgColor = AppColors.darkBackground;
 
     return Drawer(
       backgroundColor: bgColor,
@@ -24,9 +24,7 @@ class AppDrawer extends ConsumerWidget {
         children: [
           Container(
             padding: EdgeInsets.zero,
-            decoration: BoxDecoration(
-              color: AppColors.glassDark
-            ),
+            decoration: BoxDecoration(color: AppColors.glassDark),
             child: SafeArea(
               bottom: false,
               child: Container(
@@ -146,12 +144,11 @@ class AppDrawer extends ConsumerWidget {
                   ref: ref,
                   icon: Icons.search_rounded,
                   title: 'Search',
-                  index: 1,
+                  index: 10,
                   currentIndex: currentIndex,
                   color: Colors.white70,
                   screen: AppRouter.searchScreen,
                 ),
-
                 _buildDrawerItem(
                   context,
                   ref: ref,
@@ -166,7 +163,7 @@ class AppDrawer extends ConsumerWidget {
                   ref: ref,
                   icon: Icons.verified_user_outlined,
                   title: 'Verification',
-                  index: 3,
+                  index: 1,
                   currentIndex: currentIndex,
                   isDark: isDark,
                 ),
@@ -175,18 +172,17 @@ class AppDrawer extends ConsumerWidget {
                   ref: ref,
                   icon: Icons.people_alt_rounded,
                   title: 'My Network',
-                  index: 4,
+                  index: 11,
                   currentIndex: currentIndex,
                   color: Colors.white70,
                   screen: AppRouter.networkScreen,
                 ),
-
                 _buildDrawerItem(
                   context,
                   ref: ref,
                   icon: Icons.movie_edit,
                   title: 'Edit Profile',
-                  index: 5,
+                  index: 3,
                   currentIndex: currentIndex,
                   isDark: isDark,
                 ),
@@ -195,18 +191,17 @@ class AppDrawer extends ConsumerWidget {
                   ref: ref,
                   icon: Icons.business_rounded,
                   title: 'My Pages',
-                  index: 6,
+                  index: 12,
                   currentIndex: currentIndex,
                   color: Colors.white70,
                   screen: AppRouter.organizationScreen,
                 ),
-
                 _buildActionItem(
                   context,
                   ref: ref,
                   icon: Icons.add_business_rounded,
                   title: 'Create a Page',
-                  index: 7,
+                  index: 13,
                   color: Colors.white70,
                   currentIndex: currentIndex,
                   screen: AppRouter.createPageScreen,
@@ -217,8 +212,10 @@ class AppDrawer extends ConsumerWidget {
                 ),
                 ListTile(
                   onTap: () => ref.read(authProvider.notifier).signOut(),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 5),
-                  leading: const Icon(Icons.logout_rounded, color: Colors.redAccent),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 5),
+                  leading:
+                      const Icon(Icons.logout_rounded, color: Colors.redAccent),
                   title: Text(
                     'Logout',
                     style: GoogleFonts.inter(
@@ -302,9 +299,7 @@ class AppDrawer extends ConsumerWidget {
         style: GoogleFonts.inter(
           fontSize: 15,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-          color: isSelected
-              ? AppColors.accent
-              : AppColors.textPrimary,
+          color: isSelected ? AppColors.accent : AppColors.textPrimary,
         ),
       ),
       trailing: isSelected
@@ -320,17 +315,16 @@ class AppDrawer extends ConsumerWidget {
     );
   }
 
-
   Widget _buildActionItem(
-      BuildContext context, {
-        required WidgetRef ref,
-        required IconData icon,
-        required String title,
-        required Color color,
-        required int index,
-        required int currentIndex,
-        required Widget screen,
-      }) {
+    BuildContext context, {
+    required WidgetRef ref,
+    required IconData icon,
+    required String title,
+    required Color color,
+    required int index,
+    required int currentIndex,
+    required Widget screen,
+  }) {
     final isSelected = index == currentIndex;
 
     return ListTile(
@@ -349,26 +343,21 @@ class AppDrawer extends ConsumerWidget {
         style: GoogleFonts.inter(
           fontSize: 15,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-          color: isSelected
-              ? AppColors.accent
-              : AppColors.textPrimary,
+          color: isSelected ? AppColors.accent : AppColors.textPrimary,
         ),
       ),
       trailing: isSelected
           ? Container(
-        width: 5,
-        height: 20,
-        decoration: BoxDecoration(
-          color: AppColors.accent,
-          borderRadius: BorderRadius.circular(5),
-        ),
-      )
+              width: 5,
+              height: 20,
+              decoration: BoxDecoration(
+                color: AppColors.accent,
+                borderRadius: BorderRadius.circular(5),
+              ),
+            )
           : null,
     );
   }
-
-
-
 
 // Widget _buildActionItem({
   //   required IconData icon,

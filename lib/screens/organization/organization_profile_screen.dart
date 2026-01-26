@@ -42,7 +42,7 @@ class _OrganizationProfileScreenState
       return orgAsync.when(
         data: (org) => _buildProfile(org),
         loading: () =>
-        const Scaffold(body: Center(child: CircularProgressIndicator())),
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
         error: (err, stack) =>
             Scaffold(body: Center(child: Text('Error: $err'))),
       );
@@ -150,16 +150,15 @@ class _OrganizationProfileScreenState
             decoration: BoxDecoration(
               color: AppColors.background,
               borderRadius: BorderRadius.circular(12),
-              border:
-              Border.all(color: AppColors.divider.withOpacity(0.5)),
+              border: Border.all(color: AppColors.divider.withOpacity(0.5)),
             ),
             child: org.logo != null && org.logo!.isNotEmpty
                 ? ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(org.logo!, fit: BoxFit.cover),
-            )
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(org.logo!, fit: BoxFit.cover),
+                  )
                 : const Icon(Icons.business,
-                color: AppColors.textPrimary, size: 28),
+                    color: AppColors.textPrimary, size: 28),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -183,7 +182,7 @@ class _OrganizationProfileScreenState
                 const SizedBox(height: 6),
                 Container(
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
                     color: const Color(0xFF1E293B),
                     borderRadius: BorderRadius.circular(20),
@@ -302,11 +301,12 @@ class _OrganizationProfileScreenState
 
   Widget _buildMembersTab(String orgId) {
     final membersAsync = ref.watch(organizationMembersProvider(orgId));
+    final currentUserRole = ref.watch(userRoleInOrgProvider(orgId));
 
     return membersAsync.when(
       data: (members) {
         final superAdmins =
-        members.where((m) => m.role == 'super_admin').toList();
+            members.where((m) => m.role == 'super_admin').toList();
         final admins = members.where((m) => m.role == 'admin').toList();
         final verifiers = members.where((m) => m.role == 'verifier').toList();
 
@@ -377,32 +377,35 @@ class _OrganizationProfileScreenState
                             ],
                           ),
                         ),
-                        Positioned(
-                          top: 0,
-                          right: 0,
-                          child: GestureDetector(
-                            onTap: () => _showRemoveAdminDialog(
-                              context,
-                              member.id,
-                              orgId,
-                              user.name,
-                                  () => ref.invalidate(
-                                  organizationMembersProvider(orgId)),
-                            ),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.red.withOpacity(0.8),
-                                shape: BoxShape.circle,
+                        if (currentUserRole == 'super_admin' ||
+                            (member.role != 'super_admin' &&
+                                member.role != 'admin'))
+                          Positioned(
+                            top: 0,
+                            right: 0,
+                            child: GestureDetector(
+                              onTap: () => _showRemoveAdminDialog(
+                                context,
+                                member.id,
+                                orgId,
+                                user.name,
+                                () => ref.invalidate(
+                                    organizationMembersProvider(orgId)),
                               ),
-                              padding: const EdgeInsets.all(2),
-                              child: const Icon(
-                                Icons.close,
-                                size: 16,
-                                color: Colors.white,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.red.withOpacity(0.8),
+                                  shape: BoxShape.circle,
+                                ),
+                                padding: const EdgeInsets.all(2),
+                                child: const Icon(
+                                  Icons.close,
+                                  size: 16,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),
-                        ),
                       ],
                     );
                   },
@@ -461,12 +464,12 @@ class _OrganizationProfileScreenState
   }
 
   Future<void> _showRemoveAdminDialog(
-      BuildContext context,
-      String memberId,
-      String orgId,
-      String userName,
-      VoidCallback onRemoved,
-      ) async {
+    BuildContext context,
+    String memberId,
+    String orgId,
+    String userName,
+    VoidCallback onRemoved,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -765,13 +768,13 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
             ),
             child: _isLoading
                 ? const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                color: Colors.white,
-                strokeWidth: 2,
-              ),
-            )
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
                 : Text('Save Changes', style: AppTextStyles.button),
           ),
         ),
@@ -854,7 +857,7 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(
                 color:
-                errorText != null ? AppColors.error : AppColors.textPrimary,
+                    errorText != null ? AppColors.error : AppColors.textPrimary,
                 width: 2,
               ),
             ),

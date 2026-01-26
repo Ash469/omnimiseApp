@@ -85,10 +85,13 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
     setState(() => _isLoading = true);
 
     try {
-      // First, upload the document
-      final mediaUrl = await UploadService().uploadFile(_selectedDocument!);
-      if (mediaUrl.isEmpty) {
-        throw Exception('Failed to upload document');
+      // First, upload the document (if selected)
+      String? mediaUrl;
+      if (_selectedDocument != null) {
+        mediaUrl = await UploadService().uploadFile(_selectedDocument!);
+        if (mediaUrl.isEmpty) {
+          throw Exception('Failed to upload document');
+        }
       }
 
       final education = EducationModel(
@@ -110,7 +113,7 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
         description: _descriptionController.text.isNotEmpty
             ? _descriptionController.text
             : null,
-        media: [mediaUrl],
+        media: mediaUrl != null ? [mediaUrl] : [],
         logo: mediaUrl,
         skills: [],
         createdAt: DateTime.now(),

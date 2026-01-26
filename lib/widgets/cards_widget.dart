@@ -132,15 +132,15 @@ class _ShimmerCardState extends State<ShimmerCard>
               end: Alignment(1.0 - _controller.value * 2, 0),
               colors: widget.isDark
                   ? [
-                AppColors.darkCard,
-                AppColors.darkCard.withOpacity(0.5),
-                AppColors.darkCard,
-              ]
+                      AppColors.darkCard,
+                      AppColors.darkCard.withOpacity(0.5),
+                      AppColors.darkCard,
+                    ]
                   : [
-                AppColors.lightCard,
-                AppColors.lightCard.withOpacity(0.5),
-                AppColors.lightCard,
-              ],
+                      AppColors.lightCard,
+                      AppColors.lightCard.withOpacity(0.5),
+                      AppColors.lightCard,
+                    ],
             ),
             borderRadius: BorderRadius.circular(20),
           ),
@@ -303,16 +303,16 @@ class GenZAvatar extends StatelessWidget {
             shape: BoxShape.circle,
             gradient: imageUrl == null
                 ? LinearGradient(
-              colors: AppColors.primaryGradient,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            )
+                    colors: AppColors.primaryGradient,
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
                 : null,
             border: showBorder
                 ? Border.all(
-              color: AppColors.lightAccent,
-              width: 3,
-            )
+                    color: AppColors.lightAccent,
+                    width: 3,
+                  )
                 : null,
             boxShadow: [
               BoxShadow(
@@ -322,23 +322,33 @@ class GenZAvatar extends StatelessWidget {
               ),
             ],
           ),
-          child: imageUrl != null
+          child: (imageUrl != null && imageUrl!.isNotEmpty)
               ? ClipOval(
-            child: Image.network(
-              imageUrl!,
-              fit: BoxFit.cover,
-            ),
-          )
+                  child: Image.network(
+                    imageUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Center(
+                      child: Text(
+                        initials.isNotEmpty ? initials[0].toUpperCase() : '?',
+                        style: GoogleFonts.inter(
+                          fontSize: size * 0.4,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
               : Center(
-            child: Text(
-              initials,
-              style: GoogleFonts.inter(
-                fontSize: size * 0.4,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
-            ),
-          ),
+                  child: Text(
+                    initials.isNotEmpty ? initials[0].toUpperCase() : '?',
+                    style: GoogleFonts.inter(
+                      fontSize: size * 0.4,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
         ),
         if (showOnlineIndicator)
           Positioned(

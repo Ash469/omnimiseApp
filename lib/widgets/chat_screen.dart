@@ -27,9 +27,17 @@ class SimpleChatScreen extends StatelessWidget {
         ),
         title: Row(
           children: [
-            const CircleAvatar(
+            CircleAvatar(
               radius: 18,
-              backgroundImage: NetworkImage('https://i.pravatar.cc/100?img=5'),
+              backgroundColor: AppColors.accent.withOpacity(0.2),
+              child: Text(
+                receiverName.isNotEmpty ? receiverName[0].toUpperCase() : '?',
+                style: GoogleFonts.inter(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
             ),
             const SizedBox(width: 12),
             Text(
@@ -79,8 +87,8 @@ class SimpleChatScreen extends StatelessWidget {
                         color: AppColors.background,
                         borderRadius: BorderRadius.circular(30)),
                     child: Text('Type a message...',
-                        style: GoogleFonts.inter(
-                            color: AppColors.textTertiary)),
+                        style:
+                            GoogleFonts.inter(color: AppColors.textTertiary)),
                   ),
                 ),
                 const SizedBox(width: 12),

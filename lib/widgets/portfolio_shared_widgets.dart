@@ -25,11 +25,20 @@ class PortfolioSharedWidgets {
             child: CircleAvatar(
               radius: 32,
               backgroundColor: const Color(0xFF0A0F1C),
-              backgroundImage: NetworkImage(
-                user.avatarUrl?.isNotEmpty == true
-                    ? user.avatarUrl!
-                    : 'https://i.pravatar.cc/300?img=5',
-              ),
+              backgroundImage:
+                  (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
+                      ? NetworkImage(user.avatarUrl!)
+                      : null,
+              child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
+                  ? Text(
+                      user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
+                      style: GoogleFonts.inter(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    )
+                  : null,
             ),
           ),
           const SizedBox(width: 20),

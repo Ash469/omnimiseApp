@@ -123,265 +123,302 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            SizedBox(
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          // Background Glow Effects
+          Container(
+            color: Colors.black,
+            width: double.infinity,
+            height: double.infinity,
+          ),
+          Positioned(
+            top: -100,
+            left: -50,
+            child: Container(
               height: 300,
-              width: double.infinity,
-              child: Stack(
-                children: [
-                  Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Color.fromARGB(
-                              255, 10, 15, 40), // Dark Professional Blue
-                          Color.fromARGB(255, 25, 30, 60),
-                        ],
-                      ),
-                    ),
+              width: 300,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFFDFFF00).withOpacity(0.05),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFDFFF00).withOpacity(0.1),
+                    blurRadius: 100,
+                    spreadRadius: 50,
                   ),
-                  Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: 100,
+            right: -50,
+            child: Container(
+              height: 250,
+              width: 250,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFFDFFF00).withOpacity(0.03),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFDFFF00).withOpacity(0.08),
+                    blurRadius: 100,
+                    spreadRadius: 40,
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          SingleChildScrollView(
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 20),
+                    // Header Logo & Name
+                    Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.1),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white24, width: 1),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                blurRadius: 20,
-                                spreadRadius: 5,
-                              ),
-                            ],
-                          ),
-                          child: const FaIcon(
-                            FontAwesomeIcons.shieldHalved,
-                            size: 50,
-                            color: Color.fromARGB(
-                                255, 100, 200, 255), // Professional Blue Accent
-                          ),
+                        Image.asset(
+                          'assets/playstore.png',
+                          height: 32,
+                          width: 32,
+                          fit: BoxFit.contain,
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(width: 12),
                         Text(
-                          'Omnimise Identity',
+                          'Omnimise',
                           style: AppTextStyles.h1.copyWith(
                             color: Colors.white,
-                            fontSize: 28,
+                            fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Secure Professional Access',
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            color: Colors.white70,
-                            fontWeight: FontWeight.w400,
                             letterSpacing: 0.5,
                           ),
                         ),
                       ],
                     ),
+                    const SizedBox(height: 50),
+                    // Main Title
+                    Text(
+                      'Get verified\neverywhere.',
+                      style: AppTextStyles.h1.copyWith(
+                        color: const Color(0xFFDFFF00),
+                        fontSize: 34,
+                        fontWeight: FontWeight.bold,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Subtitle
+                    Text(
+                      'One place to verify everything you\'ve earned.',
+                      style: AppTextStyles.bodyLarge.copyWith(
+                        color: Colors.white.withOpacity(0.9),
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Careers • Education • Research • Grants • Opportunities.',
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: Colors.white60,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'All authenticated from trusted sources.',
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: Colors.white60,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 40),
+
+                    // Auth Card Logic
+                    _buildAuthCard(),
+
+                    const SizedBox(height: 40),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAuthCard() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: const Color(0xFF111111).withOpacity(0.8),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: const Color(0xFFDFFF00).withOpacity(0.15),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Text(
+              _isLogin ? 'Login to continue' : 'Get started',
+              style: AppTextStyles.h3.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          _SocialButton(
+            icon: FontAwesomeIcons.google,
+            label: 'Continue with Google',
+            onTap: _googleSignIn,
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              const Expanded(child: Divider(color: Colors.white10)),
+              const Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text('or', style: TextStyle(color: Colors.white30)),
+              ),
+              const Expanded(child: Divider(color: Colors.white10)),
+            ],
+          ),
+          const SizedBox(height: 20),
+          if (_errorMessage != null) ...[
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.error.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                _errorMessage!,
+                style: const TextStyle(color: AppColors.error, fontSize: 13),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          if (!_isLogin) ...[
+            _InputField(
+              label: 'Full Name',
+              hint: 'Full Name',
+              controller: _fullNameController,
+              icon: FontAwesomeIcons.user,
+            ),
+            const SizedBox(height: 12),
+          ],
+          _InputField(
+            label: 'Email',
+            hint: 'Email',
+            controller: _emailController,
+            icon: FontAwesomeIcons.envelope,
+            keyboardType: TextInputType.emailAddress,
+          ),
+          const SizedBox(height: 12),
+          _InputField(
+            label: 'Password',
+            hint: 'Password',
+            controller: _passwordController,
+            icon: FontAwesomeIcons.lock,
+            isPassword: true,
+            obscureText: _obscurePassword,
+            onToggleVisibility: () {
+              setState(() => _obscurePassword = !_obscurePassword);
+            },
+          ),
+          const SizedBox(height: 32),
+          GestureDetector(
+            onTap: _submit,
+            child: Container(
+              height: 56,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [
+                    Color(0xFF88CC00),
+                    Color(0xFF558800),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFDFFF00).withOpacity(0.2),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
+              child: Center(
+                child: _isLoading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        _isLogin ? 'Login' : 'Create account',
+                        style: AppTextStyles.button.copyWith(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+              ),
             ),
-            Transform.translate(
-              offset: const Offset(0, -10),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Column(
+          ),
+          const SizedBox(height: 24),
+          Center(
+            child: GestureDetector(
+              onTap: () => setState(() {
+                _isLogin = !_isLogin;
+                _errorMessage = null;
+              }),
+              child: RichText(
+                text: TextSpan(
+                  text: _isLogin
+                      ? "Don't have an account? "
+                      : "Already have an account? ",
+                  style: const TextStyle(color: Colors.white54, fontSize: 13),
                   children: [
-                    if (_isLogin) ...[
-                      _SocialButton(
-                        icon: FontAwesomeIcons.google,
-                        label: 'Continue with Google',
-                        onTap: _googleSignIn,
-                      ),
-                      const SizedBox(height: 12),
-                      // _SocialButton(
-                      //   iconPath: 'assets/linkedin_logo.png',
-                      //   label: 'Continue with LinkedIn',
-                      //   onTap: () {}, // Not implemented yet
-                      //   isLinkedIn: true,
-                      // ),
-                      // const SizedBox(height: 12),
-                    ],
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: AppColors.glassWhite,
-                        borderRadius: BorderRadius.circular(32),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.08),
-                            blurRadius: 30,
-                            offset: const Offset(0, 15),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const SizedBox(height: 6),
-                          if (_errorMessage != null) ...[
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: AppColors.error.withOpacity(0.05),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                _errorMessage!,
-                                style: AppTextStyles.bodySmall.copyWith(
-                                    color: AppColors.error,
-                                    fontWeight: FontWeight.w600),
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                          ],
-                          if (!_isLogin) ...[
-                            _InputField(
-                              label: 'Full Name',
-                              hint: 'John Doe',
-                              controller: _fullNameController,
-                              icon: FontAwesomeIcons.user,
-                            ),
-                            const SizedBox(height: 10),
-                            _InputField(
-                              label: 'Username',
-                              hint: 'johndoe_pro',
-                              controller: _usernameController,
-                              icon: FontAwesomeIcons.at,
-                            ),
-                            const SizedBox(height: 10),
-                          ],
-                          _InputField(
-                            label: 'Email',
-                            hint: 'name@company.com',
-                            controller: _emailController,
-                            icon: FontAwesomeIcons.envelope,
-                            keyboardType: TextInputType.emailAddress,
-                          ),
-                          const SizedBox(height: 10),
-                          _InputField(
-                            label: 'Password',
-                            hint: '••••••••',
-                            controller: _passwordController,
-                            icon: FontAwesomeIcons.lock,
-                            isPassword: true,
-                            obscureText: _obscurePassword,
-                            onToggleVisibility: () {
-                              setState(
-                                  () => _obscurePassword = !_obscurePassword);
-                            },
-                          ),
-                          const SizedBox(height: 32),
-                          SizedBox(
-                            height: 56,
-                            child: CustomButton(
-                              label: _isLogin ? 'Login' : 'Create Account',
-                              onPressed: _submit,
-                              isLoading: _isLoading,
-                              isFullWidth: true,
-                              backgroundColor: const Color.fromARGB(
-                                  255, 10, 15, 40), // Dark button
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          Center(
-                            child: GestureDetector(
-                              onTap: () => setState(() {
-                                _isLogin = !_isLogin;
-                                _errorMessage = null;
-                              }),
-                              child: RichText(
-                                text: TextSpan(
-                                  text: _isLogin
-                                      ? "Don't have an account? "
-                                      : "Already have an account? ",
-                                  style: AppTextStyles.bodyMedium
-                                      .copyWith(color: AppColors.textSecondary),
-                                  children: [
-                                    TextSpan(
-                                      text: _isLogin ? 'Sign Up' : 'Log In',
-                                      style: AppTextStyles.bodyMedium.copyWith(
-                                        color: const Color.fromARGB(
-                                            255, 10, 15, 40),
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                    TextSpan(
+                      text: _isLogin ? 'Sign Up' : 'Log In',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 40),
-            // Footer Section
-            Column(
-              children: [
-                const Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _FooterItem(
-                        title: 'Verify',
-                        description:
-                            'Instantly validate credentials through secure, source-direct pipelines.',
-                        icon: FontAwesomeIcons.checkDouble,
-                      ),
-                    ),
-                    Expanded(
-                      child: _FooterItem(
-                        title: 'Identity',
-                        description:
-                            'Your unique professional fingerprint, verified across every dimension.',
-                        icon: FontAwesomeIcons.fingerprint,
-                      ),
-                    ),
-                    Expanded(
-                      child: _FooterItem(
-                        title: 'Control',
-                        description:
-                            'Total ownership of your professional data vault. Encrypted, forever.',
-                        icon: FontAwesomeIcons.shieldHalved,
-                      ),
-                    ),
-                  ],
+          ),
+          const SizedBox(height: 24),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.lock_outline, color: Colors.white30, size: 14),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Verification is read-only. Your data cannot be altered.',
+                  style: TextStyle(color: Colors.white30, fontSize: 11),
                 ),
-                const SizedBox(height: 30),
-                Text(
-                  '© 2026 Omnimise. All rights reserved.',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: Colors.white,
-                    fontSize: 10,
-                  ),
-                ),
-                const SizedBox(height: 20),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -391,13 +428,11 @@ class _SocialButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final bool isLinkedIn;
 
   const _SocialButton({
     required this.icon,
     required this.label,
     required this.onTap,
-    this.isLinkedIn = false,
   });
 
   @override
@@ -405,35 +440,23 @@ class _SocialButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 60,
+        height: 56,
         width: double.infinity,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(30),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(16),
         ),
-        child: Stack(
-          alignment: Alignment.center,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Positioned(
-              left: 24,
-              child: FaIcon(
-                icon,
-                color: isLinkedIn ? const Color(0xFF0077B5) : Colors.black87,
-                size: 24,
-              ),
-            ),
+            FaIcon(icon, color: Colors.blue, size: 20),
+            const SizedBox(width: 12),
             Text(
               label,
-              style: AppTextStyles.bodyLarge.copyWith(
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF334155),
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
+                fontSize: 15,
               ),
             ),
           ],
@@ -452,7 +475,6 @@ class _InputField extends StatelessWidget {
   final bool obscureText;
   final VoidCallback? onToggleVisibility;
   final TextInputType keyboardType;
-  final Widget? trailing;
 
   const _InputField({
     required this.label,
@@ -463,7 +485,6 @@ class _InputField extends StatelessWidget {
     this.obscureText = false,
     this.onToggleVisibility,
     this.keyboardType = TextInputType.text,
-    this.trailing,
   });
 
   @override
@@ -471,120 +492,56 @@ class _InputField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 8),
-              child: Text(
-                label,
-                style: AppTextStyles.label.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white, // Fixed visibility for dark background
-                ),
-              ),
+        if (false) // Explicitly hide labels if they are not in the design
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              label,
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
             ),
-            if (trailing != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: trailing!,
-              ),
-          ],
-        ),
+          ),
         TextField(
           controller: controller,
           obscureText: obscureText,
           keyboardType: keyboardType,
-          style: AppTextStyles.bodyMedium
-              .copyWith(color: Colors.black87, fontWeight: FontWeight.w500),
+          style: const TextStyle(color: Colors.white, fontSize: 15),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle:
-                AppTextStyles.bodyMedium.copyWith(color: Colors.grey.shade400),
+            hintStyle: const TextStyle(color: Colors.white30, fontSize: 15),
             prefixIcon: Padding(
               padding: const EdgeInsets.all(12.0),
-              child: FaIcon(icon,
-                  color: const Color.fromARGB(255, 100, 110, 140), size: 18),
+              child: FaIcon(icon, color: Colors.white30, size: 16),
             ),
             suffixIcon: isPassword
                 ? GestureDetector(
                     onTap: onToggleVisibility,
                     child: Icon(
                       obscureText ? Icons.visibility : Icons.visibility_off,
-                      color: const Color(0xFF94A3B8),
-                      size: 20,
+                      color: Colors.white30,
+                      size: 18,
                     ),
                   )
                 : null,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: const Color(0xFF1A1A1A),
             contentPadding:
-                const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.grey.shade200),
+              borderSide: BorderSide.none,
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.grey.shade200),
+              borderSide: BorderSide.none,
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                  color: Color.fromARGB(255, 10, 15, 40), width: 1.5),
+              borderSide: BorderSide(
+                  color: const Color(0xFFDFFF00).withOpacity(0.3), width: 1),
             ),
           ),
         ),
       ],
-    );
-  }
-}
-
-class _FooterItem extends StatelessWidget {
-  final String title;
-  final String description;
-  final IconData icon;
-
-  const _FooterItem({
-    required this.title,
-    required this.description,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      child: Column(
-        children: [
-          FaIcon(
-            icon,
-            size: 20,
-            color: const Color.fromARGB(255, 100, 200, 255)
-                .withOpacity(0.9), // Light blue accent
-          ),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            style: AppTextStyles.bodyMedium.copyWith(
-              color: Colors.white, // Visible on dark background
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            description,
-            style: AppTextStyles.bodySmall.copyWith(
-              color: Colors.white70, // Visible on dark background
-              fontSize: 10,
-              height: 1.4,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
     );
   }
 }

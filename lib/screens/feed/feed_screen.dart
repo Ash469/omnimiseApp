@@ -30,19 +30,16 @@ class FeedScreen extends ConsumerWidget {
           ref.invalidate(globalFeedProvider);
           return ref.read(globalFeedProvider.future);
         },
-        color: kMidnight,
+        color: FeedScreen.kLime,
+        backgroundColor: FeedScreen.kMidnight,
         child: feed.when(
           data: (posts) => posts.isEmpty
               ? const _EmptyState(isDarkMode)
               : ListView.builder(
                   padding: const EdgeInsets.only(bottom: 100, top: 12),
                   itemCount: posts.length,
-                  physics: const BouncingScrollPhysics(),
-                  itemBuilder: (context, index) => FadeSlideAnimation(
-                    delay: Duration(milliseconds: 100 * index),
-                    duration: const Duration(milliseconds: 600),
-                    child: _PostCard(post: posts, index: index),
-                  ),
+                  itemBuilder: (context, index) =>
+                      _PostCard(post: posts, index: index),
                 ),
           loading: () => const _LoadingState(isDarkMode),
           error: (error, _) => _ErrorState(error.toString(), isDarkMode, ref),
@@ -59,6 +56,7 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -158,8 +156,10 @@ class _ErrorState extends StatelessWidget {
   const _ErrorState(this.message, this.isDarkMode, this.ref);
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: Container(
+        height: MediaQuery.of(context).size.height * 0.8,
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

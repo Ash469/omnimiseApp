@@ -90,10 +90,13 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
     setState(() => _isLoading = true);
 
     try {
-      // 1. Upload the file
-      final mediaUrl = await UploadService().uploadFile(_selectedDocument!);
-      if (mediaUrl.isEmpty) {
-        throw Exception('Failed to upload document');
+      // 1. Upload the file (if selected)
+      String? mediaUrl;
+      if (_selectedDocument != null) {
+        mediaUrl = await UploadService().uploadFile(_selectedDocument!);
+        if (mediaUrl.isEmpty) {
+          throw Exception('Failed to upload document');
+        }
       }
 
       final project = ProjectModel(
@@ -115,7 +118,7 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
             ? _associatedWithController.text
             : null,
         image: mediaUrl,
-        media: [mediaUrl],
+        media: mediaUrl != null ? [mediaUrl] : [],
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );

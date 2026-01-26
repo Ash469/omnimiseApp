@@ -396,11 +396,23 @@ class _CompanyViewState extends State<CompanyView> {
             child: CircleAvatar(
               radius: 32,
               backgroundColor: const Color(0xFF0A0F1C),
-              backgroundImage: NetworkImage(
-                widget.user.avatarUrl?.isNotEmpty == true
-                    ? widget.user.avatarUrl!
-                    : 'https://i.pravatar.cc/300?img=5',
-              ),
+              backgroundImage: (widget.user.avatarUrl != null &&
+                      widget.user.avatarUrl!.isNotEmpty)
+                  ? NetworkImage(widget.user.avatarUrl!)
+                  : null,
+              child: (widget.user.avatarUrl == null ||
+                      widget.user.avatarUrl!.isEmpty)
+                  ? Text(
+                      widget.user.name.isNotEmpty
+                          ? widget.user.name[0].toUpperCase()
+                          : '?',
+                      style: GoogleFonts.inter(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    )
+                  : null,
             ),
           ),
           const SizedBox(width: 16),
@@ -419,10 +431,6 @@ class _CompanyViewState extends State<CompanyView> {
                         color: Colors.white,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    if (true) // Assuming verified for this view
-                      Icon(Icons.verified,
-                          size: 14, color: Colors.white.withOpacity(0.5)),
                   ],
                 ),
                 const SizedBox(height: 4),

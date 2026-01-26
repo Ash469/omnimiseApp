@@ -7,7 +7,7 @@ import 'common/custom_text_field.dart';
 import 'common/user_search_field.dart';
 
 enum VerificationType {
-  truePortMe,
+  OmnimiseUser,
   viaEmail,
 }
 
@@ -27,7 +27,7 @@ class VerificationSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (type == VerificationType.truePortMe) {
+    if (type == VerificationType.OmnimiseUser) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -38,7 +38,7 @@ class VerificationSection extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'We will send a verification request to this user on TruePortMe.',
+            'We will send a verification request to this user on Omnimise.',
             style: AppTextStyles.bodySmall.copyWith(
               color: AppColors.textSecondary,
               fontStyle: FontStyle.italic,

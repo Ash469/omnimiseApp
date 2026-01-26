@@ -2,6 +2,7 @@ import 'package:flutter_neumorphic_plus/flutter_neumorphic.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../utils/colors.dart';
 
 import './company_view_widget.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -135,6 +136,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                         filteredEducation,
                         kMidnight,
                         kLime,
+                        activePortfolio.id,
                       )
                     : CompanyView(
                         user: currentUser,
@@ -232,6 +234,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     List<EducationModel> educations,
     Color kMidnight,
     Color kLime,
+    String roleId,
   ) {
     return Column(
       children: [
@@ -239,14 +242,8 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
             educations, experiences, projects, kMidnight, kLime),
         const SizedBox(height: 16),
         _buildTabBar(Colors.white, Colors.white38),
-        _buildTabContent(
-            educations,
-            experiences,
-            projects,
-            kMidnight,
-            kLime,
-            Colors
-                .deepPurple), // Keeping purple for icons only if needed, or replace with white
+        _buildTabContent(educations, experiences, projects, kMidnight, kLime,
+            AppColors.accent, roleId),
       ],
     );
   }
@@ -548,24 +545,15 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     Color kMidnight,
     Color kLime,
     Color kPurple,
+    String roleId,
   ) {
     if (_selectedTab == 0) {
       // ... Posts view (unchanged)
       final currentUser = ref.watch(currentUserProvider);
-      final activePortfolioId = ref
-          .watch(portfolioListProvider)
-          .firstWhere(
-            (p) => p.slug == _activeRoleSlug,
-            orElse: () => ref.watch(portfolioListProvider).firstWhere(
-                  (p) => p.id == currentUser?.defaultRoleId,
-                  orElse: () => ref.watch(portfolioListProvider).first,
-                ),
-          )
-          .id;
 
       final postsAsync = ref.watch(portfolioPostsProvider((
         identifier: currentUser?.username ?? '',
-        roleId: activePortfolioId,
+        roleId: roleId,
       )));
 
       return postsAsync.when(

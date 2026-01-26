@@ -24,6 +24,7 @@ import '../../widgets/forms/add_experience_screen.dart';
 import '../../widgets/forms/add_project_screen.dart';
 import '../../widgets/forms/form_components.dart';
 import '../../widgets/common/item_detail_dialog.dart';
+import '../../widgets/portfolio_skeleton.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -104,6 +105,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           );
         }
       }
+    }
+
+    if (portfolios.isEmpty) {
+      return Scaffold(
+        backgroundColor: kMidnight,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              child: Column(
+                children: [
+                  ProfileHeader(user: user),
+                  const SizedBox(height: 32),
+                  const PortfolioSkeleton(),
+                  const SizedBox(height: 32),
+                  // CTA for onboarding
+                  _buildAddButton(
+                    context,
+                    label: 'Create Your First Role',
+                    color: kLime,
+                    onTap: () => _showAddPortfolioDialog(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
     }
 
     return SafeArea(
@@ -550,14 +579,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             maxLines: 3,
             icon: Icons.notes_rounded,
           ),
-          if (isEditing) ...[
-            const SizedBox(height: 30),
-            AuroraCheckbox(
-              value: makeDefault,
-              label: 'Set as Default Portfolio',
-              onChanged: isDefault ? (val) {} : (val) => makeDefault = val!,
-            ),
-          ],
         ],
       ),
     );

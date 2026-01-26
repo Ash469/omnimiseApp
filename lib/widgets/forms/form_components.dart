@@ -443,7 +443,7 @@ class _AuroraVerificationWidgetState extends State<AuroraVerificationWidget> {
           ),
           child: Row(
             children: [
-              _buildTab(0, 'TruePortMe'),
+              _buildTab(0, 'Omnimise'),
               _buildTab(1, 'Via Email'),
             ],
           ),
@@ -451,7 +451,7 @@ class _AuroraVerificationWidgetState extends State<AuroraVerificationWidget> {
         const SizedBox(height: 20),
         widget.selectedTab == 0
             ? VerificationSection(
-                type: VerificationType.truePortMe,
+                type: VerificationType.OmnimiseUser,
                 onUserSelected: widget.onUserSelected,
               )
             : VerificationSection(

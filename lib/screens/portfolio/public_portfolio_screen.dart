@@ -22,6 +22,7 @@ import '../../models/connection_story_model.dart';
 import '../../models/verification_record_model.dart';
 import '../../services/verification_service.dart';
 import '../../widgets/verification/proof_certificate_widget.dart';
+import '../../widgets/portfolio_skeleton.dart';
 
 class PublicPortfolioScreen extends ConsumerStatefulWidget {
   final String username;
@@ -78,11 +79,103 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
             ? null
             : (_activeRoleSlug != null
                 ? portfolios.firstWhere((p) => p.slug == _activeRoleSlug,
-                    orElse: () => portfolios.first)
-                : portfolios.first);
+                    orElse: () => portfolios.firstWhere(
+                        (p) => p.id == user.defaultRoleId,
+                        orElse: () => portfolios.first))
+                : portfolios.firstWhere((p) => p.id == user.defaultRoleId,
+                    orElse: () => portfolios.first));
 
-        final roleTitle = activePortfolio?.title ?? "Professional";
+        final roleTitle = data.portfolioData.roleTitle ??
+            activePortfolio?.title ??
+            "Professional";
         final roleDescription = data.portfolioData.roleDescription ?? "";
+
+        if (portfolios.isEmpty) {
+          return Scaffold(
+            backgroundColor: kMidnight,
+            appBar: AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.white),
+                onPressed: () => Navigator.pop(context),
+              ),
+              title: Text(
+                user.username,
+                style: GoogleFonts.inter(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            body: SafeArea(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 20),
+                      // Header for public view
+                      Column(
+                        children: [
+                          CircleAvatar(
+                            radius: 45,
+                            backgroundColor: Colors.white.withOpacity(0.05),
+                            backgroundImage: (user.avatarUrl != null &&
+                                    user.avatarUrl!.isNotEmpty)
+                                ? NetworkImage(user.avatarUrl!)
+                                : null,
+                            child: (user.avatarUrl == null ||
+                                    user.avatarUrl!.isEmpty)
+                                ? Text(
+                                    user.name.isNotEmpty
+                                        ? user.name[0].toUpperCase()
+                                        : '?',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 32,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            user.name,
+                            style: GoogleFonts.inter(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            "Professional Profile",
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      const PortfolioSkeleton(),
+                      const SizedBox(height: 10),
+                      Text(
+                        'This user hasn\'t set up their roles yet.',
+                        style: GoogleFonts.inter(
+                          color: Colors.white38,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
 
         return Scaffold(
           backgroundColor: kMidnight,
@@ -284,11 +377,20 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
             padding: const EdgeInsets.all(4),
             child: CircleAvatar(
               backgroundColor: kMidnight,
-              backgroundImage: NetworkImage(
-                (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
-                    ? user.avatarUrl!
-                    : 'https://i.pravatar.cc/300?img=5',
-              ),
+              backgroundImage:
+                  (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
+                      ? NetworkImage(user.avatarUrl!)
+                      : null,
+              child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
+                  ? Text(
+                      user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
+                      style: GoogleFonts.inter(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    )
+                  : null,
             ),
           ),
           const SizedBox(height: 16),
@@ -350,12 +452,12 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
                       .toggleFollow();
                 },
           child: Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
               color: followState.isFollowing
                   ? kLime
                   : Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
               border: Border.all(
                   color: followState.isFollowing
                       ? Colors.transparent
@@ -368,12 +470,26 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
                     child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: followState.isFollowing ? kMidnight : kLime))
-                : Icon(
-                    followState.isFollowing
-                        ? Icons.check
-                        : Icons.person_add_rounded,
-                    color: followState.isFollowing ? kMidnight : kLime,
-                    size: 18),
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                          followState.isFollowing
+                              ? Icons.check
+                              : Icons.person_add_rounded,
+                          color: followState.isFollowing ? kMidnight : kLime,
+                          size: 18),
+                      const SizedBox(width: 8),
+                      Text(
+                        followState.isFollowing ? 'Following' : 'Follow',
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: followState.isFollowing ? kMidnight : kLime,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         );
       },

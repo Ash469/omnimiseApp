@@ -58,12 +58,57 @@ class AuthWrapper extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authProvider);
+    final init = ref.watch(appInitializedProvider);
 
-    if (authState != null) {
-      return const MainWrapperScreen();
-    } else {
-      return const AuthScreen();
-    }
+    return init.when(
+      data: (_) {
+        final authState = ref.watch(authProvider);
+        if (authState != null) {
+          return const MainWrapperScreen();
+        } else {
+          return const AuthScreen();
+        }
+      },
+      loading: () => const _AppInitialLoading(),
+      error: (e, stack) =>
+          const AuthScreen(), // Fallback to AuthScreen on error
+    );
+  }
+}
+
+class _AppInitialLoading extends StatelessWidget {
+  const _AppInitialLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Using a custom loader that matches the app's aesthetic
+            SizedBox(
+              width: 50,
+              height: 50,
+              child: CircularProgressIndicator(
+                color: AppColors.neonYellow,
+                strokeWidth: 3,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'OMNIMISE',
+              style: TextStyle(
+                color: AppColors.neonYellow,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 4.0,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

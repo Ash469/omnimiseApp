@@ -82,16 +82,29 @@ class _PortfolioSocialViewState extends ConsumerState<PortfolioSocialView> {
                 child: Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    image: DecorationImage(
-                      image: NetworkImage(
-                        (widget.user.avatarUrl != null &&
-                                widget.user.avatarUrl!.isNotEmpty)
-                            ? widget.user.avatarUrl!
-                            : 'https://i.pravatar.cc/300?img=5',
-                      ),
-                      fit: BoxFit.cover,
-                    ),
+                    image: (widget.user.avatarUrl != null &&
+                            widget.user.avatarUrl!.isNotEmpty)
+                        ? DecorationImage(
+                            image: NetworkImage(widget.user.avatarUrl!),
+                            fit: BoxFit.cover,
+                          )
+                        : null,
                   ),
+                  child: (widget.user.avatarUrl == null ||
+                          widget.user.avatarUrl!.isEmpty)
+                      ? Center(
+                          child: Text(
+                            widget.user.name.isNotEmpty
+                                ? widget.user.name[0].toUpperCase()
+                                : '?',
+                            style: GoogleFonts.merriweather(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                            ),
+                          ),
+                        )
+                      : null,
                 ),
               ),
               const SizedBox(width: 20),

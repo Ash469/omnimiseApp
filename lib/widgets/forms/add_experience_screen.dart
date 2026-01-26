@@ -90,10 +90,13 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
     setState(() => _isLoading = true);
 
     try {
-      // 1. Upload the document first
-      final mediaUrl = await UploadService().uploadFile(_selectedDocument!);
-      if (mediaUrl.isEmpty) {
-        throw Exception('Failed to upload document');
+      // 1. Upload the document first (if selected)
+      String? mediaUrl;
+      if (_selectedDocument != null) {
+        mediaUrl = await UploadService().uploadFile(_selectedDocument!);
+        if (mediaUrl.isEmpty) {
+          throw Exception('Failed to upload document');
+        }
       }
 
       final experience = ExperienceModel(
@@ -114,7 +117,7 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
         description: _descriptionController.text.isNotEmpty
             ? _descriptionController.text
             : null,
-        media: [mediaUrl],
+        media: mediaUrl != null ? [mediaUrl] : [],
         logo: mediaUrl,
         skills: _skills,
         createdAt: DateTime.now(),

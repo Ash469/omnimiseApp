@@ -52,10 +52,23 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                       padding: const EdgeInsets.all(16),
                       child: Row(
                         children: [
-                          const CircleAvatar(
-                              radius: 18,
-                              backgroundImage: NetworkImage(
-                                  'https://i.pravatar.cc/100?img=5')),
+                          CircleAvatar(
+                            radius: 18,
+                            backgroundImage: (post.authorAvatar != null &&
+                                    post.authorAvatar!.isNotEmpty)
+                                ? NetworkImage(post.authorAvatar!)
+                                : null,
+                            child: (post.authorAvatar == null ||
+                                    post.authorAvatar!.isEmpty)
+                                ? Text(
+                                    post.authorName.isNotEmpty
+                                        ? post.authorName[0].toUpperCase()
+                                        : '?',
+                                    style: const TextStyle(
+                                        fontSize: 12, color: Colors.white),
+                                  )
+                                : null,
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                               child: Text('alex_rivera',

@@ -37,7 +37,8 @@ class AuroraFormContainer extends StatelessWidget {
             _buildHeader(context),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -70,7 +71,8 @@ class AuroraFormContainer extends StatelessWidget {
           TextButton(
             onPressed: onCancel,
             child: Text('Cancel',
-                style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary)),
+                style: AppTextStyles.bodyMedium
+                    .copyWith(color: AppColors.textSecondary)),
           ),
           Expanded(
             child: Text(
@@ -86,28 +88,29 @@ class AuroraFormContainer extends StatelessWidget {
           ),
           isLoading
               ? const SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(
-              color: AppColors.accent,
-              strokeWidth: 2,
-            ),
-          )
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    color: AppColors.accent,
+                    strokeWidth: 2,
+                  ),
+                )
               : ElevatedButton(
-            onPressed: onSave,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accent,
-              foregroundColor: Colors.black,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
-            ),
-            child: Text(
-              saveButtonLabel,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-          ),
+                  onPressed: onSave,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: Colors.black,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 10),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                  ),
+                  child: Text(
+                    saveButtonLabel,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
         ],
       ),
     );
@@ -233,12 +236,15 @@ class AuroraCheckbox extends StatelessWidget {
                 color: value ? AppColors.accent : AppColors.background,
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: value ? AppColors.accent : AppColors.textPrimary.withOpacity(0.3),
+                  color: value
+                      ? AppColors.accent
+                      : AppColors.textPrimary.withOpacity(0.3),
                   width: 2,
                 ),
               ),
               child: value
-                  ? const Icon(Icons.check_rounded, color: Colors.black, size: 16)
+                  ? const Icon(Icons.check_rounded,
+                      color: Colors.black, size: 16)
                   : null,
             ),
             const SizedBox(width: 14),
@@ -401,6 +407,7 @@ class AuroraVerificationWidget extends StatefulWidget {
   final Function(UserModel) onUserSelected;
   final TextEditingController nameController;
   final TextEditingController emailController;
+  final TextEditingController messageController;
 
   const AuroraVerificationWidget({
     super.key,
@@ -409,10 +416,12 @@ class AuroraVerificationWidget extends StatefulWidget {
     required this.onUserSelected,
     required this.nameController,
     required this.emailController,
+    required this.messageController,
   });
 
   @override
-  State<AuroraVerificationWidget> createState() => _AuroraVerificationWidgetState();
+  State<AuroraVerificationWidget> createState() =>
+      _AuroraVerificationWidgetState();
 }
 
 class _AuroraVerificationWidgetState extends State<AuroraVerificationWidget> {
@@ -439,13 +448,21 @@ class _AuroraVerificationWidgetState extends State<AuroraVerificationWidget> {
         const SizedBox(height: 20),
         widget.selectedTab == 0
             ? VerificationSection(
-          type: VerificationType.truePortMe,
-          onUserSelected: widget.onUserSelected,
-        )
+                type: VerificationType.truePortMe,
+                onUserSelected: widget.onUserSelected,
+              )
             : VerificationSection(
-          type: VerificationType.viaEmail,
-          nameController: widget.nameController,
-          emailController: widget.emailController,
+                type: VerificationType.viaEmail,
+                nameController: widget.nameController,
+                emailController: widget.emailController,
+              ),
+        const SizedBox(height: 20),
+        AuroraTextField(
+          label: 'Message to Verifier *',
+          hint: 'Please verify my credentials...',
+          controller: widget.messageController,
+          icon: Icons.message_rounded,
+          maxLines: 3,
         ),
       ],
     );

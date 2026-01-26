@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:uuid/uuid.dart';
 import '../../providers/project_provider.dart';
 import '../../providers/auth_provider.dart';
@@ -12,6 +13,7 @@ import '../../utils/colors.dart';
 import '../../utils/validators.dart';
 import '../documents_upload.dart';
 import 'form_components.dart';
+import '../projects/import_project_sheet.dart';
 
 class AddProjectForm extends ConsumerStatefulWidget {
   final VoidCallback onCancel;
@@ -33,6 +35,7 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
   final _urlController = TextEditingController();
   final _verifierNameController = TextEditingController();
   final _verifierEmailController = TextEditingController();
+  final _messageController = TextEditingController();
   final _techController = TextEditingController();
   final _associatedWithController = TextEditingController();
   final _contributorsController = TextEditingController();
@@ -56,6 +59,7 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
     _urlController.dispose();
     _verifierNameController.dispose();
     _verifierEmailController.dispose();
+    _messageController.dispose();
     _techController.dispose();
     _associatedWithController.dispose();
     _contributorsController.dispose();
@@ -120,21 +124,33 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
           await ref.read(projectListProvider.notifier).addProject(project);
 
       if (_selectedVerificationTab == 0 && _selectedVerifierUser != null) {
+        if (_messageController.text.isEmpty) {
+          throw Exception('Please enter a message for the verifier');
+        }
         await ApiService().createVerificationRequest({
           'itemId': savedProj.id,
           'itemType': 'projects',
           'verifierId': _selectedVerifierUser!.id,
-          'message': 'Please verify my project: ${_titleController.text}',
+          'message': _messageController.text,
           'documentUrl': mediaUrl,
         });
-      } else if (_selectedVerificationTab == 1 &&
-          _verifierEmailController.text.isNotEmpty) {
+      } else if (_selectedVerificationTab == 1) {
+        if (_verifierNameController.text.isEmpty ||
+            _verifierEmailController.text.isEmpty) {
+          // Should technically be handled by UI validation before saving, but adding check here
+          // Actually, let's catch this before the try block if possible, but for now inside is safer
+          // to prevent bad requests.
+          throw Exception('Please enter Verifier Name and Email');
+        }
+        if (_messageController.text.isEmpty) {
+          throw Exception('Please enter a message for the verifier');
+        }
         await ApiService().createVerificationRequest({
           'itemId': savedProj.id,
           'itemType': 'projects',
           'verifierName': _verifierNameController.text,
           'verifierEmail': _verifierEmailController.text,
-          'message': 'Please verify my project: ${_titleController.text}',
+          'message': _messageController.text,
           'documentUrl': mediaUrl,
         });
       }
@@ -158,6 +174,39 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
     }
   }
 
+  void _showImportSheet() async {
+    final result = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => const ImportProjectSheet(),
+    );
+
+    if (result != null) {
+      setState(() {
+        _titleController.text = result['title'] ?? '';
+        _descriptionController.text = result['description'] ?? '';
+        _urlController.text = result['url'] ?? '';
+
+        // Handle skills (GitHub)
+        if (result['skills'] != null) {
+          final List skills = result['skills'];
+          for (var skill in skills) {
+            if (!_techStack.contains(skill.toString())) {
+              _techStack.add(skill.toString());
+            }
+          }
+        }
+
+        if (result['image'] != null && result['image'].toString().isNotEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text(
+                  "Project details imported! Please upload a screenshot if needed.")));
+        }
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AuroraFormContainer(
@@ -166,6 +215,19 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
       onCancel: widget.onCancel,
       isLoading: _isLoading,
       children: [
+        // Import Button
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: _showImportSheet,
+            icon: const Icon(Icons.cloud_download_rounded, size: 16),
+            label: Text("Import",
+                style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.accent,
+            ),
+          ),
+        ),
         AuroraTextField(
           label: 'Project Title',
           hint: 'e.g. Mobile Banking App',
@@ -251,6 +313,7 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
                 setState(() => _selectedVerifierUser = user),
             nameController: _verifierNameController,
             emailController: _verifierEmailController,
+            messageController: _messageController,
           ),
         ),
         const SizedBox(height: 30),

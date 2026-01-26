@@ -4,7 +4,6 @@ import '../../models/integration_model.dart';
 import '../../utils/colors.dart';
 import '../../utils/text_styles.dart';
 
-
 class IntegrationCard extends StatelessWidget {
   final IntegrationModel integration;
   final VoidCallback? onTap;
@@ -29,7 +28,9 @@ class IntegrationCard extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isConnected ? AppColors.primary.withOpacity(0.3) : AppColors.border,
+            color: isConnected
+                ? AppColors.primary.withOpacity(0.3)
+                : AppColors.border,
           ),
         ),
         child: Row(
@@ -39,11 +40,12 @@ class IntegrationCard extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: isConnected ? AppColors.lightGreen : Colors.grey.shade100,
+                color:
+                    isConnected ? AppColors.lightGreen : Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Center(
-                child: _getIntegrationIcon(integration.icon, isConnected),
+                child: _getIntegrationIcon(integration.name, isConnected),
               ),
             ),
             const SizedBox(width: 12),
@@ -54,12 +56,14 @@ class IntegrationCard extends StatelessWidget {
                 children: [
                   Text(
                     integration.name,
-                    style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+                    style: AppTextStyles.bodyMedium
+                        .copyWith(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     integration.description,
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                    style: AppTextStyles.bodySmall
+                        .copyWith(color: AppColors.textSecondary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -67,11 +71,13 @@ class IntegrationCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.sync, size: 12, color: AppColors.primary),
+                        const Icon(Icons.sync,
+                            size: 12, color: AppColors.primary),
                         const SizedBox(width: 4),
                         Text(
                           'Last synced: ${_formatLastSynced(integration.lastSynced!)}',
-                          style: AppTextStyles.caption.copyWith(color: AppColors.primary),
+                          style: AppTextStyles.caption
+                              .copyWith(color: AppColors.primary),
                         ),
                       ],
                     ),
@@ -82,7 +88,8 @@ class IntegrationCard extends StatelessWidget {
             // Status/Action Button
             if (isConnected)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: AppColors.lightGreen,
                   borderRadius: BorderRadius.circular(20),

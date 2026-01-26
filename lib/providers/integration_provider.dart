@@ -1,6 +1,5 @@
-// Integration Provider
-// import '../data/dummy_data.dart'; // STOP USING DUMMY DATA
 import '../models/integration_model.dart';
+import '../services/auth_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final integrationListProvider =
@@ -10,47 +9,55 @@ final integrationListProvider =
 });
 
 class IntegrationListNotifier extends StateNotifier<List<IntegrationModel>> {
+  final AuthService _authService = AuthService();
+
   IntegrationListNotifier()
       : super([
           IntegrationModel(
-            id: '1',
+            id: 'github',
             name: 'GitHub',
             description: 'Repositories, Contributions',
             icon: 'assets/icons/github.png',
-            status: IntegrationStatus.connected,
-            //connectedAt: DateTime.now().subtract(const Duration(days: 30)),
-            lastSynced: DateTime.now(),
-            syncData: {'repositories': 24, 'contributions': 1247},
+            status: IntegrationStatus.disconnected,
+            //lastSynced: DateTime.now(),
+            //syncData: {'repositories': 24, 'contributions': 1247},
           ),
           IntegrationModel(
-            id: '2',
+            id: 'linkedin',
             name: 'LinkedIn',
             description: 'Profile, Connections',
             icon: 'assets/icons/linkedin.png',
             status: IntegrationStatus.disconnected,
           ),
           IntegrationModel(
-            id: '3',
-            name: 'Behance',
-            description: 'Projects, Appreciation',
-            icon: 'assets/icons/behance.png',
-            status: IntegrationStatus.connected,
-          //  connectedAt: DateTime.now().subtract(const Duration(days: 60)),
-            lastSynced: DateTime.now().subtract(const Duration(hours: 2)),
+            id: 'dribbble',
+            name: 'Dribbble',
+            description: 'Shots, Likes',
+            icon: 'assets/icons/dribbble.png',
+            status: IntegrationStatus.disconnected,
           ),
         ]);
 
-  void connectIntegration(String id) {
-    state = [
-      for (final i in state)
-        if (i.id == id)
-          i.copyWith(
-            status: IntegrationStatus.connected,
-            lastSynced: DateTime.now(),
-          )
-        else
-          i,
-    ];
+  Future<void> connectIntegration(String id) async {
+    try {
+      // Call the auth service to handle the OAuth flow
+      await _authService.connectProvider(id);
+
+      // Update state to connected
+      state = [
+        for (final i in state)
+          if (i.id == id)
+            i.copyWith(
+              status: IntegrationStatus.connected,
+              lastSynced: DateTime.now(),
+            )
+          else
+            i,
+      ];
+    } catch (e) {
+      print('Integration connection failed: $e');
+      // Optionally handle error state
+    }
   }
 
   void disconnectIntegration(String id) {
@@ -60,6 +67,7 @@ class IntegrationListNotifier extends StateNotifier<List<IntegrationModel>> {
           i.copyWith(
             status: IntegrationStatus.disconnected,
             lastSynced: null,
+            syncData: null,
           )
         else
           i,

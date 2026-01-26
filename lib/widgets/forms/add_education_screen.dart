@@ -35,6 +35,7 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
   final _descriptionController = TextEditingController();
   final _verifierNameController = TextEditingController();
   final _verifierEmailController = TextEditingController();
+  final _messageController = TextEditingController();
 
   String? _startMonth;
   String? _startYear;
@@ -55,6 +56,7 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
     _descriptionController.dispose();
     _verifierNameController.dispose();
     _verifierEmailController.dispose();
+    _messageController.dispose();
     super.dispose();
   }
 
@@ -121,21 +123,30 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
 
       // Trigger verification if verifier is selected
       if (_selectedVerificationTab == 0 && _selectedVerifierUser != null) {
+        if (_messageController.text.isEmpty) {
+          throw Exception('Please enter a message for the verifier');
+        }
         await ApiService().createVerificationRequest({
           'itemId': savedEdu.id,
           'itemType': 'education',
           'verifierId': _selectedVerifierUser!.id,
-          'message': 'Please verify my education at ${_schoolController.text}',
+          'message': _messageController.text,
           'documentUrl': mediaUrl,
         });
-      } else if (_selectedVerificationTab == 1 &&
-          _verifierEmailController.text.isNotEmpty) {
+      } else if (_selectedVerificationTab == 1) {
+        if (_verifierNameController.text.isEmpty ||
+            _verifierEmailController.text.isEmpty) {
+          throw Exception('Please enter Verifier Name and Email');
+        }
+        if (_messageController.text.isEmpty) {
+          throw Exception('Please enter a message for the verifier');
+        }
         await ApiService().createVerificationRequest({
           'itemId': savedEdu.id,
           'itemType': 'education',
           'verifierName': _verifierNameController.text,
           'verifierEmail': _verifierEmailController.text,
-          'message': 'Please verify my education at ${_schoolController.text}',
+          'message': _messageController.text,
           'documentUrl': mediaUrl,
         });
       }
@@ -256,6 +267,7 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
                 setState(() => _selectedVerifierUser = user),
             nameController: _verifierNameController,
             emailController: _verifierEmailController,
+            messageController: _messageController,
           ),
         ),
         const SizedBox(height: 30),

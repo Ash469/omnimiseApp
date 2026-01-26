@@ -34,6 +34,7 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
   final _descriptionController = TextEditingController();
   final _verifierNameController = TextEditingController();
   final _verifierEmailController = TextEditingController();
+  final _messageController = TextEditingController();
   final _skillsController = TextEditingController();
 
   String _employmentType = 'Full-time';
@@ -57,6 +58,7 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
     _descriptionController.dispose();
     _verifierNameController.dispose();
     _verifierEmailController.dispose();
+    _messageController.dispose();
     super.dispose();
   }
 
@@ -124,23 +126,30 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
           .addExperience(experience);
 
       if (_selectedVerificationTab == 0 && _selectedVerifierUser != null) {
+        if (_messageController.text.isEmpty) {
+          throw Exception('Please enter a message for the verifier');
+        }
         await ApiService().createVerificationRequest({
           'itemId': savedExp.id,
           'itemType': 'experience',
           'verifierId': _selectedVerifierUser!.id,
-          'message':
-              'Please verify my experience at ${_companyController.text}',
+          'message': _messageController.text,
           'documentUrl': mediaUrl,
         });
-      } else if (_selectedVerificationTab == 1 &&
-          _verifierEmailController.text.isNotEmpty) {
+      } else if (_selectedVerificationTab == 1) {
+        if (_verifierNameController.text.isEmpty ||
+            _verifierEmailController.text.isEmpty) {
+          throw Exception('Please enter Verifier Name and Email');
+        }
+        if (_messageController.text.isEmpty) {
+          throw Exception('Please enter a message for the verifier');
+        }
         await ApiService().createVerificationRequest({
           'itemId': savedExp.id,
           'itemType': 'experience',
           'verifierName': _verifierNameController.text,
           'verifierEmail': _verifierEmailController.text,
-          'message':
-              'Please verify my experience at ${_companyController.text}',
+          'message': _messageController.text,
           'documentUrl': mediaUrl,
         });
       }
@@ -280,6 +289,7 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
                 setState(() => _selectedVerifierUser = user),
             nameController: _verifierNameController,
             emailController: _verifierEmailController,
+            messageController: _messageController,
           ),
         ),
         const SizedBox(height: 30),

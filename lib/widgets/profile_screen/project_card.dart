@@ -54,7 +54,6 @@ class _ProjectCardState extends State<ProjectCard> {
 // Replace the entire Widget build method with this:
 
   Widget build(BuildContext context) {
-    // ignore: unused_local_variable
     final bool isActive = widget.isInPortfolio ?? isVisible;
     const Color kMidnight = Color(0xFF0A0F1C);
     const Color kActiveBorder = Color(0xFF4A5565);
@@ -63,6 +62,9 @@ class _ProjectCardState extends State<ProjectCard> {
       onTap: widget.onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
+        width:
+            280, // Fixed width as per "keep the size fix" request for horizontal list
+        height: 250, // Fixed height
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
@@ -88,267 +90,91 @@ class _ProjectCardState extends State<ProjectCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Image/Preview Area (Clean, no overlays)
+                // Image/Preview Area (Fixed Height)
                 Container(
-                  height: 130,
+                  height: 140, // Fixed height image area
                   width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.blueGrey.withOpacity(0.1),
-                  ),
-                  child: Center(
-                    child: (widget.project.media.isNotEmpty ||
-                            widget.project.image != null)
-                        ? Image.network(
-                            widget.project.media.isNotEmpty
-                                ? widget.project.media[0]
-                                : widget.project.image!,
-                            width: double.infinity,
-                            height: double.infinity,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.05),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: const Icon(
-                                Icons.rocket_launch_rounded,
-                                size: 48,
-                                color: Colors.white54,
-                              ),
-                            ),
-                          )
-                        : Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.05),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: const Icon(
-                              Icons.rocket_launch_rounded,
-                              size: 48,
-                              color: Colors.white54,
-                            ),
-                          ),
-                  ),
+                  color: Colors.blueGrey.withOpacity(0.1),
+                  child: (widget.project.media.isNotEmpty ||
+                          widget.project.image != null)
+                      ? Image.network(
+                          widget.project.media.isNotEmpty
+                              ? widget.project.media[0]
+                              : widget.project.image!,
+                          width: double.infinity,
+                          height: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) =>
+                              _buildPlaceholderIcon(),
+                        )
+                      : _buildPlaceholderIcon(),
                 ),
 
                 // Content Section
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Title & Actions Row
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Title
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                widget.project.title,
+                                style: GoogleFonts.inter(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            // Visibility/Edit Actions
+                            _buildActionIcons(isActive),
+                          ],
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        // Date & Verification Row
+                        Row(
+                          children: [
+                            if (_formatDateRange().isNotEmpty) ...[
+                              Text(
+                                _formatDateRange(),
+                                style: GoogleFonts.inter(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white54,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                            _buildVerificationTag(),
+                          ],
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        // Description (Fixed 2 lines)
+                        if (widget.project.description != null)
                           Expanded(
                             child: Text(
-                              widget.project.title,
-                              style: GoogleFonts.inter(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
+                              widget.project.description!,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          // Action Icons Row
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Visibility Toggle
-                              GestureDetector(
-                                onTap: widget.onVisibilityToggle ??
-                                    () async {
-                                      setState(() => isVisible = !isVisible);
-                                      try {
-                                        await ApiService().updateProject(
-                                            widget.project.id,
-                                            {'isVisible': isVisible});
-                                      } catch (e) {
-                                        setState(() => isVisible = !isVisible);
-                                        if (mounted) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                                content: Text(
-                                                    'Failed to update visibility: $e')),
-                                          );
-                                        }
-                                      }
-                                    },
-                                child: Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: (widget.isInPortfolio ?? isVisible)
-                                          ? Colors.white.withOpacity(0.3)
-                                          : Colors.transparent,
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Icon(
-                                    (widget.isInPortfolio ?? isVisible)
-                                        ? Icons.visibility_rounded
-                                        : Icons.visibility_off_rounded,
-                                    size: 16,
-                                    color: (widget.isInPortfolio ?? isVisible)
-                                        ? Colors.white
-                                        : Colors.white54,
-                                  ),
-                                ),
-                              ),
-
-                              // Edit Button (Only if NOT verified/approved)
-                              if (widget.project.verificationStatus
-                                          .toLowerCase() !=
-                                      'approved' &&
-                                  widget.project.verificationStatus
-                                          .toLowerCase() !=
-                                      'verified') ...[
-                                const SizedBox(width: 8),
-                                GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => EditProjectScreen(
-                                            project: widget.project),
-                                      ),
-                                    );
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.all(6),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.1),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: const Icon(
-                                      Icons.edit_outlined,
-                                      size: 16,
-                                      color: Colors.white54,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      // Date & Proof Row
-                      Row(
-                        children: [
-                          if (_formatDateRange().isNotEmpty) ...[
-                            Icon(
-                              Icons.calendar_today_rounded,
-                              size: 12,
-                              color: Colors.white54,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              _formatDateRange(),
                               style: GoogleFonts.inter(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white54,
+                                fontSize: 13,
+                                color: Colors.white70,
+                                height: 1.4,
                               ),
                             ),
-                            const SizedBox(width: 12),
-                          ],
-
-                          // Verification Badge
-                          if (widget.project.verificationStatus.toLowerCase() ==
-                                  'approved' ||
-                              widget.project.verificationStatus.toLowerCase() ==
-                                  'verified')
-                            GestureDetector(
-                              onTap: () {
-                                showDialog(
-                                  context: context,
-                                  builder: (context) => ProofDialog(
-                                    itemId: widget.project.id,
-                                  ),
-                                );
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
-                                      color: Colors.white.withOpacity(0.1),
-                                      width: 1),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.verified,
-                                      size: 10,
-                                      color: Colors.white70,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'PROOF',
-                                      style: GoogleFonts.inter(
-                                        fontSize: 9,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.white70,
-                                        letterSpacing: 0.5,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            )
-                          else
-                            // Show Pending/Rejected status text if needed, or nothing
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.05),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                widget.project.verificationStatus.toUpperCase(),
-                                style: GoogleFonts.inter(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white38,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-
-                      // Description
-                      if (widget.project.description != null) ...[
-                        const SizedBox(height: 10),
-                        Text(
-                          widget.project.description!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.inter(
-                            fontSize: 13,
-                            color: Colors.white70,
-                            height: 1.4,
                           ),
-                        ),
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ],
@@ -356,6 +182,121 @@ class _ProjectCardState extends State<ProjectCard> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildPlaceholderIcon() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.05),
+      ),
+      child: const Center(
+        child: Icon(
+          Icons.rocket_launch_rounded,
+          size: 40,
+          color: Colors.white24,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVerificationTag() {
+    final isVerified =
+        widget.project.verificationStatus.toLowerCase() == 'approved' ||
+            widget.project.verificationStatus.toLowerCase() == 'verified';
+
+    if (isVerified) {
+      return GestureDetector(
+        onTap: () {
+          showDialog(
+            context: context,
+            builder: (context) => ProofDialog(itemId: widget.project.id),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: Colors.green.withOpacity(0.3), width: 1),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.verified, size: 10, color: Colors.greenAccent),
+              const SizedBox(width: 4),
+              Text(
+                'PROOF',
+                style: GoogleFonts.inter(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.greenAccent,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    } else {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.05),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(
+          'UNVERIFIED',
+          style: GoogleFonts.inter(
+            fontSize: 9,
+            fontWeight: FontWeight.w700,
+            color: Colors.white38,
+          ),
+        ),
+      );
+    }
+  }
+
+  Widget _buildActionIcons(bool isActive) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GestureDetector(
+          onTap: widget.onVisibilityToggle ??
+              () async {
+                setState(() => isVisible = !isVisible);
+                try {
+                  await ApiService().updateProject(
+                      widget.project.id, {'isVisible': isVisible});
+                } catch (e) {
+                  setState(() => isVisible = !isVisible);
+                }
+              },
+          child: Icon(
+            (widget.isInPortfolio ?? isVisible)
+                ? Icons.visibility_rounded
+                : Icons.visibility_off_rounded,
+            size: 16,
+            color: (widget.isInPortfolio ?? isVisible)
+                ? Colors.white70
+                : Colors.white30,
+          ),
+        ),
+        if (widget.project.verificationStatus.toLowerCase() != 'approved' &&
+            widget.project.verificationStatus.toLowerCase() != 'verified') ...[
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) =>
+                          EditProjectScreen(project: widget.project)));
+            },
+            child: const Icon(Icons.edit_outlined,
+                size: 16, color: Colors.white30),
+          ),
+        ],
+      ],
     );
   }
 

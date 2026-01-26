@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher.dart';
-import '../../const/baseUrl.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import '../../providers/integration_provider.dart';
 
-class IntegrationIcon extends StatelessWidget {
+class IntegrationIcon extends ConsumerWidget {
   final String name;
   final bool isLive;
   final String? displayId;
@@ -18,17 +19,18 @@ class IntegrationIcon extends StatelessWidget {
   IconData _getIcon() {
     switch (name.toLowerCase()) {
       case 'github':
-        return Icons.code_rounded; // Or a custom asset if available
+        return FontAwesomeIcons.github;
       case 'linkedin':
-        return Icons.business_center_rounded; // Approximate
+        return FontAwesomeIcons.linkedinIn;
       case 'dribbble':
-        return Icons.sports_basketball_rounded; // Brand icon substitute
+        return FontAwesomeIcons.dribbble;
       case 'leetcode':
-        return Icons.terminal_rounded;
+        return Icons
+            .terminal_rounded; // FontAwesome leetcode may not be available in older versions
       case 'codeforces':
         return Icons.bar_chart_rounded;
       case 'hackerrank':
-        return Icons.integration_instructions_rounded;
+        return FontAwesomeIcons.hackerrank;
       default:
         return Icons.link_rounded;
     }
@@ -44,38 +46,35 @@ class IntegrationIcon extends StatelessWidget {
       case 'dribbble':
         return const Color(0xFFEA4C89);
       case 'leetcode':
-        return const Color(0xFFFFA116); // LeetCode Orange
+        return const Color(0xFFFFA116);
       case 'codeforces':
-        return const Color(0xFF1F8ACB); // Codeforces Blue
+        return const Color(0xFF1F8ACB);
       case 'hackerrank':
-        return const Color(0xFF00EA64); // HackerRank Green
+        return const Color(0xFF00EA64);
       default:
-        return const Color(0xFFDFFF00); // Default Lime
+        return const Color(0xFFDFFF00);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final activeColor = _getActiveColor();
 
     return GestureDetector(
       onTap: () async {
-        final provider = name.toLowerCase();
-        final urlString = '${baseUrl}integrations/$provider';
-        final Uri url = Uri.parse(urlString);
+        if (isLive) return; // Already connected
 
+        final providerId = name.toLowerCase();
         try {
-          if (await canLaunchUrl(url)) {
-            await launchUrl(url, mode: LaunchMode.externalApplication);
-          } else {
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Could not launch $urlString')),
-              );
-            }
-          }
+          await ref
+              .read(integrationListProvider.notifier)
+              .connectIntegration(providerId);
         } catch (e) {
-          print('Launch Error: $e');
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Connection failed: $e')),
+            );
+          }
         }
       },
       child: Column(
@@ -107,7 +106,7 @@ class IntegrationIcon extends StatelessWidget {
             ),
             child: Icon(
               _getIcon(),
-              size: 24,
+              size: 28, // Increased size
               color: isLive ? activeColor : Colors.white24,
             ),
           ),

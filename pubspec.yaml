@@ -37,6 +37,7 @@ dependencies:
   
   # OAuth and Web
   linkedin_login: ^3.2.3
+  flutter_web_auth_2: ^5.0.0
   
   # Network
   dio: ^5.9.0

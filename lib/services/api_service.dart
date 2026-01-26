@@ -13,6 +13,7 @@ import 'education_service.dart';
 import 'project_service.dart';
 import 'portfolio_service.dart';
 import 'verification_service.dart';
+import 'import_service.dart';
 
 class ApiService {
   // Singleton pattern
@@ -31,6 +32,7 @@ class ApiService {
   final ProjectService _projectService = ProjectService();
   final PortfolioService _portfolioService = PortfolioService();
   final VerificationService _verificationService = VerificationService();
+  final ImportService _importService = ImportService();
 
   // --- Health Check ---
   Future<bool> healthCheck() async {
@@ -136,4 +138,10 @@ class ApiService {
 
   Future<Map<String, dynamic>> getVerificationProof(String itemId) =>
       _verificationService.getVerificationProof(itemId);
+
+  // --- Import Endpoints ---
+  Future<List<dynamic>> fetchGithubRepos() => _importService.fetchGithubRepos();
+
+  Future<List<dynamic>> fetchDribbbleShots() =>
+      _importService.fetchDribbbleShots();
 }

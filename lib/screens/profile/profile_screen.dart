@@ -23,6 +23,7 @@ import '../../widgets/forms/add_education_screen.dart';
 import '../../widgets/forms/add_experience_screen.dart';
 import '../../widgets/forms/add_project_screen.dart';
 import '../../widgets/forms/form_components.dart';
+import '../../widgets/common/item_detail_dialog.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -36,6 +37,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool get isDarkMode => ref.watch(themeProvider);
   bool _showAllExperience = false;
   bool _showAllEducation = false;
+
+  void _showItemDetails(dynamic item) {
+    showDialog(
+      context: context,
+      builder: (context) => ItemDetailDialog(item: item),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -189,6 +197,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         isInPortfolio: isItemInPortfolio(exp.id, 'experience'),
                         onVisibilityToggle: () =>
                             toggleItem(exp.id, 'experience'),
+                        onTap: () => _showItemDetails(exp),
                       ),
                     )),
                 if (experiences.length > 2)
@@ -239,6 +248,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               isItemInPortfolio(projects[index].id, 'project'),
                           onVisibilityToggle: () =>
                               toggleItem(projects[index].id, 'project'),
+                          onTap: () => _showItemDetails(projects[index]),
                         ),
                       );
                     },
@@ -272,6 +282,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         isInPortfolio: isItemInPortfolio(edu.id, 'education'),
                         onVisibilityToggle: () =>
                             toggleItem(edu.id, 'education'),
+                        onTap: () => _showItemDetails(edu),
                       ),
                     )),
                 if (education.length > 2)
@@ -322,29 +333,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         }).toList(),
                       ),
                       const SizedBox(height: 16),
-                      TextButton.icon(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const SyncProfilesScreen()),
-                          );
-                        },
-                        icon: const Icon(
-                            Icons.settings_input_component_outlined,
-                            size: 16,
-                            color: Colors.white38),
-                        label: Text('Manage Integrations',
-                            style: GoogleFonts.inter(
-                                color: Colors.white38, fontSize: 13)),
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
-                          backgroundColor: Colors.white.withOpacity(0.02),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20)),
-                        ),
-                      ),
                     ],
                   ),
                 ),

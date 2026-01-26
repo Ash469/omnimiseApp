@@ -17,6 +17,7 @@ class OrganizationModel {
   final String? phone;
   final int followersCount;
   final int membersCount;
+  final int postsCount;
 
   OrganizationModel({
     required this.id,
@@ -37,6 +38,7 @@ class OrganizationModel {
     this.phone,
     this.followersCount = 0,
     this.membersCount = 0,
+    this.postsCount = 0, // ✅ add
   });
 
   factory OrganizationModel.fromJson(Map<String, dynamic> json) {
@@ -61,6 +63,8 @@ class OrganizationModel {
       phone: json['phone'],
       followersCount: json['followersCount'] ?? 0,
       membersCount: json['membersCount'] ?? 0,
+      postsCount: json['postsCount'] ?? 0,
+
     );
   }
 

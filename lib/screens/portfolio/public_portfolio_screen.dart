@@ -892,14 +892,14 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen> {
                         color: Colors.white,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "${post.likes} Likes",
-                      style: GoogleFonts.inter(
-                        fontSize: 10,
-                        color: Colors.white70,
-                      ),
-                    ),
+                    // const SizedBox(height: 4),
+                    // Text(
+                    //   "${post.likes} Likes",
+                    //   style: GoogleFonts.inter(
+                    //     fontSize: 10,
+                    //     color: Colors.white70,
+                    //   ),
+                    // ),
                   ],
                 ),
               ),

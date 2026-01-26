@@ -276,10 +276,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
+            // CircleAvatar(
+            //   radius: 24,
+            //   backgroundImage: NetworkImage(image),
+            // ),
             CircleAvatar(
               radius: 24,
-              backgroundImage: NetworkImage(image),
+              backgroundColor: AppColors.accent.withOpacity(0.2),
+              backgroundImage:
+              (imageUrl != null && imageUrl.isNotEmpty)
+                  ? NetworkImage(imageUrl)
+                  : null,
+              child: (imageUrl == null || imageUrl.isEmpty)
+                  ? Text(
+                name.isNotEmpty ? name[0].toUpperCase() : '?',
+                style: GoogleFonts.inter(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              )
+                  : null,
             ),
+
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -299,14 +318,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           ),
                         ),
                       ),
-                      if (type == 'organization') ...[
-                        const SizedBox(width: 4),
-                        const Icon(
-                          Icons.verified,
-                          size: 14,
-                          color: AppColors.accent,
-                        ),
-                      ]
+                      // if (type == 'organization') ...[
+                      //   const SizedBox(width: 4),
+                      //   const Icon(
+                      //     Icons.verified,
+                      //     size: 14,
+                      //     color: AppColors.accent,
+                      //   ),
+                      // ]
                     ],
                   ),
                   const SizedBox(height: 2),

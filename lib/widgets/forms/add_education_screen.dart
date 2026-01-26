@@ -73,14 +73,14 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
       return;
     }
 
-    if (_selectedDocument == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text(
-                'Please upload a supporting document (Diploma/Transcript)')),
-      );
-      return;
-    }
+    // if (_selectedDocument == null) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //         content: Text(
+    //             'Please upload a supporting document (Diploma/Transcript)')),
+    //   );
+    //   return;
+    // }
 
     setState(() => _isLoading = true);
 

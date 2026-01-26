@@ -178,6 +178,7 @@ class _NetworkScreenState extends ConsumerState<NetworkScreen>
                     color: Colors.grey.shade400,
                   ),
                 ),
+
                 onTap: () {
                   Navigator.push(
                     context,

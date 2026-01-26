@@ -78,14 +78,14 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
       return;
     }
 
-    if (_selectedDocument == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text(
-                'Please upload a supporting document (Payslip/Certificate)')),
-      );
-      return;
-    }
+    // if (_selectedDocument == null) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //         content: Text(
+    //             'Please upload a supporting document (Payslip/Certificate)')),
+    //   );
+    //   return;
+    // }
 
     setState(() => _isLoading = true);
 

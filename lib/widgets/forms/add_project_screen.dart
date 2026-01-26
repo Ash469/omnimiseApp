@@ -79,13 +79,13 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
       return;
     }
 
-    if (_selectedDocument == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Please upload a screenshot or project document')),
-      );
-      return;
-    }
+    // if (_selectedDocument == null) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //         content: Text('Please upload a screenshot or project document')),
+    //   );
+    //   return;
+    // }
 
     setState(() => _isLoading = true);
 
@@ -198,11 +198,11 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
           }
         }
 
-        if (result['image'] != null && result['image'].toString().isNotEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text(
-                  "Project details imported! Please upload a screenshot if needed.")));
-        }
+        // if (result['image'] != null && result['image'].toString().isNotEmpty) {
+        //   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        //       content: Text(
+        //           "Project details imported! Please upload a screenshot if needed.")));
+        // }
       });
     }
   }

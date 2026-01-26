@@ -22,8 +22,8 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
   UserModel? _selectedUser;
 
   final Map<String, String> _roles = {
-    'admin': 'Admin (Can Edit Page)',
-    'verifier': 'Verifier (Can Verify Req)',
+    'admin': 'Admin',
+    'verifier': 'Verifier',
   };
 
   Future<void> _performSearch(String query) async {

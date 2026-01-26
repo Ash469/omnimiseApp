@@ -454,7 +454,7 @@ class _Step2Content extends ConsumerWidget {
         _InputField(
           label: 'Description',
           hint: 'Tell us about your organization... (minimum 20 words)',
-          maxLines: 5,
+          maxLines: 2,
           isRequired: true,
           controller: descriptionController,
           onChanged: onDescriptionChanged,
@@ -815,7 +815,7 @@ class _PageUrlField extends StatelessWidget {
             Checkbox(
               value: value,
               onChanged: onChanged,
-              activeColor: AppColors.lightBackground,
+              activeColor: AppColors.darkBackground,
               checkColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(4),
@@ -827,7 +827,9 @@ class _PageUrlField extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'I verify that I am an authorized representative of this organization and have the right to act on its behalf in the creation and management of this page.',
+                    'I verify that I am an authorized representative of this organization'
+                        ' and have the right to act on its behalf in the creation and management '
+                        'of this page.',
                     style: AppTextStyles.bodySmall.copyWith(
                       color: isDark ? AppColors.darkText : AppColors.lightText,
                     ),

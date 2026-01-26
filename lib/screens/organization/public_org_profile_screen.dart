@@ -273,6 +273,8 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
     final followStatusAsync = ref.watch(orgFollowStatusProvider(org.id));
     final isFollowing = followStatusAsync.value?['isFollowing'] ?? false;
     final isFollowLoading = followStatusAsync.isLoading;
+    final postsAsync = ref.watch(orgPostsProvider(org.slug));
+    final membersAsync = ref.watch(organizationMembersProvider(org.id));
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
@@ -320,21 +322,23 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                         isOutlined: isFollowing,
                       ),
               ),
-              const SizedBox(width: 12),
-              _buildIconAction(Icons.mail_outline_rounded, () {}),
+              // const SizedBox(width: 12),
+              // _buildIconAction(Icons.mail_outline_rounded, () {}),
             ],
           ),
-          const SizedBox(height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildStatItem('${org.followersCount}', 'FOLLOWERS'),
-              _buildStatDivider(),
-              _buildStatItem('12', 'POSTS'), // Placeholder
-              _buildStatDivider(),
-              _buildStatItem('45', 'MEMBERS'), // Placeholder
-            ],
-          ),
+          // const SizedBox(height: 24),
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.spaceAround,
+          //   children: [
+          //     _buildStatItem('${org.followersCount}', 'FOLLOWERS'),
+          //     _buildStatDivider(),
+          //    // _buildStatItem('${org.postsCount}', 'POSTS'),
+          //    // _buildStatItem('12', 'POSTS'), // Placeholder
+          //     _buildStatDivider(),
+          //     _buildStatItem('${org.membersCount}', 'MEMBERS'),
+          //    // _buildStatItem('45', 'MEMBERS'), // Placeholder
+          //   ],
+          // ),
         ],
       ),
     );

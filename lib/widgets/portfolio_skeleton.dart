@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import '../utils/colors.dart';
 
 class PortfolioSkeleton extends StatefulWidget {
-  const PortfolioSkeleton({super.key});
+  final Widget? centerWidget;
+  const PortfolioSkeleton({super.key, this.centerWidget});
 
   @override
   State<PortfolioSkeleton> createState() => _PortfolioSkeletonState();
@@ -33,17 +34,27 @@ class _PortfolioSkeletonState extends State<PortfolioSkeleton>
   Widget build(BuildContext context) {
     const Color skeletonColor = Color(0xFF1E293B);
 
-    return Column(
+    return Stack(
       children: [
-        _buildProfileCardSkeleton(skeletonColor),
-        const SizedBox(height: 20),
-        _buildCategoryIconsSkeleton(skeletonColor),
-        const Divider(color: AppColors.divider, height: 32),
-        _buildTabSkeleton(skeletonColor),
-        const SizedBox(height: 20),
-        _buildItemCardSkeleton(skeletonColor),
-        _buildItemCardSkeleton(skeletonColor),
-        _buildItemCardSkeleton(skeletonColor),
+        Column(
+          children: [
+            _buildProfileCardSkeleton(skeletonColor),
+            const SizedBox(height: 20),
+            _buildCategoryIconsSkeleton(skeletonColor),
+            const Divider(color: AppColors.divider, height: 32),
+            _buildTabSkeleton(skeletonColor),
+            const SizedBox(height: 20),
+            _buildItemCardSkeleton(skeletonColor),
+            _buildItemCardSkeleton(skeletonColor),
+            _buildItemCardSkeleton(skeletonColor),
+          ],
+        ),
+        if (widget.centerWidget != null)
+          Positioned.fill(
+            child: Center(
+              child: widget.centerWidget!,
+            ),
+          ),
       ],
     );
   }

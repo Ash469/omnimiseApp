@@ -26,6 +26,8 @@ import '../../widgets/highlights/highlights_screen.dart';
 import '../../widgets/forms/add_education_screen.dart';
 import '../../widgets/forms/add_experience_screen.dart';
 import '../../widgets/forms/add_project_screen.dart';
+import '../../widgets/portfolio_skeleton.dart';
+import '../../widgets/cards_widget.dart';
 
 class MyPortfolioScreen extends ConsumerStatefulWidget {
   final String? roleSlug;
@@ -63,8 +65,13 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     if (currentUser == null) {
       return const Scaffold(
         backgroundColor: kMidnight,
-        body: Center(
-          child: CircularProgressIndicator(color: kLime),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              child: PortfolioSkeleton(),
+            ),
+          ),
         ),
       );
     }
@@ -73,10 +80,31 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
     final allProjects = ref.watch(projectListProvider);
     final allEducation = ref.watch(educationListProvider);
     if (portfolios.isEmpty) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: kMidnight,
-        body: Center(
-          child: CircularProgressIndicator(color: kLime),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              child: PortfolioSkeleton(
+                centerWidget: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: kLime,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'No Roles Found',
+                    style: GoogleFonts.inter(
+                      color: kMidnight,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       );
     }
@@ -271,13 +299,11 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen> {
                   Border.all(color: Colors.white.withOpacity(0.1), width: 1),
             ),
             padding: const EdgeInsets.all(4),
-            child: CircleAvatar(
-              backgroundColor: kMidnight,
-              backgroundImage: NetworkImage(
-                (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
-                    ? user.avatarUrl!
-                    : 'https://i.pravatar.cc/300?img=5',
-              ),
+            child: GenZAvatar(
+              imageUrl: user.avatarUrl,
+              initials: user.name.substring(0, 1).toUpperCase(),
+              size: 80,
+              showBorder: false,
             ),
           ),
           const SizedBox(height: 16),

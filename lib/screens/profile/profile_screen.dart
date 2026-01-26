@@ -118,14 +118,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 children: [
                   ProfileHeader(user: user),
                   const SizedBox(height: 32),
-                  const PortfolioSkeleton(),
-                  const SizedBox(height: 32),
-                  // CTA for onboarding
-                  _buildAddButton(
-                    context,
-                    label: 'Create Your First Role',
-                    color: kLime,
-                    onTap: () => _showAddPortfolioDialog(),
+                  PortfolioSkeleton(
+                    centerWidget: _buildAddButton(
+                      context,
+                      label: 'Create Your First Role',
+                      color: kLime,
+                      onTap: () => _showAddPortfolioDialog(),
+                    ),
                   ),
                 ],
               ),

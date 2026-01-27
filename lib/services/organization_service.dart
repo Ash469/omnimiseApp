@@ -122,4 +122,19 @@ class OrganizationService {
       rethrow;
     }
   }
+
+  Future<String> uploadLogo(dynamic file) async {
+    try {
+      String fileName = file.path.split('/').last;
+      FormData formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(file.path, filename: fileName),
+      });
+
+      final response = await _dio.post('upload', data: formData);
+      return response.data['url'];
+    } catch (e) {
+      print('Upload Organization Logo Error: $e');
+      rethrow;
+    }
+  }
 }

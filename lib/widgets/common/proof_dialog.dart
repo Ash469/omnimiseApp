@@ -40,12 +40,13 @@ class _ProofDialogState extends State<ProofDialog> {
       }
     } catch (e) {
       if (mounted) {
-        setState(() {
-          // Fallback to ApiService if VerificationService fails or doesn't have the method (it does, I checked)
-          // But for robustness:
-          _error = 'Failed to load proof.';
-          _isLoading = false;
-        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to load proof: ${e.toString()}'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+        Navigator.pop(context); // Close the placeholder dialog
       }
     }
   }

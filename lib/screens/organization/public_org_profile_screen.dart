@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../models/organization_model.dart';
 import '../../providers/organization_provider.dart';
 import '../../utils/colors.dart';
@@ -669,16 +670,16 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
         ],
         _buildInfoGrid(org),
         const SizedBox(height: 32),
-        Text(
-          'ORGANIZATION DETAILS',
-          style: GoogleFonts.inter(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            color: AppColors.Green,
-          ),
-        ),
-        const SizedBox(height: 16),
-        _buildDetailCard(org),
+        // Text(
+        //   'ORGANIZATION DETAILS',
+        //   style: GoogleFonts.inter(
+        //     fontSize: 12,
+        //     fontWeight: FontWeight.bold,
+        //     color: AppColors.Green,
+        //   ),
+        // ),
+        // const SizedBox(height: 16),
+        // // _buildDetailCard(org),
       ],
     );
   }
@@ -697,43 +698,67 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
         _buildInfoItem(Icons.business_center_outlined, 'INDUSTRY',
             org.industry ?? 'General'),
         _buildInfoItem(Icons.email_outlined, 'CONTACT', org.email ?? 'Hidden'),
-        _buildInfoItem(Icons.public_outlined, 'WEBSITE',
-            org.website != null ? 'Available' : 'None'),
+        _buildInfoItem(
+          Icons.public_outlined,
+          'WEBSITE',
+          org.website != null ? 'Available' : 'None',
+          onTap: org.website != null
+              ? () async {
+                  final uri = Uri.parse(org.website!);
+                  if (await canLaunchUrl(uri)) {
+                    await launchUrl(uri);
+                  }
+                }
+              : null,
+        ),
       ],
     );
   }
 
-  Widget _buildInfoItem(IconData icon, String label, String value) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.03),
+  Widget _buildInfoItem(IconData icon, String label, String value,
+      {VoidCallback? onTap}) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.06)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: AppColors.Green, size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  label,
-                  style: GoogleFonts.inter(
-                      fontSize: 8, color: Colors.white.withOpacity(0.4)),
-                ),
-                Text(
-                  value,
-                  style: GoogleFonts.inter(fontSize: 12, color: Colors.white),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.03),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white.withOpacity(0.06)),
           ),
-        ],
+          child: Row(
+            children: [
+              Icon(icon, color: AppColors.Green, size: 20),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      label,
+                      style: GoogleFonts.inter(
+                          fontSize: 8, color: Colors.white.withOpacity(0.4)),
+                    ),
+                    Text(
+                      value,
+                      style: GoogleFonts.inter(
+                          fontSize: 12,
+                          color: onTap != null ? AppColors.Green : Colors.white,
+                          fontWeight: onTap != null
+                              ? FontWeight.bold
+                              : FontWeight.normal),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -754,8 +779,8 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
           const Divider(color: Colors.white10, height: 24),
           _buildDetailRow('Type', org.type.toUpperCase()),
           const Divider(color: Colors.white10, height: 24),
-          _buildDetailRow(
-              'Status', org.kycStatus == 'approved' ? 'Verified' : 'Standard'),
+          // _buildDetailRow(
+          //     'Status', org.kycStatus == 'approved' ? 'Verified' : 'Standard'),
         ],
       ),
     );

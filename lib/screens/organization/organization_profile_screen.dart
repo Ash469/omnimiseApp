@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/organization_model.dart';
 import '../../models/verification_request_model.dart';
@@ -21,6 +23,8 @@ import '../../widgets/organization/add_member_dialog.dart';
 import '../../widgets/posts/add_post_dialog.dart';
 import '../../models/post_model.dart';
 import '../../providers/posts_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../services/post_service.dart';
 
 class OrganizationProfileScreen extends ConsumerStatefulWidget {
   final String? orgId;
@@ -239,7 +243,12 @@ class _OrganizationProfileScreenState
       children: [
         Expanded(
           child: RefreshIndicator(
-            onRefresh: () async => ref.refresh(orgPostsProvider(org.slug)),
+            onRefresh: () async {
+              ref.invalidate(orgPostsProvider(org.slug));
+              ref.invalidate(organizationByIdProvider(org.id));
+              ref.invalidate(organizationMembersProvider(org.id));
+              await ref.read(orgPostsProvider(org.slug).future);
+            },
             child: postsAsync.when(
               data: (posts) {
                 if (posts.isEmpty) {
@@ -302,6 +311,7 @@ class _OrganizationProfileScreenState
   Widget _buildMembersTab(String orgId) {
     final membersAsync = ref.watch(organizationMembersProvider(orgId));
     final currentUserRole = ref.watch(userRoleInOrgProvider(orgId));
+    final currentUser = ref.watch(currentUserProvider);
 
     return membersAsync.when(
       data: (members) {
@@ -320,16 +330,18 @@ class _OrganizationProfileScreenState
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Administrators', style: AppTextStyles.h3),
-                  TextButton(
-                    onPressed: () {},
-                    child: Text(
-                      'Manage',
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w600,
+                  if (currentUserRole == 'super_admin' ||
+                      currentUserRole == 'admin')
+                    TextButton(
+                      onPressed: () {},
+                      child: Text(
+                        'Manage',
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -377,9 +389,10 @@ class _OrganizationProfileScreenState
                             ],
                           ),
                         ),
-                        if (currentUserRole == 'super_admin' ||
-                            (member.role != 'super_admin' &&
-                                member.role != 'admin'))
+                        if (currentUserRole == 'super_admin' &&
+                            (member.role == 'admin' ||
+                                member.role == 'super_admin') &&
+                            member.userId != currentUser?.id)
                           Positioned(
                             top: 0,
                             right: 0,
@@ -417,23 +430,25 @@ class _OrganizationProfileScreenState
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('Verifiers', style: AppTextStyles.h3),
-                IconButton(
-                  icon: const Icon(Icons.add_circle_outline,
-                      color: AppColors.textPrimary),
-                  onPressed: () async {
-                    final result = await showDialog<bool>(
-                      context: context,
-                      builder: (context) => AddMemberDialog(orgId: orgId),
-                    );
-                    if (result == true) {
-                      ref.invalidate(organizationMembersProvider(orgId));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text('Member added successfully')),
+                if (currentUserRole == 'super_admin' ||
+                    currentUserRole == 'admin')
+                  IconButton(
+                    icon: const Icon(Icons.add_circle_outline,
+                        color: AppColors.textPrimary),
+                    onPressed: () async {
+                      final result = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AddMemberDialog(orgId: orgId),
                       );
-                    }
-                  },
-                ),
+                      if (result == true) {
+                        ref.invalidate(organizationMembersProvider(orgId));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('Member added successfully')),
+                        );
+                      }
+                    },
+                  ),
               ],
             ),
             const SizedBox(height: 12),
@@ -451,6 +466,7 @@ class _OrganizationProfileScreenState
                   role: member.role,
                   memberId: member.id,
                   orgId: orgId,
+                  currentUserRole: currentUserRole,
                   onRemoved: () =>
                       ref.invalidate(organizationMembersProvider(orgId)),
                 );
@@ -583,6 +599,8 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
   late TextEditingController _descriptionController;
   late TextEditingController _locationController;
 
+  File? _pickedImage;
+  final ImagePicker _picker = ImagePicker();
   bool _isLoading = false;
 
   String? _nameError;
@@ -634,6 +652,21 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
         _locationError == null;
   }
 
+  Future<void> _pickImage() async {
+    final XFile? image = await _picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 512,
+      maxHeight: 512,
+      imageQuality: 85,
+    );
+
+    if (image != null) {
+      setState(() {
+        _pickedImage = File(image.path);
+      });
+    }
+  }
+
   Future<void> _saveChanges() async {
     if (!_validateForm()) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -648,9 +681,16 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
     setState(() => _isLoading = true);
     try {
       String website = _websiteController.text.trim();
-      if (!website.startsWith('http://') && !website.startsWith('https://')) {
+      if (website.isNotEmpty &&
+          !website.startsWith('http://') &&
+          !website.startsWith('https://')) {
         website = 'https://$website';
         _websiteController.text = website;
+      }
+
+      String? logoUrl;
+      if (_pickedImage != null) {
+        logoUrl = await OrganizationService().uploadLogo(_pickedImage!);
       }
 
       await OrganizationService().updateOrganization(
@@ -662,6 +702,7 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
           'tagline': _taglineController.text.trim(),
           'description': _descriptionController.text.trim(),
           'location': _locationController.text.trim(),
+          if (logoUrl != null) 'logo': logoUrl,
         },
       );
 
@@ -694,6 +735,8 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
+        _buildLogoSection(),
+        const SizedBox(height: 20),
         _buildTextField(
           label: 'Organization Name',
           controller: _nameController,
@@ -779,6 +822,59 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildLogoSection() {
+    return Center(
+      child: Stack(
+        children: [
+          GestureDetector(
+            onTap: _pickImage,
+            child: Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                color: AppColors.darkBackground,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.divider, width: 2),
+                image: _pickedImage != null
+                    ? DecorationImage(
+                        image: FileImage(_pickedImage!),
+                        fit: BoxFit.cover,
+                      )
+                    : (widget.org.logo != null && widget.org.logo!.isNotEmpty
+                        ? DecorationImage(
+                            image: NetworkImage(widget.org.logo!),
+                            fit: BoxFit.cover,
+                          )
+                        : null),
+              ),
+              child: (_pickedImage == null &&
+                      (widget.org.logo == null || widget.org.logo!.isEmpty))
+                  ? const Icon(Icons.business,
+                      size: 40, color: AppColors.textSecondary)
+                  : null,
+            ),
+          ),
+          Positioned(
+            bottom: 0,
+            right: 0,
+            child: GestureDetector(
+              onTap: _pickImage,
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: const BoxDecoration(
+                  color: AppColors.accent,
+                  shape: BoxShape.circle,
+                ),
+                child:
+                    const Icon(Icons.camera_alt, size: 16, color: Colors.black),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1065,6 +1161,7 @@ class _VerifierTile extends StatelessWidget {
   final String role;
   final String memberId;
   final String orgId;
+  final String? currentUserRole;
   final VoidCallback onRemoved;
 
   const _VerifierTile({
@@ -1072,6 +1169,7 @@ class _VerifierTile extends StatelessWidget {
     required this.role,
     required this.memberId,
     required this.orgId,
+    this.currentUserRole,
     required this.onRemoved,
   });
 
@@ -1134,12 +1232,13 @@ class _VerifierTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          IconButton(
-            icon: const Icon(Icons.close, size: 18, color: Colors.grey),
-            onPressed: () => _removeMember(context),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-          ),
+          if (currentUserRole == 'super_admin' || currentUserRole == 'admin')
+            IconButton(
+              icon: const Icon(Icons.close, size: 18, color: Colors.grey),
+              onPressed: () => _removeMember(context),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
         ],
       ),
     );
@@ -1363,13 +1462,49 @@ class _EmptyStatePlaceholder extends StatelessWidget {
   }
 }
 
-class _PostCard extends StatelessWidget {
+class _PostCard extends StatefulWidget {
   final OrganizationModel org;
   final PostModel post;
   final bool isAdmin;
 
-  const _PostCard(
-      {required this.org, required this.post, required this.isAdmin});
+  const _PostCard({
+    required this.org,
+    required this.post,
+    required this.isAdmin,
+  });
+
+  @override
+  State<_PostCard> createState() => _PostCardState();
+}
+
+class _PostCardState extends State<_PostCard> {
+  bool _isLiked = false;
+  final PostService _postService = PostService();
+
+  @override
+  void initState() {
+    super.initState();
+    _isLiked = widget.post.isLiked;
+  }
+
+  Future<void> _handleLike() async {
+    final previousLiked = _isLiked;
+    setState(() {
+      _isLiked = !_isLiked;
+    });
+    try {
+      await _postService.likePost(widget.post.id);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLiked = previousLiked;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: ${e.toString()}')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1387,10 +1522,11 @@ class _PostCard extends StatelessWidget {
                 CircleAvatar(
                   radius: 18,
                   backgroundColor: AppColors.textTertiary,
-                  backgroundImage: org.logo != null && org.logo!.isNotEmpty
-                      ? NetworkImage(org.logo!)
-                      : null,
-                  child: org.logo == null || org.logo!.isEmpty
+                  backgroundImage:
+                      widget.org.logo != null && widget.org.logo!.isNotEmpty
+                          ? NetworkImage(widget.org.logo!)
+                          : null,
+                  child: widget.org.logo == null || widget.org.logo!.isEmpty
                       ? const Icon(Icons.business,
                           size: 18, color: AppColors.textPrimary)
                       : null,
@@ -1400,13 +1536,13 @@ class _PostCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(org.name,
+                      Text(widget.org.name,
                           style: AppTextStyles.bodyMedium
                               .copyWith(fontWeight: FontWeight.bold)),
                       Row(
                         children: [
                           Text(
-                            post.createdAt.toString().split(' ')[0],
+                            widget.post.createdAt.toString().split(' ')[0],
                             style: AppTextStyles.caption
                                 .copyWith(color: AppColors.textSecondary),
                           ),
@@ -1418,14 +1554,14 @@ class _PostCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (isAdmin)
-                  IconButton(
-                    icon:
-                        const Icon(Icons.more_horiz, color: AppColors.iconGray),
-                    onPressed: () {
-                      // Options like delete or edit
-                    },
-                  ),
+                // if (widget.isAdmin)
+                //   IconButton(
+                //     icon:
+                //         const Icon(Icons.more_horiz, color: AppColors.iconGray),
+                //     onPressed: () {
+                //       // Options like delete or edit
+                //     },
+                //   ),
               ],
             ),
           ),
@@ -1433,17 +1569,17 @@ class _PostCard extends StatelessWidget {
           // Post Content
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Text(post.content, style: AppTextStyles.bodyMedium),
+            child: Text(widget.post.content, style: AppTextStyles.bodyMedium),
           ),
 
           // Post Image
-          if (post.imageUrl != null && post.imageUrl!.isNotEmpty)
+          if (widget.post.imageUrl != null && widget.post.imageUrl!.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: Image.network(
-                  post.imageUrl!,
+                  widget.post.imageUrl!,
                   width: double.infinity,
                   fit: BoxFit.cover,
                 ),
@@ -1455,16 +1591,20 @@ class _PostCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: Row(
               children: [
-                _EngagementItem(
-                    icon: Icons.thumb_up_alt_outlined,
-                    count: post.likes.toString()),
-                const SizedBox(width: 16),
-                _EngagementItem(
-                    icon: Icons.chat_bubble_outline,
-                    count: post.comments.toString()),
-                const Spacer(),
-                const Icon(Icons.share_outlined,
-                    size: 20, color: AppColors.iconGray),
+                InkWell(
+                  onTap: _handleLike,
+                  child: _EngagementItem(
+                    icon: _isLiked
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_outline_rounded,
+                    color: _isLiked ? Colors.red : AppColors.iconGray,
+                  ),
+                ),
+                // const SizedBox(width: 16),
+                // const _EngagementItem(icon: Icons.chat_bubble_outline),
+                // const Spacer(),
+                // const Icon(Icons.share_outlined,
+                //     size: 20, color: AppColors.iconGray),
               ],
             ),
           ),
@@ -1477,23 +1617,15 @@ class _PostCard extends StatelessWidget {
 
 class _EngagementItem extends StatelessWidget {
   final IconData icon;
-  final String count;
+  final Color? color;
 
-  const _EngagementItem({required this.icon, required this.count});
+  const _EngagementItem({required this.icon, this.color});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: AppColors.iconGray),
-        const SizedBox(width: 4),
-        Text(
-          count,
-          style: AppTextStyles.caption.copyWith(
-            color: AppColors.textSecondary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        Icon(icon, size: 18, color: color ?? AppColors.iconGray),
       ],
     );
   }

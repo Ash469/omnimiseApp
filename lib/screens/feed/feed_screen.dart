@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../models/post_model.dart';
 import '../../services/post_service.dart';
 import '../../providers/feed_provider.dart';
 import '../../utils/colors.dart';
-import '../../widgets/animations/animation_widgets.dart';
 import '../../widgets/loading/shimmer_loading.dart';
 import '../portfolio/public_portfolio_screen.dart';
 import '../organization/public_org_profile_screen.dart';
@@ -313,7 +313,7 @@ class _PostCardState extends State<_PostCard> {
               radius: 20,
               backgroundColor: Colors.grey[800],
               backgroundImage: post.authorAvatar != null
-                  ? NetworkImage(post.authorAvatar!)
+                  ? CachedNetworkImageProvider(post.authorAvatar!)
                   : null,
               child: post.authorAvatar == null
                   ? Text(post.authorName[0],
@@ -422,22 +422,23 @@ class _PostCardState extends State<_PostCard> {
         );
       }
     }
-    return Image.network(
-      url,
+    return CachedNetworkImage(
+      imageUrl: url,
       width: double.infinity,
       fit: BoxFit.cover,
-      loadingBuilder: (context, child, progress) => progress == null
-          ? child
-          : Container(
-              height: 300,
-              color: Colors.grey[900],
-              child: const Center(
-                  child: CircularProgressIndicator(strokeWidth: 2))),
-      errorBuilder: (context, error, stackTrace) => Container(
+      placeholder: (context, url) => Container(
         height: 300,
         color: Colors.grey[900],
-        child:
-            const Center(child: Icon(Icons.broken_image, color: Colors.grey)),
+        child: const Center(
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+      errorWidget: (context, url, error) => Container(
+        height: 300,
+        color: Colors.grey[900],
+        child: const Center(
+          child: Icon(Icons.broken_image, color: Colors.grey),
+        ),
       ),
     );
   }
@@ -458,7 +459,15 @@ class _FullScreenImageViewer extends StatelessWidget {
               maxScale: 4.0,
               child: imageUrl.startsWith('data:image')
                   ? Image.memory(base64Decode(imageUrl.split(',').last))
-                  : Image.network(imageUrl),
+                  : CachedNetworkImage(
+                      imageUrl: imageUrl,
+                      placeholder: (context, url) => const Center(
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      errorWidget: (context, url, error) => const Center(
+                        child: Icon(Icons.broken_image, color: Colors.grey),
+                      ),
+                    ),
             ),
           ),
           Positioned(

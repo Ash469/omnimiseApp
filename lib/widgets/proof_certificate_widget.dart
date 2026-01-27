@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import '../screens/portfolio/public_portfolio_screen.dart';
+import '../screens/organization/public_org_profile_screen.dart';
 
 class ProofCertificateWidget extends StatelessWidget {
   final Map<String, dynamic> record;
@@ -75,7 +77,7 @@ class ProofCertificateWidget extends StatelessWidget {
     } else if (isExternal) {
       subtext = 'External Verifier (${displayVerifier['email'] ?? 'N/A'})';
     } else {
-      subtext = 'Verified Individual';
+      subtext = 'Omnimise User';
     }
 
     // Formatting Date
@@ -88,6 +90,38 @@ class ProofCertificateWidget extends StatelessWidget {
 
     final formattedTime =
         issuedAt != null ? DateFormat('hh:mm a').format(issuedAt) : 'N/A';
+
+    // Link/Navigation details
+    String? uniqueId;
+    if (isOrg && displayVerifier is Map) {
+      uniqueId = displayVerifier['slug'] ?? displayVerifier['_id'];
+    } else if (!isExternal && displayVerifier is Map) {
+      uniqueId = displayVerifier['username'] ?? displayVerifier['_id'];
+    }
+
+    final isClickable = !isExternal && uniqueId != null;
+
+    void navigateToVerifier() {
+      if (!isClickable) return;
+      if (isOrg) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PublicOrgProfileScreen(orgId: uniqueId!),
+          ),
+        );
+      } else {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PublicPortfolioScreen(
+              username: uniqueId!,
+              initialIndex: 1,
+            ),
+          ),
+        );
+      }
+    }
 
     return Container(
       // Dialog-like styling handled by container
@@ -195,80 +229,91 @@ class ProofCertificateWidget extends StatelessWidget {
                         border:
                             Border.all(color: Colors.white.withOpacity(0.1)),
                       ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                  color: Colors.white.withOpacity(0.2)),
-                              image: DecorationImage(
-                                image: NetworkImage(image),
-                                fit: BoxFit.cover,
+                      child: InkWell(
+                        onTap: isClickable ? navigateToVerifier : null,
+                        borderRadius: BorderRadius.circular(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: Colors.white.withOpacity(0.2)),
+                                image: DecorationImage(
+                                  image: NetworkImage(image),
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "VERIFIED BY",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white54,
-                                    letterSpacing: 1,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Wrap(
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    Text(
-                                      name,
-                                      style: GoogleFonts.inter(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                      ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "VERIFIED BY",
+                                    style: GoogleFonts.inter(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white54,
+                                      letterSpacing: 1,
                                     ),
-                                    if (isExternal) ...[
-                                      const SizedBox(width: 6),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 4, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withOpacity(0.1),
-                                          borderRadius:
-                                              BorderRadius.circular(4),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Wrap(
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      Text(
+                                        name,
+                                        style: GoogleFonts.inter(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                          color: isClickable
+                                              ? const Color(0xFFDFFF00)
+                                              : Colors.white,
+                                          decoration: isClickable
+                                              ? TextDecoration.underline
+                                              : null,
                                         ),
-                                        child: Text(
-                                          "EMAIL",
-                                          style: GoogleFonts.inter(
-                                            fontSize: 9,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.white70,
+                                      ),
+                                      if (isExternal) ...[
+                                        const SizedBox(width: 6),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 4, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color:
+                                                Colors.white.withOpacity(0.1),
+                                            borderRadius:
+                                                BorderRadius.circular(4),
+                                          ),
+                                          child: Text(
+                                            "EMAIL",
+                                            style: GoogleFonts.inter(
+                                              fontSize: 9,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white70,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ]
-                                  ],
-                                ),
-                                Text(
-                                  subtext,
-                                  style: GoogleFonts.inter(
-                                    fontSize: 12,
-                                    color: Colors.white38,
+                                      ]
+                                    ],
                                   ),
-                                ),
-                              ],
+                                  Text(
+                                    subtext,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 12,
+                                      color: Colors.white38,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
 

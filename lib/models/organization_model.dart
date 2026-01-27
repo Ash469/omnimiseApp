@@ -64,7 +64,6 @@ class OrganizationModel {
       followersCount: json['followersCount'] ?? 0,
       membersCount: json['membersCount'] ?? 0,
       postsCount: json['postsCount'] ?? 0,
-
     );
   }
 

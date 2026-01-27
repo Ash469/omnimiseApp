@@ -24,15 +24,36 @@ class MainWrapperScreen extends ConsumerWidget {
         backgroundColor: const Color(0xFF0A0F1C), // kMidnight
         elevation: 0,
         centerTitle: true,
-        title: Text(
-          currentIndex == 0 ? 'OMNIMISE' : _getTitle(currentIndex),
-          style: GoogleFonts.robotoSlab(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Colors.white,
-            letterSpacing: 2,
-          ),
-        ),
+        title: currentIndex == 0
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    'assets/playstore2.png',
+                    height: 28,
+                    width: 28,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'OMNIMISE',
+                    style: GoogleFonts.robotoSlab(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                ],
+              )
+            : Text(
+                _getTitle(currentIndex),
+                style: GoogleFonts.robotoSlab(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  letterSpacing: 2,
+                ),
+              ),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       drawer: const AppDrawer(),

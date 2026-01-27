@@ -244,27 +244,28 @@ class OrganizationFormNotifier extends StateNotifier<OrganizationFormState> {
 }
 
 final myOrganizationsProvider =
-FutureProvider<List<OrganizationModel>>((ref) async {
+    FutureProvider<List<OrganizationModel>>((ref) async {
   return OrganizationService().getMyOrganizations();
 });
 
-final organizationByIdProvider =
-FutureProvider.family<OrganizationModel, String>((ref, id) async {
+final organizationByIdProvider = FutureProvider.autoDispose
+    .family<OrganizationModel, String>((ref, id) async {
   return OrganizationService().getOrganization(id);
 });
 
-final organizationMembersProvider =
-FutureProvider.family<List<OrgMembershipModel>, String>((ref, orgId) async {
+final organizationMembersProvider = FutureProvider.autoDispose
+    .family<List<OrgMembershipModel>, String>((ref, orgId) async {
   return OrganizationService().getOrganizationMembers(orgId);
 });
 
 final orgVerificationRequestsProvider =
-FutureProvider.family<List<VerificationRequestModel>, String>(
+    FutureProvider.family<List<VerificationRequestModel>, String>(
         (ref, orgId) async {
-      return VerificationService().getOrgVerificationRequests(orgId);
-    });
+  return VerificationService().getOrgVerificationRequests(orgId);
+});
 
-final userRoleInOrgProvider = Provider.family<String?, String>((ref, orgId) {
+final userRoleInOrgProvider =
+    Provider.autoDispose.family<String?, String>((ref, orgId) {
   final members = ref.watch(organizationMembersProvider(orgId)).value;
   final currentUser = ref.watch(currentUserProvider);
   if (members == null || currentUser == null) return null;
@@ -277,16 +278,16 @@ final userRoleInOrgProvider = Provider.family<String?, String>((ref, orgId) {
 });
 
 final organizationFormProvider =
-StateNotifierProvider<OrganizationFormNotifier, OrganizationFormState>(
-      (ref) => OrganizationFormNotifier(),
+    StateNotifierProvider<OrganizationFormNotifier, OrganizationFormState>(
+  (ref) => OrganizationFormNotifier(),
 );
 
 final orgAnalyticsProvider =
-FutureProvider.family<Map<String, dynamic>, String>((ref, orgId) async {
+    FutureProvider.family<Map<String, dynamic>, String>((ref, orgId) async {
   return OrganizationService().getAnalytics(orgId);
 });
 
 final orgFollowStatusProvider =
-FutureProvider.family<Map<String, dynamic>, String>((ref, orgId) async {
+    FutureProvider.family<Map<String, dynamic>, String>((ref, orgId) async {
   return OrganizationService().getFollowStatus(orgId);
 });

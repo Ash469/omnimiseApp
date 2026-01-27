@@ -110,12 +110,26 @@ class _VerificationDetailScreenState
                       child: CircleAvatar(
                         radius: 48,
                         backgroundColor: const Color(0xFF1E293B),
-                        backgroundImage: request.requesterAvatar != null
-                            ? NetworkImage(request.requesterAvatar!)
+                        backgroundImage: (isOutgoing
+                                    ? request.verifierAvatar
+                                    : request.requesterAvatar) !=
+                                null
+                            ? NetworkImage(isOutgoing
+                                ? request.verifierAvatar!
+                                : request.requesterAvatar!)
                             : null,
-                        child: request.requesterAvatar == null
+                        child: (isOutgoing
+                                    ? request.verifierAvatar
+                                    : request.requesterAvatar) ==
+                                null
                             ? Text(
-                                (request.requesterName ?? 'U')[0].toUpperCase(),
+                                (isOutgoing
+                                        ? (request.verifierNamePopulated ??
+                                            request.verifierName ??
+                                            request.verifierEmail ??
+                                            'V')
+                                        : (request.requesterName ?? 'U'))[0]
+                                    .toUpperCase(),
                                 style: GoogleFonts.outfit(
                                   fontSize: 32,
                                   fontWeight: FontWeight.bold,
@@ -127,7 +141,12 @@ class _VerificationDetailScreenState
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      request.requesterName ?? 'Unknown User',
+                      isOutgoing
+                          ? (request.verifierNamePopulated ??
+                              request.verifierName ??
+                              request.verifierEmail ??
+                              'Verifier')
+                          : (request.requesterName ?? 'Unknown User'),
                       textAlign: TextAlign.center,
                       style: GoogleFonts.outfit(
                         fontSize: 22,
@@ -135,6 +154,31 @@ class _VerificationDetailScreenState
                         color: textColor,
                       ),
                     ),
+                    if (isOutgoing &&
+                        request.verifierId == null &&
+                        request.verifierEmail != null) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFA020F0).withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: const Color(0xFFA020F0).withOpacity(0.3),
+                          ),
+                        ),
+                        child: Text(
+                          request.verifierEmail!,
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFFA020F0),
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     _StatusPill(status: request.status),
 

@@ -316,12 +316,26 @@ class _RequestCard extends StatelessWidget {
                   CircleAvatar(
                     radius: 22,
                     backgroundColor: const Color(0xFF1E293B),
-                    backgroundImage: request.requesterAvatar != null
-                        ? NetworkImage(request.requesterAvatar!)
+                    backgroundImage: (isOutgoing
+                                ? request.verifierAvatar
+                                : request.requesterAvatar) !=
+                            null
+                        ? NetworkImage(isOutgoing
+                            ? request.verifierAvatar!
+                            : request.requesterAvatar!)
                         : null,
-                    child: request.requesterAvatar == null
+                    child: (isOutgoing
+                                ? request.verifierAvatar
+                                : request.requesterAvatar) ==
+                            null
                         ? Text(
-                            (request.requesterName ?? 'U')[0].toUpperCase(),
+                            (isOutgoing
+                                    ? (request.verifierNamePopulated ??
+                                        request.verifierName ??
+                                        request.verifierEmail ??
+                                        'V')
+                                    : (request.requesterName ?? 'U'))[0]
+                                .toUpperCase(),
                             style: GoogleFonts.outfit(
                               fontWeight: FontWeight.bold,
                               color: AppColors.vibrantPurple,
@@ -336,7 +350,7 @@ class _RequestCard extends StatelessWidget {
                       children: [
                         Text(
                           isOutgoing
-                              ? 'To: ${request.verifierNamePopulated ?? request.verifierName ?? "Verifier"}'
+                              ? 'To: ${request.verifierNamePopulated ?? request.verifierName ?? request.verifierEmail ?? "Verifier"}'
                               : (request.requesterName ?? 'Unknown User'),
                           style: GoogleFonts.outfit(
                             fontSize: 15,
@@ -344,6 +358,31 @@ class _RequestCard extends StatelessWidget {
                             color: Colors.white,
                           ),
                         ),
+                        if (isOutgoing &&
+                            request.verifierId == null &&
+                            request.verifierEmail != null) ...[
+                          const SizedBox(height: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color.fromARGB(153, 160, 32, 240).withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: const Color.fromARGB(206, 160, 32, 240).withOpacity(0.3),
+                              ),
+                            ),
+                            child: Text(
+                              request.verifierEmail!,
+                              style: GoogleFonts.inter(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFFA020F0),
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 2),
                         Text(
                           request.getTimeAgo(),

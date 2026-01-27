@@ -17,8 +17,9 @@ class ManagePortfolioItemsScreen extends StatefulWidget {
       _ManagePortfolioItemsScreenState();
 }
 
-class _ManagePortfolioItemsScreenState
-    extends State<ManagePortfolioItemsScreen> {
+class _ManagePortfolioItemsScreenState extends State<ManagePortfolioItemsScreen>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
   final ApiService _apiService = ApiService();
   bool isLoading = true;
   List<ExperienceModel> experiences = [];
@@ -32,7 +33,14 @@ class _ManagePortfolioItemsScreenState
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 3, vsync: this);
     _fetchData();
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
   }
 
   Future<void> _fetchData() async {
@@ -105,50 +113,64 @@ class _ManagePortfolioItemsScreenState
             child: const Text('Save'),
           ),
         ],
+        bottom: TabBar(
+          controller: _tabController,
+          labelColor: Colors.black,
+          unselectedLabelColor: Colors.grey,
+          indicatorColor: AppColors.primary,
+          tabs: const [
+            Tab(text: 'Experience'),
+            Tab(text: 'Education'),
+            Tab(text: 'Projects'),
+          ],
+        ),
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildSection(
-                      'Experience', experiences, selectedExperienceIds,
-                      (id, val) {
-                    setState(() {
-                      if (val == true) {
-                        selectedExperienceIds.add(id);
-                      } else {
-                        selectedExperienceIds.remove(id);
-                      }
-                    });
-                  }),
-                  const SizedBox(height: 20),
-                  _buildSection('Education', educations, selectedEducationIds,
-                      (id, val) {
-                    setState(() {
-                      if (val == true) {
-                        selectedEducationIds.add(id);
-                      } else {
-                        selectedEducationIds.remove(id);
-                      }
-                    });
-                  }),
-                  const SizedBox(height: 20),
-                  _buildSection('Projects', projects, selectedProjectIds,
-                      (id, val) {
-                    setState(() {
-                      if (val == true) {
-                        selectedProjectIds.add(id);
-                      } else {
-                        selectedProjectIds.remove(id);
-                      }
-                    });
-                  }),
-                ],
-              ),
+          : TabBarView(
+              controller: _tabController,
+              children: [
+                _buildTabSection(
+                    'Experience', experiences, selectedExperienceIds,
+                    (id, val) {
+                  setState(() {
+                    if (val == true) {
+                      selectedExperienceIds.add(id);
+                    } else {
+                      selectedExperienceIds.remove(id);
+                    }
+                  });
+                }),
+                _buildTabSection('Education', educations, selectedEducationIds,
+                    (id, val) {
+                  setState(() {
+                    if (val == true) {
+                      selectedEducationIds.add(id);
+                    } else {
+                      selectedEducationIds.remove(id);
+                    }
+                  });
+                }),
+                _buildTabSection('Projects', projects, selectedProjectIds,
+                    (id, val) {
+                  setState(() {
+                    if (val == true) {
+                      selectedProjectIds.add(id);
+                    } else {
+                      selectedProjectIds.remove(id);
+                    }
+                  });
+                }),
+              ],
             ),
+    );
+  }
+
+  Widget _buildTabSection(String title, List<dynamic> items,
+      Set<String> selectedIds, Function(String, bool?) onChanged) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: _buildSection(title, items, selectedIds, onChanged),
     );
   }
 

@@ -29,6 +29,7 @@ class VerificationRequestModel {
   final String? requesterName;
   final String? requesterAvatar;
   final String? verifierNamePopulated;
+  final String? verifierAvatar;
 
   VerificationRequestModel({
     required this.id,
@@ -47,6 +48,7 @@ class VerificationRequestModel {
     this.requesterName,
     this.requesterAvatar,
     this.verifierNamePopulated,
+    this.verifierAvatar,
   });
 
   factory VerificationRequestModel.fromJson(Map<String, dynamic> json) {
@@ -76,10 +78,11 @@ class VerificationRequestModel {
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'])
           : DateTime.now(),
-      itemDetails: json['itemDetails'],
+      itemDetails: json['itemDetails'] ?? json['item'],
       requesterName: requesterObj is Map ? requesterObj['name'] : null,
       requesterAvatar: requesterObj is Map ? requesterObj['avatarUrl'] : null,
       verifierNamePopulated: verifierObj is Map ? verifierObj['name'] : null,
+      verifierAvatar: verifierObj is Map ? verifierObj['avatarUrl'] : null,
     );
   }
 

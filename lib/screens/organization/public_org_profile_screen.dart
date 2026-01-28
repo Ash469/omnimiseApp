@@ -11,6 +11,7 @@ import '../../widgets/posts/add_post_dialog.dart';
 import '../../models/post_model.dart';
 import '../../providers/posts_provider.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../widgets/qr_modal.dart';
 
 class PublicOrgProfileScreen extends ConsumerStatefulWidget {
   final String orgId;
@@ -104,11 +105,23 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                     color: Colors.black.withOpacity(0.3),
                     shape: BoxShape.circle,
                   ),
-                  // child: IconButton(
-                  //   icon: const Icon(Icons.share_outlined,
-                  //       color: Colors.white, size: 20),
-                  //   onPressed: () {},
-                  // ),
+                  child: IconButton(
+                    icon: const Icon(Icons.qr_code_rounded,
+                        color: Colors.white, size: 20),
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        barrierColor: Colors.black.withOpacity(0.8),
+                        builder: (context) => QRModal(
+                          profileLink: 'https://omnimise.com/org/${org.slug}',
+                          name: org.name,
+                          subtitle: org.type.toUpperCase(),
+                          avatarUrl: org.logo,
+                          isOrganization: true,
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ],
               flexibleSpace: FlexibleSpaceBar(
@@ -246,7 +259,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                         fontWeight: FontWeight.bold, fontSize: 14),
                     tabs: const [
                       Tab(text: 'POSTS'),
-                      Tab(text: 'PEOPLE'),
+                      Tab(text: 'MEMBERS'),
                       Tab(text: 'ABOUT'),
                     ],
                   ),

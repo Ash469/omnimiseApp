@@ -359,6 +359,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             manualHandle = linksMap[providerId] as String?;
                           }
 
+                          // Always use getDisplayHandle to extract username from URLs
                           if (displayId == null || displayId.isEmpty) {
                             displayId =
                                 user.socialLinks?.getDisplayHandle(providerId);

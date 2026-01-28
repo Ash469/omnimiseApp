@@ -28,6 +28,7 @@ import '../../widgets/forms/add_experience_screen.dart';
 import '../../widgets/forms/add_project_screen.dart';
 import '../../widgets/portfolio_skeleton.dart';
 import '../../widgets/cards_widget.dart';
+import '../../widgets/qr_modal.dart';
 
 class MyPortfolioScreen extends ConsumerStatefulWidget {
   final String? roleSlug;
@@ -305,21 +306,63 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center, // Centering text
         children: [
-          Container(
-            width: 90,
-            height: 90,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border:
-                  Border.all(color: Colors.white.withOpacity(0.1), width: 1),
-            ),
-            padding: const EdgeInsets.all(4),
-            child: GenZAvatar(
-              imageUrl: user.avatarUrl,
-              initials: user.name.substring(0, 1).toUpperCase(),
-              size: 80,
-              showBorder: false,
-            ),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 90,
+                height: 90,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                      color: Colors.white.withOpacity(0.1), width: 1),
+                ),
+                padding: const EdgeInsets.all(4),
+                child: GenZAvatar(
+                  imageUrl: user.avatarUrl,
+                  initials: user.name.substring(0, 1).toUpperCase(),
+                  size: 80,
+                  showBorder: false,
+                ),
+              ),
+              // QR Badge
+              Positioned(
+                bottom: 0,
+                right: 0,
+                child: GestureDetector(
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      barrierColor: Colors.black.withOpacity(0.8),
+                      builder: (context) => QRModal(
+                        profileLink:
+                            'https://omnimise.com/portfolio/${user.username}',
+                        name: user.name,
+                        subtitle: '@${user.username}',
+                        avatarUrl: user.avatarUrl,
+                        isOrganization: false,
+                      ),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      color: kLime,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: kMidnight,
+                        width: 2,
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.qr_code_rounded,
+                      size: 16,
+                      color: Color(0xFF0A0F1C),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           Text(
@@ -357,6 +400,53 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+          const SizedBox(height: 16),
+          // QR Code Button
+          // GestureDetector(
+          //   onTap: () {
+          //     showDialog(
+          //       context: context,
+          //       barrierColor: Colors.black.withOpacity(0.8),
+          //       builder: (context) => QRModal(
+          //         profileLink:
+          //             'https://omnimise.com/portfolio/${user.username}',
+          //         name: user.name,
+          //         subtitle: '@${user.username}',
+          //         avatarUrl: user.avatarUrl,
+          //         isOrganization: false,
+          //       ),
+          //     );
+          //   },
+          //   child: Container(
+          //     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          //     decoration: BoxDecoration(
+          //       color: Colors.white.withValues(alpha: 0.05),
+          //       borderRadius: BorderRadius.circular(10),
+          //       border: Border.all(
+          //         color: kLime.withValues(alpha: 0.2),
+          //       ),
+          //     ),
+          //     // child: Row(
+          //     //   mainAxisSize: MainAxisSize.min,
+          //     //   children: [
+          //     //     Icon(
+          //     //       Icons.qr_code_rounded,
+          //     //       color: kLime,
+          //     //       size: 18,
+          //     //     ),
+          //     //     const SizedBox(width: 8),
+          //     //     Text(
+          //     //       'Share Profile',
+          //     //       style: GoogleFonts.inter(
+          //     //         fontSize: 13,
+          //     //         fontWeight: FontWeight.w600,
+          //     //         color: kLime,
+          //     //       ),
+          //     //     ),
+          //     //   ],
+          //     // ),
+          //   ),
+          // ),
           // Removed Toggle from here as it is moved up
         ],
       ),

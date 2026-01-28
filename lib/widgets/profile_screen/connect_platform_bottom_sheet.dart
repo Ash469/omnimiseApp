@@ -51,9 +51,25 @@ class _ConnectPlatformBottomSheetState
     setState(() => _isLoading = true);
 
     try {
+      // Extract username from URL if a full URL is provided
+      String normalizedValue = value;
+
+      // If it's a URL, extract the username/handle
+      if (value.toLowerCase().startsWith('https')) {
+        // Remove trailing slash
+        String cleanUrl =
+            value.endsWith('/') ? value.substring(0, value.length - 1) : value;
+
+        // Extract the last part of the URL path as the username
+        final parts = cleanUrl.split('/');
+        if (parts.isNotEmpty) {
+          normalizedValue = parts.last;
+        }
+      }
+
       // Use dot notation as per the integration guide
       final updateData = {
-        'socialLinks.${widget.platform.toLowerCase()}': value,
+        'socialLinks.${widget.platform.toLowerCase()}': normalizedValue,
       };
 
       await ref.read(authProvider.notifier).refreshUser(); // Just in case

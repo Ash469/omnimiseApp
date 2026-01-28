@@ -8,6 +8,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../services/verification_service.dart';
 import '../../widgets/proof_certificate_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../widgets/qr_modal.dart';
 
 class CompanyView extends StatefulWidget {
   final UserModel user;
@@ -352,34 +353,75 @@ class _CompanyViewState extends State<CompanyView> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                  color: Colors.white.withOpacity(0.1),
-                  width: 1), // Subtle border
-            ),
-            child: CircleAvatar(
-              radius: 32,
-              backgroundColor: const Color(0xFF0A0F1C),
-              backgroundImage: (widget.user.avatarUrl != null &&
-                      widget.user.avatarUrl!.isNotEmpty)
-                  ? NetworkImage(widget.user.avatarUrl!)
-                  : null,
-              child: (widget.user.avatarUrl == null ||
-                      widget.user.avatarUrl!.isEmpty)
-                  ? Text(
-                      widget.user.name.isNotEmpty
-                          ? widget.user.name[0].toUpperCase()
-                          : '?',
-                      style: GoogleFonts.inter(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+          Stack(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                      color: Colors.white.withOpacity(0.1),
+                      width: 1), // Subtle border
+                ),
+                child: CircleAvatar(
+                  radius: 32,
+                  backgroundColor: const Color(0xFF0A0F1C),
+                  backgroundImage: (widget.user.avatarUrl != null &&
+                          widget.user.avatarUrl!.isNotEmpty)
+                      ? NetworkImage(widget.user.avatarUrl!)
+                      : null,
+                  child: (widget.user.avatarUrl == null ||
+                          widget.user.avatarUrl!.isEmpty)
+                      ? Text(
+                          widget.user.name.isNotEmpty
+                              ? widget.user.name[0].toUpperCase()
+                              : '?',
+                          style: GoogleFonts.inter(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        )
+                      : null,
+                ),
+              ),
+              // QR Badge
+              Positioned(
+                bottom: 0,
+                right: 0,
+                child: GestureDetector(
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      barrierColor: Colors.black.withOpacity(0.8),
+                      builder: (context) => QRModal(
+                        profileLink:
+                            'https://omnimise.com/portfolio/${widget.user.username}',
+                        name: widget.user.name,
+                        subtitle: '@${widget.user.username}',
+                        avatarUrl: widget.user.avatarUrl,
+                        isOrganization: false,
                       ),
-                    )
-                  : null,
-            ),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDFFF00),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: const Color(0xFF0A0F1C),
+                        width: 2,
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.qr_code_rounded,
+                      size: 14,
+                      color: Color(0xFF0A0F1C),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(width: 16),
           Expanded(

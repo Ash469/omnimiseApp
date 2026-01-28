@@ -76,8 +76,31 @@ class AuthWrapper extends ConsumerWidget {
   }
 }
 
-class _AppInitialLoading extends StatelessWidget {
+class _AppInitialLoading extends StatefulWidget {
   const _AppInitialLoading();
+
+  @override
+  State<_AppInitialLoading> createState() => _AppInitialLoadingState();
+}
+
+class _AppInitialLoadingState extends State<_AppInitialLoading>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 2),
+      vsync: this,
+    )..repeat(); // Repeat the animation infinitely
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,21 +110,22 @@ class _AppInitialLoading extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Using a custom loader that matches the app's aesthetic
-            SizedBox(
-              width: 50,
-              height: 50,
-              child: CircularProgressIndicator(
-                color: AppColors.neonYellow,
-                strokeWidth: 3,
+            // Rotating logo animation
+            RotationTransition(
+              turns: _controller,
+              child: Image.asset(
+                'assets/playstore2.png',
+                width: 80,
+                height: 80,
+                fit: BoxFit.contain,
               ),
             ),
             const SizedBox(height: 24),
-            Text(
+            const Text(
               'OMNIMISE',
               style: TextStyle(
                 color: AppColors.neonYellow,
-                fontSize: 16,
+                fontSize: 26,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 4.0,
               ),

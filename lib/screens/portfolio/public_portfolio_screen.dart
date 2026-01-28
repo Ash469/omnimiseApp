@@ -22,6 +22,7 @@ import '../../models/connection_story_model.dart';
 import '../../services/verification_service.dart';
 import '../../widgets/proof_certificate_widget.dart';
 import '../../widgets/portfolio_skeleton.dart';
+import '../../widgets/qr_modal.dart';
 
 class PublicPortfolioScreen extends ConsumerStatefulWidget {
   final String username;
@@ -377,32 +378,76 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            width: 90,
-            height: 90,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border:
-                  Border.all(color: Colors.white.withOpacity(0.1), width: 1),
-            ),
-            padding: const EdgeInsets.all(4),
-            child: CircleAvatar(
-              backgroundColor: kMidnight,
-              backgroundImage:
-                  (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
-                      ? NetworkImage(user.avatarUrl!)
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 90,
+                height: 90,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                      color: Colors.white.withOpacity(0.1), width: 1),
+                ),
+                padding: const EdgeInsets.all(4),
+                child: CircleAvatar(
+                  backgroundColor: kMidnight,
+                  backgroundImage:
+                      (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
+                          ? NetworkImage(user.avatarUrl!)
+                          : null,
+                  child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
+                      ? Text(
+                          user.name.isNotEmpty
+                              ? user.name[0].toUpperCase()
+                              : '?',
+                          style: GoogleFonts.inter(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        )
                       : null,
-              child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
-                  ? Text(
-                      user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
-                      style: GoogleFonts.inter(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                ),
+              ),
+              // QR Badge
+              Positioned(
+                bottom: 0,
+                right: 0,
+                child: GestureDetector(
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      barrierColor: Colors.black.withOpacity(0.8),
+                      builder: (context) => QRModal(
+                        profileLink:
+                            'https://omnimise.com/portfolio/${user.username}',
+                        name: user.name,
+                        subtitle: '@${user.username}',
+                        avatarUrl: user.avatarUrl,
+                        isOrganization: false,
                       ),
-                    )
-                  : null,
-            ),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      color: kLime,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: kMidnight,
+                        width: 2,
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.qr_code_rounded,
+                      size: 16,
+                      color: Color(0xFF0A0F1C),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           Text(
@@ -441,7 +486,44 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
               ),
             ),
           const SizedBox(height: 16),
-          _buildFollowAction(user.id, kLime, kMidnight),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildFollowAction(user.id, kLime, kMidnight),
+              const SizedBox(width: 12),
+              // GestureDetector(
+              //   onTap: () {
+              //     showDialog(
+              //       context: context,
+              //       barrierColor: Colors.black.withOpacity(0.8),
+              //       builder: (context) => QRModal(
+              //         profileLink:
+              //             'https://omnimise.com/portfolio/${user.username}',
+              //         name: user.name,
+              //         subtitle: '@${user.username}',
+              //         avatarUrl: user.avatarUrl,
+              //         isOrganization: false,
+              //       ),
+              //     );
+              //   },
+              //   child: Container(
+              //     padding: const EdgeInsets.all(10),
+              //     decoration: BoxDecoration(
+              //       color: Colors.white.withValues(alpha: 0.05),
+              //       borderRadius: BorderRadius.circular(10),
+              //       border: Border.all(
+              //         color: kLime.withValues(alpha: 0.2),
+              //       ),
+              //     ),
+              //     child: Icon(
+              //       Icons.qr_code_rounded,
+              //       color: kLime,
+              //       size: 20,
+              //     ),
+              //   ),
+              // ),
+            ],
+          ),
         ],
       ),
     );

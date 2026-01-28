@@ -23,6 +23,7 @@ dependencies:
   image_cropper: ^11.0.0
   iconsax_flutter: ^1.0.1
   image_picker: ^1.2.1
+  qr_flutter: ^4.1.0
   # UI
   cupertino_icons:
   google_fonts:

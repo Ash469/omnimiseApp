@@ -69,7 +69,8 @@ class SocialLinks {
   String? getFullUrl(String platform) {
     final handle = toJson()[platform.toLowerCase()] as String?;
     if (handle == null || handle.isEmpty) return null;
-    if (handle.startsWith('http')) return handle;
+    // Case-insensitive check for URLs (handles http, Https, HTTP, etc.)
+    if (handle.toLowerCase().startsWith('http')) return handle;
 
     switch (platform.toLowerCase()) {
       case 'github':

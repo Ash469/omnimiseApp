@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/skill_cert_publica_model.dart';
 import '../../utils/colors.dart';
@@ -635,8 +636,11 @@ class HighlightStoryBuilder {
             ),
             const SizedBox(height: 48),
             GestureDetector(
-              onTap: () {
-                // Open URL
+              onTap: () async {
+                final uri = Uri.parse(connection.url);
+                if (await canLaunchUrl(uri)) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
               },
               child: Container(
                 padding:

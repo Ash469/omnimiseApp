@@ -71,6 +71,8 @@ class IntegrationIcon extends ConsumerWidget {
         return FontAwesomeIcons.linkedinIn;
       case 'dribbble':
         return FontAwesomeIcons.dribbble;
+      case 'instagram':
+        return FontAwesomeIcons.instagram;
       case 'leetcode':
         return Icons.terminal_rounded;
       case 'codeforces':
@@ -98,6 +100,8 @@ class IntegrationIcon extends ConsumerWidget {
       case 'linkedin':
         return const Color(0xFF0077B5);
       case 'dribbble':
+        return const Color(0xFFEA4C89);
+      case 'instagram':
         return const Color(0xFFEA4C89);
       case 'leetcode':
         return const Color(0xFFFFA116);

@@ -70,6 +70,20 @@ class IntegrationListNotifier extends StateNotifier<List<IntegrationModel>> {
       status: IntegrationStatus.disconnected,
     ),
     IntegrationModel(
+      id: 'instagram',
+      name: 'Instagram',
+      description: 'Projects',
+      icon: 'assets/icons/instagram.png',
+      status: IntegrationStatus.disconnected,
+    ),
+    IntegrationModel(
+      id: 'twitter',
+      name: 'Twitter',
+      description: 'Projects',
+      icon: 'assets/icons/twitter.png',
+      status: IntegrationStatus.disconnected,
+    ),
+    IntegrationModel(
       id: 'resume',
       name: 'Resume',
       description: 'Document',

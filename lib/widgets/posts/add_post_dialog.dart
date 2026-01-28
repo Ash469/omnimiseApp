@@ -26,33 +26,189 @@ class _AddPostDialogState extends State<AddPostDialog> {
   final _picker = ImagePicker();
   String _selectedCategory = 'project'; // Default for org posts
 
+
   Future<void> _pickImage() async {
-    final XFile? pickedFile =
-        await _picker.pickImage(source: ImageSource.gallery);
+    // Show bottom sheet to choose between camera and gallery
+    final ImageSource? source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.textSecondary.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Choose Image Source',
+              style: AppTextStyles.h3.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 24),
+            _buildSourceOption(
+              icon: Icons.camera_alt_rounded,
+              label: 'Take Photo',
+              onTap: () => Navigator.pop(context, ImageSource.camera),
+            ),
+            const SizedBox(height: 12),
+            _buildSourceOption(
+              icon: Icons.photo_library_rounded,
+              label: 'Choose from Gallery',
+              onTap: () => Navigator.pop(context, ImageSource.gallery),
+            ),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                'Cancel',
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
 
-    if (pickedFile != null) {
-      final imageFile = File(pickedFile.path);
+    if (source == null) return;
 
-      // Show dialog to ask if user wants to crop
-      final shouldCrop = await _showCropDialog();
+    try {
+      // Pick image with reduced quality for camera
+      final XFile? pickedFile = await _picker.pickImage(
+        source: source,
+        maxWidth: 1920,
+        maxHeight: 1920,
+        imageQuality: 85, // Compress during capture/selection
+      );
 
-      if (shouldCrop == true) {
-        // User wants to crop
-        final croppedFile = await UploadService().cropImage(imageFile, context);
-        if (croppedFile != null) {
+      if (pickedFile != null) {
+        final imageFile = File(pickedFile.path);
+
+        // Show dialog to ask if user wants to crop
+        final shouldCrop = await _showCropDialog();
+
+        if (shouldCrop == true) {
+          final croppedFile = await UploadService().cropImage(imageFile, context);
+          if (croppedFile != null) {
+            // Compress the cropped file
+            final compressedFile = await UploadService().compressImage(croppedFile);
+            setState(() {
+              _selectedImage = compressedFile ?? croppedFile;
+            });
+          }
+        } else if (shouldCrop == false) {
+          // Compress the original file
+          final compressedFile = await UploadService().compressImage(imageFile);
           setState(() {
-            _selectedImage = croppedFile;
+            _selectedImage = compressedFile ?? imageFile;
           });
         }
-      } else if (shouldCrop == false) {
-        // User doesn't want to crop, use original
-        setState(() {
-          _selectedImage = imageFile;
-        });
       }
-      // If null, user cancelled the dialog
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error selecting image: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
+
+// Add this helper method to build source options
+  Widget _buildSourceOption({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+        decoration: BoxDecoration(
+          color: AppColors.textPrimary.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.textPrimary.withValues(alpha: 0.1),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.textPrimary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                icon,
+                color: AppColors.textPrimary,
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Text(
+              label,
+              style: AppTextStyles.bodyLarge.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const Spacer(),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 16,
+              color: AppColors.textSecondary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+
+  // Future<void> _pickImage() async {
+  //   final XFile? pickedFile =
+  //       await _picker.pickImage(source: ImageSource.gallery);
+  //
+  //   if (pickedFile != null) {
+  //     final imageFile = File(pickedFile.path);
+  //
+  //     // Show dialog to ask if user wants to crop
+  //     final shouldCrop = await _showCropDialog();
+  //
+  //     if (shouldCrop == true) {
+  //       // User wants to crop
+  //       final croppedFile = await UploadService().cropImage(imageFile, context);
+  //       if (croppedFile != null) {
+  //         setState(() {
+  //           _selectedImage = croppedFile;
+  //         });
+  //       }
+  //     } else if (shouldCrop == false) {
+  //       // User doesn't want to crop, use original
+  //       setState(() {
+  //         _selectedImage = imageFile;
+  //       });
+  //     }
+  //     // If null, user cancelled the dialog
+  //   }
+  // }
 
   Future<bool?> _showCropDialog() async {
     return showDialog<bool>(

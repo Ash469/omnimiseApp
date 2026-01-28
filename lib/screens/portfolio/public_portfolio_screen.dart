@@ -13,7 +13,7 @@ import '../../providers/follow_provider.dart';
 import '../../providers/service_providers.dart';
 import '../../utils/colors.dart';
 import '../main_wrapper_screen.dart';
-import '../../widgets/common/custom_bottom_nav_bar.dart';
+//import '../../widgets/common/custom_bottom_nav_bar.dart';
 import './company_view_widget.dart';
 import '../../widgets/highlights/highlights_screen.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -273,18 +273,18 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
               ),
             ),
           ),
-          bottomNavigationBar: CustomBottomNavBar(
-            currentIndex: _currentIndex,
-            onTap: (index) {
-              if (index == 4) return;
-              ref.read(navigationProvider.notifier).state = index;
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const MainWrapperScreen()),
-                (route) => false,
-              );
-            },
-          ),
+          // bottomNavigationBar: CustomBottomNavBar(
+          //   currentIndex: _currentIndex,
+          //   onTap: (index) {
+          //     if (index == 4) return;
+          //     ref.read(navigationProvider.notifier).state = index;
+          //     Navigator.pushAndRemoveUntil(
+          //       context,
+          //       MaterialPageRoute(builder: (_) => const MainWrapperScreen()),
+          //       (route) => false,
+          //     );
+          //   },
+          // ),
         );
       },
       loading: () => const Scaffold(

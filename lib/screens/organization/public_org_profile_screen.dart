@@ -698,6 +698,46 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
   }
 
   Widget _buildInfoGrid(OrganizationModel org) {
+    // Create a list of info items that have valid data
+    final List<Widget> infoItems = [];
+
+    // Add location only if it exists and is not empty
+    if (org.location != null && org.location!.isNotEmpty) {
+      infoItems.add(_buildInfoItem(
+          Icons.location_on_outlined, 'LOCATION', org.location!));
+    }
+
+    // Add industry only if it exists and is not empty
+    if (org.industry != null && org.industry!.isNotEmpty) {
+      infoItems.add(_buildInfoItem(
+          Icons.business_center_outlined, 'INDUSTRY', org.industry!));
+    }
+    // Add contact only if it exists and is not "Hidden"
+    if (org.email != null && org.email!.isNotEmpty) {
+      infoItems.add(_buildInfoItem(Icons.email_outlined, 'CONTACT', org.email!));
+    }
+
+    // Add website only if it exists and is not empty
+    if (org.website != null && org.website!.isNotEmpty) {
+      infoItems.add(_buildInfoItem(
+        Icons.public_outlined,
+        'WEBSITE',
+        'Available',
+        onTap: () async {
+          final uri = Uri.parse(org.website!);
+          if (await canLaunchUrl(uri)) {
+            await launchUrl(uri);
+          }
+        },
+      ));
+    }
+
+    // If no info items, return empty container
+    if (infoItems.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    // Return grid with only the valid items
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -705,28 +745,40 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
       mainAxisSpacing: 16,
       crossAxisSpacing: 16,
       childAspectRatio: 2.5,
-      children: [
-        _buildInfoItem(
-            Icons.location_on_outlined, 'LOCATION', org.location ?? 'Global'),
-        _buildInfoItem(Icons.business_center_outlined, 'INDUSTRY',
-            org.industry ?? 'General'),
-        _buildInfoItem(Icons.email_outlined, 'CONTACT', org.email ?? 'Hidden'),
-        _buildInfoItem(
-          Icons.public_outlined,
-          'WEBSITE',
-          org.website != null ? 'Available' : 'None',
-          onTap: org.website != null
-              ? () async {
-                  final uri = Uri.parse(org.website!);
-                  if (await canLaunchUrl(uri)) {
-                    await launchUrl(uri);
-                  }
-                }
-              : null,
-        ),
-      ],
+      children: infoItems,
     );
   }
+
+  // Widget _buildInfoGrid(OrganizationModel org) {
+  //   return GridView.count(
+  //     shrinkWrap: true,
+  //     physics: const NeverScrollableScrollPhysics(),
+  //     crossAxisCount: 2,
+  //     mainAxisSpacing: 16,
+  //     crossAxisSpacing: 16,
+  //     childAspectRatio: 2.5,
+  //     children: [
+  //       _buildInfoItem(
+  //           Icons.location_on_outlined, 'LOCATION', org.location ?? 'Global'),
+  //       _buildInfoItem(Icons.business_center_outlined, 'INDUSTRY',
+  //           org.industry ?? 'General'),
+  //       _buildInfoItem(Icons.email_outlined, 'CONTACT', org.email ?? 'Hidden'),
+  //       _buildInfoItem(
+  //         Icons.public_outlined,
+  //         'WEBSITE',
+  //         org.website != null ? 'Available' : 'None',
+  //         onTap: org.website != null
+  //             ? () async {
+  //                 final uri = Uri.parse(org.website!);
+  //                 if (await canLaunchUrl(uri)) {
+  //                   await launchUrl(uri);
+  //                 }
+  //               }
+  //             : null,
+  //       ),
+  //     ],
+  //   );
+  // }
 
   Widget _buildInfoItem(IconData icon, String label, String value,
       {VoidCallback? onTap}) {

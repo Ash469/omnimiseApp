@@ -567,6 +567,38 @@ class HighlightStoryBuilder {
         icon = FontAwesomeIcons.linkedin;
         color = const Color(0xFF0077B5);
         break;
+      case 'behance':
+        icon = FontAwesomeIcons.behance;
+        color = const Color(0xFF1769FF);
+        break;
+      case 'instagram':
+        icon = FontAwesomeIcons.instagram;
+        color = const Color(0xFFEA4C89);
+        break;
+      case 'resume':
+        icon = Icons.description_rounded;
+        color = const Color(0xFFDFFF00);
+        break;
+      case 'dribbble':
+        icon = FontAwesomeIcons.dribbble;
+        color = const Color(0xFFEA4C89);
+        break;
+      case 'leetcode':
+        icon = Icons.terminal_rounded;
+        color = const Color(0xFFFFA116);
+        break;
+      case 'codeforces':
+        icon = Icons.bar_chart_rounded;
+        color = const Color(0xFF1F8ACB);
+        break;
+      case 'hackerrank':
+        icon = FontAwesomeIcons.hackerrank;
+        color = const Color(0xFF00EA64);
+        break;
+      case 'facebook':
+        icon = FontAwesomeIcons.facebook;
+        color = const Color(0xFF1877F2);
+        break;
       case 'twitter':
       case 'x':
         icon = FontAwesomeIcons.xTwitter;

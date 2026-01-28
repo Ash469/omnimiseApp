@@ -946,6 +946,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
     );
   }
 
+
   Widget _buildSocialPostCard(
       PostModel post, Color kMidnight, Color kLime, Color kPurple) {
     return GestureDetector(
@@ -1029,6 +1030,90 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
       ),
     );
   }
+
+  // Widget _buildSocialPostCard(
+  //     PostModel post, Color kMidnight, Color kLime, Color kPurple) {
+  //   return GestureDetector(
+  //     onTap: () => _showDetailPopup(context, post, 'Post'),
+  //     child: Container(
+  //       clipBehavior: Clip.antiAlias,
+  //       decoration: BoxDecoration(
+  //         color: Colors.white.withOpacity(0.04),
+  //         borderRadius: BorderRadius.circular(16),
+  //         border: Border.all(color: Colors.white.withOpacity(0.08)),
+  //       ),
+  //       child: Stack(
+  //         fit: StackFit.expand,
+  //         children: [
+  //           // Full Background Image from Post
+  //           if (post.imageUrl != null && post.imageUrl!.isNotEmpty)
+  //             Image.network(
+  //               post.imageUrl!,
+  //               fit: BoxFit.cover,
+  //               errorBuilder: (_, __, ___) =>
+  //                   _buildFallbackGridIcon(Icons.article_outlined),
+  //             )
+  //           else
+  //             _buildFallbackGridIcon(Icons.article_outlined),
+  //
+  //           // Gradient Overlay
+  //           Positioned(
+  //             bottom: 0,
+  //             left: 0,
+  //             right: 0,
+  //             height: 100,
+  //             child: Container(
+  //               decoration: BoxDecoration(
+  //                 gradient: LinearGradient(
+  //                   begin: Alignment.topCenter,
+  //                   end: Alignment.bottomCenter,
+  //                   colors: [
+  //                     Colors.transparent,
+  //                     Colors.black.withOpacity(0.9),
+  //                   ],
+  //                 ),
+  //               ),
+  //             ),
+  //           ),
+  //
+  //           // Bottom Banner Content
+  //           Positioned(
+  //             bottom: 0,
+  //             left: 0,
+  //             right: 0,
+  //             child: Padding(
+  //               padding: const EdgeInsets.all(12),
+  //               child: Column(
+  //                 mainAxisSize: MainAxisSize.min,
+  //                 crossAxisAlignment: CrossAxisAlignment.start,
+  //                 children: [
+  //                   Text(
+  //                     post.content,
+  //                     maxLines: 2,
+  //                     overflow: TextOverflow.ellipsis,
+  //                     style: GoogleFonts.merriweather(
+  //                       fontSize: 13,
+  //                       fontWeight: FontWeight.bold,
+  //                       color: Colors.white,
+  //                     ),
+  //                   ),
+  //                   const SizedBox(height: 4),
+  //                   Text(
+  //                     "${post.likes} Likes",
+  //                     style: GoogleFonts.inter(
+  //                       fontSize: 10,
+  //                       color: Colors.white70,
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //             ),
+  //           ),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Future<void> _showProof(String itemId) async {
     try {
@@ -1199,15 +1284,22 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
   void _showDetailPopup(BuildContext context, dynamic item, String type) {
     bool isVerified = false;
     String? itemId;
+    String? imageUrl;
+
     if (item is ExperienceModel) {
       isVerified = item.verificationStatus == 'verified';
       itemId = item.id;
+      imageUrl = item.media.isNotEmpty ? item.media[0] : item.logo;
     } else if (item is ProjectModel) {
       isVerified = item.verificationStatus == 'verified';
       itemId = item.id;
+      imageUrl = item.image ?? (item.media.isNotEmpty ? item.media[0] : null);
     } else if (item is EducationModel) {
       isVerified = item.verificationStatus == 'verified';
       itemId = item.id;
+      imageUrl = item.media.isNotEmpty ? item.media[0] : item.logo;
+    } else if (item is PostModel) {
+      imageUrl = item.imageUrl;
     }
 
     showDialog(
@@ -1222,6 +1314,30 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Post Image Header (only for posts)
+                  if (type == 'Post' && imageUrl != null && imageUrl.isNotEmpty)
+                    ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(20),
+                        topRight: Radius.circular(20),
+                      ),
+                      child: Image.network(
+                        imageUrl,
+                        height: 250,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          height: 250,
+                          color: Colors.white.withOpacity(0.05),
+                          child: const Icon(
+                            Icons.image_not_supported_outlined,
+                            size: 48,
+                            color: Colors.white24,
+                          ),
+                        ),
+                      ),
+                    ),
+
                   Padding(
                     padding: const EdgeInsets.all(20),
                     child: Column(
@@ -1353,9 +1469,9 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                               ),
                               style: TextButton.styleFrom(
                                 backgroundColor:
-                                    const Color(0xFFDFFF00), // Lime
+                                const Color(0xFFDFFF00), // Lime
                                 padding:
-                                    const EdgeInsets.symmetric(vertical: 16),
+                                const EdgeInsets.symmetric(vertical: 16),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -1377,9 +1493,9 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                                       color: const Color(0xFF00FF94))),
                               style: OutlinedButton.styleFrom(
                                 padding:
-                                    const EdgeInsets.symmetric(vertical: 16),
+                                const EdgeInsets.symmetric(vertical: 16),
                                 side:
-                                    const BorderSide(color: Color(0xFF00FF94)),
+                                const BorderSide(color: Color(0xFF00FF94)),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
                                 ),
@@ -1417,6 +1533,229 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
       ),
     );
   }
+
+
+  // void _showDetailPopup(BuildContext context, dynamic item, String type) {
+  //   bool isVerified = false;
+  //   String? itemId;
+  //   if (item is ExperienceModel) {
+  //     isVerified = item.verificationStatus == 'verified';
+  //     itemId = item.id;
+  //   } else if (item is ProjectModel) {
+  //     isVerified = item.verificationStatus == 'verified';
+  //     itemId = item.id;
+  //   } else if (item is EducationModel) {
+  //     isVerified = item.verificationStatus == 'verified';
+  //     itemId = item.id;
+  //   }
+  //
+  //   showDialog(
+  //     context: context,
+  //     builder: (context) => Dialog(
+  //       backgroundColor: const Color(0xFF0A0F1C),
+  //       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+  //       child: Stack(
+  //         children: [
+  //           SingleChildScrollView(
+  //             child: Column(
+  //               mainAxisSize: MainAxisSize.min,
+  //               crossAxisAlignment: CrossAxisAlignment.stretch,
+  //               children: [
+  //                 Padding(
+  //                   padding: const EdgeInsets.all(20),
+  //                   child: Column(
+  //                     crossAxisAlignment: CrossAxisAlignment.start,
+  //                     children: [
+  //                       // Title
+  //                       Text(
+  //                         _getItemTitle(item),
+  //                         style: GoogleFonts.merriweather(
+  //                           fontSize: 22,
+  //                           fontWeight: FontWeight.bold,
+  //                           color: Colors.white,
+  //                         ),
+  //                       ),
+  //                       const SizedBox(height: 8),
+  //                       // Date Range
+  //                       Row(
+  //                         children: [
+  //                           const Icon(Icons.calendar_today_rounded,
+  //                               size: 16, color: Colors.white54),
+  //                           const SizedBox(width: 8),
+  //                           Text(
+  //                             _getItemDateRange(item),
+  //                             style: GoogleFonts.spaceMono(
+  //                               fontSize: 13,
+  //                               color: Colors.white54,
+  //                             ),
+  //                           ),
+  //                         ],
+  //                       ),
+  //                       const SizedBox(height: 24),
+  //                       // Overview
+  //                       if (_getItemDescription(item).isNotEmpty) ...[
+  //                         Text(
+  //                           "Overview",
+  //                           style: GoogleFonts.inter(
+  //                             fontSize: 14,
+  //                             fontWeight: FontWeight.bold,
+  //                             color: Colors.white70,
+  //                           ),
+  //                         ),
+  //                         const SizedBox(height: 8),
+  //                         Text(
+  //                           _getItemDescription(item),
+  //                           style: GoogleFonts.inter(
+  //                             fontSize: 14,
+  //                             height: 1.6,
+  //                             color: Colors.white.withOpacity(0.9),
+  //                           ),
+  //                         ),
+  //                       ],
+  //
+  //                       // Key Skills
+  //                       if (_getItemSkills(item).isNotEmpty) ...[
+  //                         const SizedBox(height: 16),
+  //                         Text(
+  //                           "Key Skills",
+  //                           style: GoogleFonts.inter(
+  //                             fontSize: 14,
+  //                             fontWeight: FontWeight.bold,
+  //                             color: Colors.white70,
+  //                           ),
+  //                         ),
+  //                         const SizedBox(height: 8),
+  //                         Wrap(
+  //                           spacing: 8,
+  //                           runSpacing: 8,
+  //                           children: _getItemSkills(item).map((skill) {
+  //                             return Container(
+  //                               padding: const EdgeInsets.symmetric(
+  //                                   horizontal: 10, vertical: 4),
+  //                               decoration: BoxDecoration(
+  //                                 color: Colors.white.withOpacity(0.08),
+  //                                 borderRadius: BorderRadius.circular(8),
+  //                               ),
+  //                               child: Text(
+  //                                 skill,
+  //                                 style: GoogleFonts.inter(
+  //                                   fontSize: 12,
+  //                                   color: const Color(0xFFDFFF00),
+  //                                 ),
+  //                               ),
+  //                             );
+  //                           }).toList(),
+  //                         ),
+  //                       ],
+  //
+  //                       // Associated With
+  //                       if (_getItemAssociatedWith(item) != null &&
+  //                           _getItemAssociatedWith(item)!.isNotEmpty) ...[
+  //                         const SizedBox(height: 16),
+  //                         Text(
+  //                           "Associated With",
+  //                           style: GoogleFonts.inter(
+  //                             fontSize: 14,
+  //                             fontWeight: FontWeight.bold,
+  //                             color: Colors.white70,
+  //                           ),
+  //                         ),
+  //                         const SizedBox(height: 4),
+  //                         Text(
+  //                           _getItemAssociatedWith(item)!,
+  //                           style: GoogleFonts.inter(
+  //                             fontSize: 14,
+  //                             color: Colors.white.withOpacity(0.9),
+  //                           ),
+  //                         ),
+  //                       ],
+  //
+  //                       // Visit Live Project Button
+  //                       if (_getItemUrl(item) != null &&
+  //                           _getItemUrl(item)!.isNotEmpty) ...[
+  //                         const SizedBox(height: 24),
+  //                         SizedBox(
+  //                           width: double.infinity,
+  //                           child: TextButton.icon(
+  //                             onPressed: () {
+  //                               // _launchUrl(_getItemUrl(item)!);
+  //                             },
+  //                             icon: const Icon(Icons.arrow_outward_rounded,
+  //                                 size: 16, color: Colors.black),
+  //                             label: Text(
+  //                               "Visit Live Project",
+  //                               style: GoogleFonts.inter(
+  //                                 fontSize: 14,
+  //                                 fontWeight: FontWeight.w600,
+  //                                 color: Colors.black,
+  //                               ),
+  //                             ),
+  //                             style: TextButton.styleFrom(
+  //                               backgroundColor:
+  //                                   const Color(0xFFDFFF00), // Lime
+  //                               padding:
+  //                                   const EdgeInsets.symmetric(vertical: 16),
+  //                               shape: RoundedRectangleBorder(
+  //                                 borderRadius: BorderRadius.circular(12),
+  //                               ),
+  //                             ),
+  //                           ),
+  //                         ),
+  //                       ],
+  //
+  //                       if (isVerified && itemId != null) ...[
+  //                         const SizedBox(height: 24),
+  //                         SizedBox(
+  //                           width: double.infinity,
+  //                           child: OutlinedButton.icon(
+  //                             onPressed: () => _showProof(itemId!),
+  //                             icon: const Icon(Icons.verified_user_rounded,
+  //                                 size: 18, color: Color(0xFF00FF94)),
+  //                             label: Text("View Verification Proof",
+  //                                 style: GoogleFonts.inter(
+  //                                     color: const Color(0xFF00FF94))),
+  //                             style: OutlinedButton.styleFrom(
+  //                               padding:
+  //                                   const EdgeInsets.symmetric(vertical: 16),
+  //                               side:
+  //                                   const BorderSide(color: Color(0xFF00FF94)),
+  //                               shape: RoundedRectangleBorder(
+  //                                 borderRadius: BorderRadius.circular(12),
+  //                               ),
+  //                             ),
+  //                           ),
+  //                         ),
+  //                       ],
+  //                     ],
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //           Positioned(
+  //             top: 12,
+  //             right: 12,
+  //             child: GestureDetector(
+  //               onTap: () => Navigator.pop(context),
+  //               child: Container(
+  //                 padding: const EdgeInsets.all(8),
+  //                 decoration: BoxDecoration(
+  //                   color: Colors.black.withOpacity(0.6),
+  //                   shape: BoxShape.circle,
+  //                 ),
+  //                 child: const Icon(
+  //                   Icons.close_rounded,
+  //                   color: Colors.white,
+  //                   size: 20,
+  //                 ),
+  //               ),
+  //             ),
+  //           ),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
   String _getItemTitle(dynamic item) {
     if (item is ProjectModel) return item.title;

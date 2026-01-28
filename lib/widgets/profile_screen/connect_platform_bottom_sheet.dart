@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/integration_provider.dart';
 import '../../utils/colors.dart';
 import '../../utils/text_styles.dart';
 import '../common/custom_text_field.dart';
@@ -51,42 +52,19 @@ class _ConnectPlatformBottomSheetState
     setState(() => _isLoading = true);
 
     try {
-      // Extract username from URL if a full URL is provided
-      String normalizedValue = value;
-
-      // If it's a URL, extract the username/handle
-      if (value.toLowerCase().startsWith('https')) {
-        // Remove trailing slash
-        String cleanUrl =
-            value.endsWith('/') ? value.substring(0, value.length - 1) : value;
-
-        // Extract the last part of the URL path as the username
-        final parts = cleanUrl.split('/');
-        if (parts.isNotEmpty) {
-          normalizedValue = parts.last;
-        }
-      }
-
-      // Use dot notation as per the integration guide
+      // Save the value as-is (don't normalize)
       final updateData = {
-        'socialLinks.${widget.platform.toLowerCase()}': normalizedValue,
+        'socialLinks.${widget.platform.toLowerCase()}': value,
       };
-
-      await ref.read(authProvider.notifier).refreshUser(); // Just in case
-      // Note: In a real scenario, we might want a specific method in AuthNotifier
-      // but for now we'll assume updateMe in ApiService/UserService handles it
-      // Since AuthNotifier doesn't have updateMe, we'll use the one from ApiService via a provider or similar.
-      // Looking at AuthNotifier, it only has refreshUser, signIn, etc.
-      // But ApiService().updateMe is available.
-
-      // Wait, let's see how updateMe is used in ProfileHeader.
-      // await ApiService().updateMe({'avatarUrl': url});
-      // await ref.read(authProvider.notifier).refreshUser();
-
-      // I'll use ApiService directly as it's a singleton (based on view_file result)
 
       final UserService _userService = UserService();
       await _userService.updateMe(updateData);
+
+      // Notify the integration provider about the update
+      ref.read(integrationListProvider.notifier).updateManualConnection(
+        widget.platform.toLowerCase(),
+        value,
+      );
 
       await ref.read(authProvider.notifier).refreshUser();
 

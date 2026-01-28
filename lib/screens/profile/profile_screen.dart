@@ -12,6 +12,7 @@ import '../../providers/theme_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/colors.dart';
 import '../../providers/portfolio_provider.dart';
+import '../../widgets/profile_screen/add_custom_link_bottom_sheet.dart';
 import '../../widgets/profile_screen/education_card.dart';
 import '../../widgets/profile_screen/experience_card.dart';
 import '../../widgets/profile_screen/integration_card.dart';
@@ -326,6 +327,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 const SizedBox(height: 48),
 
                 // Integrations Section (Moved to Bottom)
+                // Integrations Section (Moved to Bottom)
                 Center(
                   child: Column(
                     children: [
@@ -339,52 +341,161 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: 24,
-                        runSpacing: 16,
-                        children: integrations.map((integration) {
-                          String? displayId;
-                          // Extract display ID from syncData or socialLinks
-                          if (integration.syncData != null) {
-                            displayId = integration.syncData!['username'] ??
-                                integration.syncData!['login'] ??
-                                integration.syncData!['handle'];
-                          }
 
-                          final providerId = integration.id.toLowerCase();
-                          String? manualHandle;
-                          if (user.socialLinks != null) {
-                            final linksMap = user.socialLinks!.toJson();
-                            manualHandle = linksMap[providerId] as String?;
-                          }
+                      // Wrap this section in Consumer to watch user changes
+                      Consumer(
+                        builder: (context, ref, child) {
+                          final currentUser = ref.watch(currentUserProvider);
 
-                          // Always use getDisplayHandle to extract username from URLs
-                          if (displayId == null || displayId.isEmpty) {
-                            displayId =
-                                user.socialLinks?.getDisplayHandle(providerId);
-                          }
+                          return Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 24,
+                            runSpacing: 16,
+                            children: [
+                              ...integrations.map((integration) {
+                                final providerId = integration.id.toLowerCase();
 
-                          return IntegrationIcon(
-                            name: integration.name,
-                            isLive: integration.status ==
-                                    IntegrationStatus.connected ||
-                                (manualHandle != null &&
-                                    manualHandle.isNotEmpty),
-                            displayId: displayId,
+                                // Get the full URL from socialLinks
+                                String? fullUrl;
+                                if (currentUser?.socialLinks != null) {
+                                  final linksMap = currentUser!.socialLinks!.toJson();
+                                  fullUrl = linksMap[providerId] as String?;
+
+                                  // Clean up the URL if it exists
+                                  if (fullUrl != null && fullUrl.isNotEmpty) {
+                                    fullUrl = fullUrl.trim();
+                                  }
+                                }
+
+                                // Determine if this integration is live
+                                final bool isConnected = integration.status == IntegrationStatus.connected ||
+                                    (fullUrl != null && fullUrl.isNotEmpty);
+
+                                return IntegrationIcon(
+                                  name: integration.name,
+                                  isLive: isConnected,
+                                  displayId: fullUrl, // Pass full URL as displayId
+                                  customUrl: null,     // Don't use customUrl for regular integrations
+                                );
+                              }),
+
+                              // Display custom links from user.customLinks
+                              if (currentUser?.customLinks != null)
+                                ...currentUser!.customLinks!.map((customLink) {
+                                  return IntegrationIcon(
+                                    name: customLink.name,
+                                    isLive: true,
+                                    displayId: null,
+                                    customUrl: customLink.url,
+                                  );
+                                }),
+
+                              // Add Custom Link Button
+                              _buildAddCustomLinkButton(),
+                            ],
                           );
-                        }).toList(),
+                        },
                       ),
+
                       const SizedBox(height: 16),
                     ],
                   ),
                 ),
+                // Center(
+                //   child: Column(
+                //     children: [
+                //       Text(
+                //         'CONNECTED APPS',
+                //         style: GoogleFonts.inter(
+                //           fontSize: 12,
+                //           fontWeight: FontWeight.w600,
+                //           color: Colors.white38,
+                //           letterSpacing: 1.5,
+                //         ),
+                //       ),
+                //       const SizedBox(height: 16),
+                //       Wrap(
+                //         alignment: WrapAlignment.center,
+                //         spacing: 24,
+                //         runSpacing: 16,
+                //         children: integrations.map((integration) {
+                //           String? displayId;
+                //           // Extract display ID from syncData or socialLinks
+                //           if (integration.syncData != null) {
+                //             displayId = integration.syncData!['username'] ??
+                //                 integration.syncData!['login'] ??
+                //                 integration.syncData!['handle'];
+                //           }
+                //
+                //           final providerId = integration.id.toLowerCase();
+                //           String? manualHandle;
+                //           if (user.socialLinks != null) {
+                //             final linksMap = user.socialLinks!.toJson();
+                //             manualHandle = linksMap[providerId] as String?;
+                //           }
+                //
+                //           // Always use getDisplayHandle to extract username from URLs
+                //           if (displayId == null || displayId.isEmpty) {
+                //             displayId =
+                //                 user.socialLinks?.getDisplayHandle(providerId);
+                //           }
+                //
+                //           return IntegrationIcon(
+                //             name: integration.name,
+                //             isLive: integration.status ==
+                //                     IntegrationStatus.connected ||
+                //                 (manualHandle != null &&
+                //                     manualHandle.isNotEmpty),
+                //             displayId: displayId,
+                //           );
+                //         }).toList(),
+                //       ),
+                //       const SizedBox(height: 16),
+                //     ],
+                //   ),
+                // ),
 
                 const SizedBox(height: 40),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+
+  Widget _buildAddCustomLinkButton() {
+    return GestureDetector(
+      onTap: () {
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (context) => const AddCustomLinkBottomSheet(),
+        );
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.background.withOpacity(0.15),
+              border: Border.all(
+                color: const Color(0xFFDFFF00).withOpacity(0.5),
+                width: 1.5,
+              ),
+            ),
+            child: const Icon(
+              Icons.add_rounded,
+              size: 28,
+              color: Color(0xFFDFFF00),
+            ),
+          ),
+        ],
       ),
     );
   }

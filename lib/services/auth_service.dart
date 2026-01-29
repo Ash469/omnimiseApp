@@ -85,4 +85,78 @@ class AuthService {
       rethrow;
     }
   }
+
+  Future<Map<String, dynamic>> register(
+      String email, String password, String fullName, String username) async {
+    try {
+      final response = await _dio.post('auth/register', data: {
+        'email': email,
+        'password': password,
+        'name': fullName,
+        'username': username,
+      });
+      return response.data;
+    } catch (e) {
+      _handleError(e);
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> verifyOtp(String email, String otp) async {
+    try {
+      final response = await _dio.post('auth/verify-otp', data: {
+        'email': email,
+        'otp': otp,
+      });
+
+      if (response.data != null && response.data['token'] != null) {
+        final String token = response.data['token'];
+        await _storage.write(key: 'backend_token', value: token);
+      }
+      return response.data;
+    } catch (e) {
+      _handleError(e);
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> forgotPassword(String email) async {
+    try {
+      final response = await _dio.post('auth/forgot-password', data: {
+        'email': email,
+      });
+      return response.data;
+    } catch (e) {
+      _handleError(e);
+      rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> resetPassword(
+      String token, String password) async {
+    try {
+      final response = await _dio.post('auth/reset-password', data: {
+        'token': token,
+        'password': password,
+      });
+      return response.data;
+    } catch (e) {
+      _handleError(e);
+      rethrow;
+    }
+  }
+
+  void _handleError(dynamic e) {
+    if (e is DioException) {
+      final errorResponse = e.response?.data;
+      final errorMessage = errorResponse?['error'] ??
+          errorResponse?['message'] ??
+          'Server error: ${e.response?.statusCode}';
+      final errorDetails = errorResponse?['details'];
+      print('Auth Error: $errorMessage');
+      if (errorDetails != null) print('Error Details: $errorDetails');
+      throw errorMessage;
+    }
+    throw e;
+  }
 }

@@ -21,6 +21,7 @@ import '../../widgets/proof_certificate_widget.dart';
 import '../../widgets/portfolio_skeleton.dart';
 import '../../widgets/qr_modal.dart';
 import '../../widgets/common/item_detail_dialog.dart';
+import '../../widgets/common/full_screen_image_viewer.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 class PublicPortfolioScreen extends ConsumerStatefulWidget {
@@ -120,26 +121,46 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
                       // Header for public view
                       Column(
                         children: [
-                          CircleAvatar(
-                            radius: 45,
-                            backgroundColor: Colors.white.withOpacity(0.05),
-                            backgroundImage: (user.avatarUrl != null &&
-                                    user.avatarUrl!.isNotEmpty)
-                                ? CachedNetworkImageProvider(user.avatarUrl!)
-                                : null,
-                            child: (user.avatarUrl == null ||
-                                    user.avatarUrl!.isEmpty)
-                                ? Text(
-                                    user.name.isNotEmpty
-                                        ? user.name[0].toUpperCase()
-                                        : '?',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 32,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
+                          GestureDetector(
+                            onTap: () {
+                              if (user.avatarUrl != null &&
+                                  user.avatarUrl!.isNotEmpty) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => FullScreenImageViewer(
+                                      imageUrl: user.avatarUrl!,
+                                      tag: 'public_portfolio_empty_profile',
                                     ),
-                                  )
-                                : null,
+                                  ),
+                                );
+                              }
+                            },
+                            child: Hero(
+                              tag: 'public_portfolio_empty_profile',
+                              child: CircleAvatar(
+                                radius: 45,
+                                backgroundColor: Colors.white.withOpacity(0.05),
+                                backgroundImage: (user.avatarUrl != null &&
+                                        user.avatarUrl!.isNotEmpty)
+                                    ? CachedNetworkImageProvider(
+                                        user.avatarUrl!)
+                                    : null,
+                                child: (user.avatarUrl == null ||
+                                        user.avatarUrl!.isEmpty)
+                                    ? Text(
+                                        user.name.isNotEmpty
+                                            ? user.name[0].toUpperCase()
+                                            : '?',
+                                        style: GoogleFonts.inter(
+                                          fontSize: 32,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 16),
                           Text(
@@ -377,24 +398,42 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
                       color: Colors.white.withOpacity(0.1), width: 1),
                 ),
                 padding: const EdgeInsets.all(4),
-                child: CircleAvatar(
-                  backgroundColor: kMidnight,
-                  backgroundImage:
-                      (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
-                          ? CachedNetworkImageProvider(user.avatarUrl!)
-                          : null,
-                  child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
-                      ? Text(
-                          user.name.isNotEmpty
-                              ? user.name[0].toUpperCase()
-                              : '?',
-                          style: GoogleFonts.inter(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                child: GestureDetector(
+                  onTap: () {
+                    if (user.avatarUrl != null && user.avatarUrl!.isNotEmpty) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => FullScreenImageViewer(
+                            imageUrl: user.avatarUrl!,
+                            tag: 'public_portfolio_profile',
                           ),
-                        )
-                      : null,
+                        ),
+                      );
+                    }
+                  },
+                  child: Hero(
+                    tag: 'public_portfolio_profile',
+                    child: CircleAvatar(
+                      backgroundColor: kMidnight,
+                      backgroundImage:
+                          (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
+                              ? CachedNetworkImageProvider(user.avatarUrl!)
+                              : null,
+                      child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
+                          ? Text(
+                              user.name.isNotEmpty
+                                  ? user.name[0].toUpperCase()
+                                  : '?',
+                              style: GoogleFonts.inter(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            )
+                          : null,
+                    ),
+                  ),
                 ),
               ),
               // QR Badge

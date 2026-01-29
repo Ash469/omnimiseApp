@@ -128,39 +128,41 @@ class _AddExperienceFormState extends ConsumerState<AddExperienceForm> {
           .read(experienceListProvider.notifier)
           .addExperience(experience);
 
+      bool verificationRequested = false;
+
       if (_selectedVerificationTab == 0 && _selectedVerifierUser != null) {
-        if (_messageController.text.isEmpty) {
-          throw Exception('Please enter a message for the verifier');
+        if (_messageController.text.isNotEmpty) {
+          await ApiService().createVerificationRequest({
+            'itemId': savedExp.id,
+            'itemType': 'experience',
+            'verifierId': _selectedVerifierUser!.id,
+            'message': _messageController.text,
+            'documentUrl': mediaUrl,
+          });
+          verificationRequested = true;
         }
-        await ApiService().createVerificationRequest({
-          'itemId': savedExp.id,
-          'itemType': 'experience',
-          'verifierId': _selectedVerifierUser!.id,
-          'message': _messageController.text,
-          'documentUrl': mediaUrl,
-        });
       } else if (_selectedVerificationTab == 1) {
-        if (_verifierNameController.text.isEmpty ||
-            _verifierEmailController.text.isEmpty) {
-          throw Exception('Please enter Verifier Name and Email');
+        if (_verifierNameController.text.isNotEmpty &&
+            _verifierEmailController.text.isNotEmpty &&
+            _messageController.text.isNotEmpty) {
+          await ApiService().createVerificationRequest({
+            'itemId': savedExp.id,
+            'itemType': 'experience',
+            'verifierName': _verifierNameController.text,
+            'verifierEmail': _verifierEmailController.text,
+            'message': _messageController.text,
+            'documentUrl': mediaUrl,
+          });
+          verificationRequested = true;
         }
-        if (_messageController.text.isEmpty) {
-          throw Exception('Please enter a message for the verifier');
-        }
-        await ApiService().createVerificationRequest({
-          'itemId': savedExp.id,
-          'itemType': 'experience',
-          'verifierName': _verifierNameController.text,
-          'verifierEmail': _verifierEmailController.text,
-          'message': _messageController.text,
-          'documentUrl': mediaUrl,
-        });
       }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Experience saved and verification requested')),
+          SnackBar(
+              content: Text(verificationRequested
+                  ? 'Experience saved and verification requested'
+                  : 'Experience saved successfully')),
         );
         widget.onSaved?.call(savedExp);
         widget.onCancel();

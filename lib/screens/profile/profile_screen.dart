@@ -11,6 +11,7 @@ import '../../providers/project_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/colors.dart';
+import '../../utils/input_formatters.dart';
 import '../../providers/portfolio_provider.dart';
 import '../../widgets/profile_screen/add_custom_link_bottom_sheet.dart';
 import '../../widgets/profile_screen/education_card.dart';
@@ -146,8 +147,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ref.read(experienceListProvider.notifier).fetchExperiences(),
                 ref.read(projectListProvider.notifier).fetchProjects(),
                 ref.read(educationListProvider.notifier).fetchEducations(),
+                ref.read(educationListProvider.notifier).fetchEducations(),
               ],
             );
+
+            // Sync integration state with fresh user data
+            final currentUser = ref.read(currentUserProvider);
+            if (currentUser != null) {
+              ref
+                  .read(integrationListProvider.notifier)
+                  .syncWithUser(currentUser);
+            }
           } catch (e) {
             print('Error refreshing profile: $e');
           }
@@ -358,7 +368,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 // Get the full URL from socialLinks
                                 String? fullUrl;
                                 if (currentUser?.socialLinks != null) {
-                                  final linksMap = currentUser!.socialLinks!.toJson();
+                                  final linksMap =
+                                      currentUser!.socialLinks!.toJson();
                                   fullUrl = linksMap[providerId] as String?;
 
                                   // Clean up the URL if it exists
@@ -368,14 +379,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 }
 
                                 // Determine if this integration is live
-                                final bool isConnected = integration.status == IntegrationStatus.connected ||
+                                final bool isConnected = integration.status ==
+                                        IntegrationStatus.connected ||
                                     (fullUrl != null && fullUrl.isNotEmpty);
 
                                 return IntegrationIcon(
                                   name: integration.name,
                                   isLive: isConnected,
-                                  displayId: fullUrl, // Pass full URL as displayId
-                                  customUrl: null,     // Don't use customUrl for regular integrations
+                                  displayId:
+                                      fullUrl, // Pass full URL as displayId
+                                  customUrl:
+                                      null, // Don't use customUrl for regular integrations
                                 );
                               }),
 
@@ -463,7 +477,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
   }
-
 
   Widget _buildAddCustomLinkButton() {
     return GestureDetector(
@@ -689,6 +702,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             controller: descController,
             maxLines: 3,
             icon: Icons.notes_rounded,
+            inputFormatters: [
+              WordLimitFormatter(50),
+            ],
           ),
         ],
       ),

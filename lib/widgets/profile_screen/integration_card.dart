@@ -36,13 +36,6 @@ class IntegrationIcon extends ConsumerWidget {
       url = handle;
     }
 
-    // Ensure URL has proper protocol
-    if (url.isNotEmpty &&
-        !url.toLowerCase().startsWith('http://') &&
-        !url.toLowerCase().startsWith('https://')) {
-      url = 'https://$url';
-    }
-
     try {
       final Uri uri = Uri.parse(url);
       if (await canLaunchUrl(uri)) {
@@ -282,6 +275,12 @@ class IntegrationIcon extends ConsumerWidget {
         }
 
         await ref.read(authProvider.notifier).refreshUser();
+
+        // Also update the local integration state
+        final providerId = name.toLowerCase();
+        ref
+            .read(integrationListProvider.notifier)
+            .disconnectIntegration(providerId);
 
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

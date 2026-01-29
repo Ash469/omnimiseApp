@@ -62,9 +62,9 @@ class _ConnectPlatformBottomSheetState
 
       // Notify the integration provider about the update
       ref.read(integrationListProvider.notifier).updateManualConnection(
-        widget.platform.toLowerCase(),
-        value,
-      );
+            widget.platform.toLowerCase(),
+            value,
+          );
 
       await ref.read(authProvider.notifier).refreshUser();
 
@@ -121,17 +121,16 @@ class _ConnectPlatformBottomSheetState
           ),
           const SizedBox(height: 8),
           Text(
-            'Enter your ${widget.platform} username or profile URL',
+            'Enter your ${widget.platform} full profile URL',
             style: AppTextStyles.bodyMedium.copyWith(color: Colors.white54),
           ),
           const SizedBox(height: 24),
           CustomTextField(
-            label: 'Handle / URL',
-            hint:
-                'e.g. username or https://${widget.platform.toLowerCase()}.com/username',
+            label: 'Profile Link',
+            hint: 'e.g. https://${widget.platform.toLowerCase()}.com/username',
             controller: _controller,
             icon: Icons.link_rounded,
-            keyboardType: TextInputType.text,
+            keyboardType: TextInputType.url,
           ),
           const SizedBox(height: 32),
           SizedBox(

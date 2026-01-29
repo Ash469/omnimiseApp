@@ -125,39 +125,42 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
           .addEducation(education);
 
       // Trigger verification if verifier is selected
+      bool verificationRequested = false;
+
+      // Trigger verification if verifier is selected
       if (_selectedVerificationTab == 0 && _selectedVerifierUser != null) {
-        if (_messageController.text.isEmpty) {
-          throw Exception('Please enter a message for the verifier');
+        if (_messageController.text.isNotEmpty) {
+          await ApiService().createVerificationRequest({
+            'itemId': savedEdu.id,
+            'itemType': 'education',
+            'verifierId': _selectedVerifierUser!.id,
+            'message': _messageController.text,
+            'documentUrl': mediaUrl,
+          });
+          verificationRequested = true;
         }
-        await ApiService().createVerificationRequest({
-          'itemId': savedEdu.id,
-          'itemType': 'education',
-          'verifierId': _selectedVerifierUser!.id,
-          'message': _messageController.text,
-          'documentUrl': mediaUrl,
-        });
       } else if (_selectedVerificationTab == 1) {
-        if (_verifierNameController.text.isEmpty ||
-            _verifierEmailController.text.isEmpty) {
-          throw Exception('Please enter Verifier Name and Email');
+        if (_verifierNameController.text.isNotEmpty &&
+            _verifierEmailController.text.isNotEmpty &&
+            _messageController.text.isNotEmpty) {
+          await ApiService().createVerificationRequest({
+            'itemId': savedEdu.id,
+            'itemType': 'education',
+            'verifierName': _verifierNameController.text,
+            'verifierEmail': _verifierEmailController.text,
+            'message': _messageController.text,
+            'documentUrl': mediaUrl,
+          });
+          verificationRequested = true;
         }
-        if (_messageController.text.isEmpty) {
-          throw Exception('Please enter a message for the verifier');
-        }
-        await ApiService().createVerificationRequest({
-          'itemId': savedEdu.id,
-          'itemType': 'education',
-          'verifierName': _verifierNameController.text,
-          'verifierEmail': _verifierEmailController.text,
-          'message': _messageController.text,
-          'documentUrl': mediaUrl,
-        });
       }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Education saved and verification requested')),
+          SnackBar(
+              content: Text(verificationRequested
+                  ? 'Education saved and verification requested'
+                  : 'Education saved successfully')),
         );
         widget.onSaved?.call(savedEdu);
         widget.onCancel();

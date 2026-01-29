@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
 import '../services/firebase_auth_service.dart';
@@ -18,6 +19,7 @@ final appInitializedProvider = FutureProvider<void>((ref) async {
 
 class AuthNotifier extends StateNotifier<UserModel?> {
   final ApiService _api = ApiService();
+  final FlutterSecureStorage _storage = const FlutterSecureStorage();
   final FirebaseAuthService _firebaseAuth = FirebaseAuthService();
   bool _isSigningUp = false;
 
@@ -49,23 +51,66 @@ class AuthNotifier extends StateNotifier<UserModel?> {
 
   Future<void> _checkAuth() async {
     try {
+      // 1. Check for backend token first (Custom Auth)
+      final token = await _storage.read(key: 'backend_token');
+      if (token != null) {
+        final user = await _api.getMe();
+        state = user;
+        return;
+      }
+
+      // 2. Fallback to Firebase Auth
       if (_firebaseAuth.isSignedIn()) {
         final user = await _api.getMe();
         state = user;
       }
     } catch (e) {
-      // If Firebase user exists but backend user doesn't, sync
+      print("Check Auth Error: $e");
+      // If Firebase user exists but backend user doesn't/token invalid, sync or logout
       final firebaseUser = _firebaseAuth.currentUser;
       if (firebaseUser != null) {
         await _syncUserToBackend(firebaseUser);
       } else {
         state = null;
+        // Ensure token is cleared if invalid
+        await _storage.delete(key: 'backend_token');
       }
     }
   }
 
   Future<void> refreshUser() async {
     await _checkAuth();
+  }
+
+  // Register with Backend (triggers OTP)
+  Future<void> registerWithBackend(
+      String email, String password, Map<String, dynamic> details) async {
+    _isSigningUp = true;
+    try {
+      await _api.register(
+        email,
+        password,
+        details['fullName'],
+        details['username'],
+      );
+      // Do not set state here. Verification needed.
+    } catch (e) {
+      throw e.toString();
+    } finally {
+      _isSigningUp = false;
+    }
+  }
+
+  // Verify OTP (Completes Login)
+  Future<void> verifyOtp(String email, String otp) async {
+    try {
+      await _api.verifyOtp(email, otp);
+      // Token is saved by AuthService/ApiService. Now fetch user.
+      final user = await _api.getMe();
+      state = user;
+    } catch (e) {
+      throw e.toString();
+    }
   }
 
   // Sync Firebase user to backend

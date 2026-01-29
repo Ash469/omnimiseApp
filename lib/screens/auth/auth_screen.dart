@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/colors.dart';
 import '../../utils/text_styles.dart';
+import 'forgot_password_screen.dart';
+import 'verify_otp_screen.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
@@ -61,10 +63,20 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (_isLogin) {
         await ref.read(authProvider.notifier).signIn(email, password);
       } else {
-        await ref.read(authProvider.notifier).signUp(email, password, {
+        await ref
+            .read(authProvider.notifier)
+            .registerWithBackend(email, password, {
           'fullName': fullName,
           'username': username,
         });
+        if (mounted) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => VerifyOtpScreen(email: email),
+            ),
+          );
+        }
       }
     } on FirebaseAuthException catch (e) {
       setState(() {
@@ -191,7 +203,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     ),
                     const SizedBox(height: 25),
                     _buildAuthCard(),
-
                   ],
                 ),
               ),
@@ -293,6 +304,30 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               setState(() => _obscurePassword = !_obscurePassword);
             },
           ),
+          if (_isLogin) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ForgotPasswordScreen(),
+                    ),
+                  );
+                },
+                child: const Text(
+                  'Forgot Password?',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 32),
           GestureDetector(
             onTap: _submit,
@@ -531,4 +566,3 @@ class _InputField extends StatelessWidget {
     );
   }
 }
-

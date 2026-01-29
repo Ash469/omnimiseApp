@@ -67,21 +67,87 @@ class ItemDetailDialog extends StatelessWidget {
                           color: Colors.white,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      // Date Range
-                      Row(
-                        children: [
-                          const Icon(Icons.calendar_today_rounded,
-                              size: 16, color: Colors.white54),
-                          const SizedBox(width: 8),
-                          Text(
-                            _getItemDateRange(item),
-                            style: GoogleFonts.spaceMono(
-                              fontSize: 13,
-                              color: Colors.white54,
-                            ),
+                      if (_getItemSubtitle(item).isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          _getItemSubtitle(item),
+                          style: GoogleFonts.inter(
+                            fontSize: 16,
+                            color: const Color(0xFFDFFF00),
+                            fontWeight: FontWeight.w500,
                           ),
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+
+                      // Meta Information (Date, Location, Type, etc.)
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 8,
+                        children: [
+                          _buildIconText(
+                            Icons.calendar_today_rounded,
+                            _getItemDateRange(item),
+                          ),
+                          if (_getLocation(item) != null)
+                            _buildIconText(
+                              Icons.location_on_outlined,
+                              _getLocation(item)!,
+                            ),
+                          if (_getUpdateInfo(item) != null)
+                            _buildIconText(
+                              Icons.info_outline,
+                              _getUpdateInfo(item)!,
+                            ),
+                          if (_getRoleTag(item) != null)
+                            _buildIconText(
+                              Icons.label_outline,
+                              _getRoleTag(item)!,
+                            ),
                         ],
+                      ),
+
+                      // Verification Status Badge (if not verified or just always show)
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: _isVerified(item)
+                              ? const Color(0xFF00FF94).withOpacity(0.1)
+                              : Colors.white.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: _isVerified(item)
+                                ? const Color(0xFF00FF94).withOpacity(0.5)
+                                : Colors.white24,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              _isVerified(item)
+                                  ? Icons.verified
+                                  : Icons.verified_outlined,
+                              size: 14,
+                              color: _isVerified(item)
+                                  ? const Color(0xFF00FF94)
+                                  : Colors.white54,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              _isVerified(item) ? "Verified" : "Unverified",
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                color: _isVerified(item)
+                                    ? const Color(0xFF00FF94)
+                                    : Colors.white54,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 24),
                       // Overview
@@ -159,6 +225,61 @@ class ItemDetailDialog extends StatelessWidget {
                             fontSize: 14,
                             color: Colors.white.withOpacity(0.9),
                           ),
+                        ),
+                      ],
+
+                      // Activities (for Education)
+                      if (_getItemActivities(item).isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          "Activities & Societies",
+                          style: GoogleFonts.inter(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white70,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _getItemActivities(item),
+                          style: GoogleFonts.inter(
+                            fontSize: 14,
+                            height: 1.6,
+                            color: Colors.white.withOpacity(0.9),
+                          ),
+                        ),
+                      ],
+
+                      // Contributors (for Projects)
+                      if (_getItemContributors(item).isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          "Contributors",
+                          style: GoogleFonts.inter(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white70,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          children:
+                              _getItemContributors(item).map((contributor) {
+                            return Padding(
+                              padding:
+                                  const EdgeInsets.only(right: 8, bottom: 8),
+                              child: Chip(
+                                backgroundColor: Colors.white.withOpacity(0.1),
+                                label: Text(
+                                  contributor,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 12,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            );
+                          }).toList(),
                         ),
                       ],
 
@@ -306,20 +427,44 @@ class ItemDetailDialog extends StatelessWidget {
   String _getItemTitle(dynamic item) {
     if (item is ProjectModel) return item.title;
     if (item is ExperienceModel) return item.title;
-    if (item is EducationModel) return item.degree ?? 'Degree';
+    if (item is EducationModel) {
+      String title = item.degree ?? 'Degree';
+      if (item.fieldOfStudy != null && item.fieldOfStudy!.isNotEmpty) {
+        title += " in ${item.fieldOfStudy}";
+      }
+      return title;
+    }
     if (item is PostModel) return "Post";
     return '';
   }
 
   String _getItemDateRange(dynamic item) {
+    String formatDate(String? month, String? year) {
+      if (year == null || year.isEmpty) return '';
+      return "${month ?? ''} $year".trim();
+    }
+
     if (item is ProjectModel) {
-      return "${item.startYear} - ${item.currentlyWorking ? 'Present' : item.endYear}";
+      String start = formatDate(item.startMonth, item.startYear);
+      String end = item.currentlyWorking
+          ? 'Present'
+          : formatDate(item.endMonth, item.endYear);
+      return "$start - $end";
     }
     if (item is ExperienceModel) {
-      return "${item.startYear} - ${item.currentlyWorking ? 'Present' : item.endYear}";
+      String start = formatDate(item.startMonth, item.startYear);
+      String end = item.currentlyWorking
+          ? 'Present'
+          : formatDate(item.endMonth, item.endYear);
+      return "$start - $end";
     }
     if (item is EducationModel) {
-      return "${item.startYear} - ${item.endYear ?? 'N/A'}";
+      String start = formatDate(item.startMonth, item.startYear);
+      String end = formatDate(item.endMonth, item.endYear);
+      if (end.isEmpty)
+        end =
+            'Present'; // Or 'N/A', assuming education might be ongoing if end is missing
+      return "$start - $end";
     }
     if (item is PostModel) {
       return "${item.createdAt.day}/${item.createdAt.month}/${item.createdAt.year}";
@@ -330,7 +475,7 @@ class ItemDetailDialog extends StatelessWidget {
   String _getItemDescription(dynamic item) {
     if (item is ProjectModel) return item.description ?? '';
     if (item is ExperienceModel) return item.description ?? '';
-    if (item is PostModel) return item.content;
+    if (item is PostModel) return '';
     return '';
   }
 
@@ -352,6 +497,78 @@ class ItemDetailDialog extends StatelessWidget {
 
   String? _getItemUrl(dynamic item) {
     if (item is ProjectModel) return item.url;
+    return null;
+  }
+
+  bool _isVerified(dynamic item) {
+    if (item is ExperienceModel) {
+      return item.verificationStatus == 'verified' ||
+          item.verificationStatus == 'approved';
+    }
+    if (item is ProjectModel) {
+      return item.verificationStatus == 'verified' ||
+          item.verificationStatus == 'approved';
+    }
+    if (item is EducationModel) {
+      return item.verificationStatus == 'verified' ||
+          item.verificationStatus == 'approved';
+    }
+    return false;
+  }
+
+  Widget _buildIconText(IconData icon, String text) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: Colors.white54),
+        const SizedBox(width: 6),
+        Text(
+          text,
+          style: GoogleFonts.spaceMono(
+            fontSize: 12,
+            color: Colors.white54,
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _getItemSubtitle(dynamic item) {
+    if (item is ExperienceModel) return item.company;
+    if (item is EducationModel) return item.school;
+    return '';
+  }
+
+  String? _getLocation(dynamic item) {
+    if (item is ExperienceModel) {
+      final parts = [item.location, item.locationType, item.employmentType]
+          .where((e) => e != null && e.isNotEmpty)
+          .toList();
+      if (parts.isEmpty) return null;
+      return parts.join(" • ");
+    }
+    return null;
+  }
+
+  String? _getUpdateInfo(dynamic item) {
+    // Only showing grade here as an example for extra info
+    if (item is EducationModel &&
+        item.grade != null &&
+        item.grade!.isNotEmpty) {
+      return "Grade: ${item.grade}";
+    }
+    return null;
+  }
+
+  String _getItemActivities(dynamic item) {
+    if (item is EducationModel) return item.activities ?? '';
+    return '';
+  }
+
+  String? _getRoleTag(dynamic item) {
+    if (item is ExperienceModel) return item.roleTag;
+    if (item is EducationModel) return item.roleTag;
+    if (item is ProjectModel) return item.roleTag;
     return null;
   }
 

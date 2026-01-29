@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../utils/colors.dart';
 import '../../utils/text_styles.dart';
@@ -176,6 +177,7 @@ class AuroraTextField extends StatelessWidget {
   final int? maxLength;
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
+  final List<TextInputFormatter>? inputFormatters;
 
   const AuroraTextField({
     super.key,
@@ -187,6 +189,7 @@ class AuroraTextField extends StatelessWidget {
     this.maxLength,
     this.keyboardType,
     this.validator,
+    this.inputFormatters,
   });
 
   @override
@@ -200,6 +203,7 @@ class AuroraTextField extends StatelessWidget {
       maxLength: maxLength,
       keyboardType: keyboardType,
       validator: validator,
+      inputFormatters: inputFormatters,
     );
   }
 }

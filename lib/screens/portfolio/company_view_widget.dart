@@ -10,6 +10,7 @@ import '../../widgets/proof_certificate_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../widgets/qr_modal.dart';
 import '../../widgets/common/item_detail_dialog.dart';
+import '../../widgets/common/full_screen_image_viewer.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 class CompanyView extends StatefulWidget {
@@ -134,26 +135,45 @@ class _CompanyViewState extends State<CompanyView> {
                       color: Colors.white.withOpacity(0.1),
                       width: 1), // Subtle border
                 ),
-                child: CircleAvatar(
-                  radius: 32,
-                  backgroundColor: const Color(0xFF0A0F1C),
-                  backgroundImage: (widget.user.avatarUrl != null &&
-                          widget.user.avatarUrl!.isNotEmpty)
-                      ? CachedNetworkImageProvider(widget.user.avatarUrl!)
-                      : null,
-                  child: (widget.user.avatarUrl == null ||
-                          widget.user.avatarUrl!.isEmpty)
-                      ? Text(
-                          widget.user.name.isNotEmpty
-                              ? widget.user.name[0].toUpperCase()
-                              : '?',
-                          style: GoogleFonts.inter(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                child: GestureDetector(
+                  onTap: () {
+                    if (widget.user.avatarUrl != null &&
+                        widget.user.avatarUrl!.isNotEmpty) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => FullScreenImageViewer(
+                            imageUrl: widget.user.avatarUrl!,
+                            tag: 'company_view_profile',
                           ),
-                        )
-                      : null,
+                        ),
+                      );
+                    }
+                  },
+                  child: Hero(
+                    tag: 'company_view_profile',
+                    child: CircleAvatar(
+                      radius: 32,
+                      backgroundColor: const Color(0xFF0A0F1C),
+                      backgroundImage: (widget.user.avatarUrl != null &&
+                              widget.user.avatarUrl!.isNotEmpty)
+                          ? CachedNetworkImageProvider(widget.user.avatarUrl!)
+                          : null,
+                      child: (widget.user.avatarUrl == null ||
+                              widget.user.avatarUrl!.isEmpty)
+                          ? Text(
+                              widget.user.name.isNotEmpty
+                                  ? widget.user.name[0].toUpperCase()
+                                  : '?',
+                              style: GoogleFonts.inter(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            )
+                          : null,
+                    ),
+                  ),
                 ),
               ),
               // QR Badge
@@ -520,7 +540,8 @@ class _CompanyViewState extends State<CompanyView> {
                             placeholder: (_, __) =>
                                 Container(color: Colors.white10),
                           )
-                        : const Icon(Icons.business, color: Colors.white38, size: 20),
+                        : const Icon(Icons.business,
+                            color: Colors.white38, size: 20),
                   ),
                 ),
                 const SizedBox(width: 16),

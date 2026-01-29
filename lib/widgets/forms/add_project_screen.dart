@@ -126,42 +126,41 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
       final savedProj =
           await ref.read(projectListProvider.notifier).addProject(project);
 
+      bool verificationRequested = false;
+
       if (_selectedVerificationTab == 0 && _selectedVerifierUser != null) {
-        if (_messageController.text.isEmpty) {
-          throw Exception('Please enter a message for the verifier');
+        if (_messageController.text.isNotEmpty) {
+          await ApiService().createVerificationRequest({
+            'itemId': savedProj.id,
+            'itemType': 'projects',
+            'verifierId': _selectedVerifierUser!.id,
+            'message': _messageController.text,
+            'documentUrl': mediaUrl,
+          });
+          verificationRequested = true;
         }
-        await ApiService().createVerificationRequest({
-          'itemId': savedProj.id,
-          'itemType': 'projects',
-          'verifierId': _selectedVerifierUser!.id,
-          'message': _messageController.text,
-          'documentUrl': mediaUrl,
-        });
       } else if (_selectedVerificationTab == 1) {
-        if (_verifierNameController.text.isEmpty ||
-            _verifierEmailController.text.isEmpty) {
-          // Should technically be handled by UI validation before saving, but adding check here
-          // Actually, let's catch this before the try block if possible, but for now inside is safer
-          // to prevent bad requests.
-          throw Exception('Please enter Verifier Name and Email');
+        if (_verifierNameController.text.isNotEmpty &&
+            _verifierEmailController.text.isNotEmpty &&
+            _messageController.text.isNotEmpty) {
+          await ApiService().createVerificationRequest({
+            'itemId': savedProj.id,
+            'itemType': 'projects',
+            'verifierName': _verifierNameController.text,
+            'verifierEmail': _verifierEmailController.text,
+            'message': _messageController.text,
+            'documentUrl': mediaUrl,
+          });
+          verificationRequested = true;
         }
-        if (_messageController.text.isEmpty) {
-          throw Exception('Please enter a message for the verifier');
-        }
-        await ApiService().createVerificationRequest({
-          'itemId': savedProj.id,
-          'itemType': 'projects',
-          'verifierName': _verifierNameController.text,
-          'verifierEmail': _verifierEmailController.text,
-          'message': _messageController.text,
-          'documentUrl': mediaUrl,
-        });
       }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Project saved and verification requested')),
+          SnackBar(
+              content: Text(verificationRequested
+                  ? 'Project saved and verification requested'
+                  : 'Project saved successfully')),
         );
         widget.onSaved?.call(savedProj);
         widget.onCancel();

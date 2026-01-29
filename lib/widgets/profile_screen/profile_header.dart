@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:image_cropper/image_cropper.dart';
 import '../../models/user_model.dart';
 import '../../services/api_service.dart';
 import '../cards_widget.dart';
@@ -19,22 +20,47 @@ class ProfileHeader extends ConsumerWidget {
 
     if (image != null) {
       try {
-        // Show loading indicator or toast could be added here
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Uploading image...')),
+        final croppedFile = await ImageCropper().cropImage(
+          sourcePath: image.path,
+          uiSettings: [
+            AndroidUiSettings(
+              toolbarTitle: 'Edit Photo',
+              toolbarColor: const Color(0xFF0A0F1C),
+              toolbarWidgetColor: Colors.white,
+              initAspectRatio: CropAspectRatioPreset.square,
+              lockAspectRatio: true,
+              hideBottomControls: false,
+              backgroundColor: const Color(0xFF0A0F1C),
+              activeControlsWidgetColor: const Color(0xFFDFFF00),
+            ),
+            IOSUiSettings(
+              title: 'Edit Photo',
+              aspectRatioLockEnabled: true,
+              resetAspectRatioEnabled: false,
+              aspectRatioPickerButtonHidden: true,
+            ),
+          ],
         );
 
-        final String url = await ApiService().uploadAvatar(File(image.path));
-
-        await ApiService().updateMe({'avatarUrl': url});
-
-        // Refresh the user provider to update UI
-        await ref.read(authProvider.notifier).refreshUser();
-
-        if (context.mounted) {
+        if (croppedFile != null) {
+          // Show loading indicator or toast could be added here
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Profile updated successfully!')),
+            const SnackBar(content: Text('Uploading image...')),
           );
+
+          final String url =
+              await ApiService().uploadAvatar(File(croppedFile.path));
+
+          await ApiService().updateMe({'avatarUrl': url});
+
+          // Refresh the user provider to update UI
+          await ref.read(authProvider.notifier).refreshUser();
+
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Profile updated successfully!')),
+            );
+          }
         }
       } catch (e) {
         if (context.mounted) {

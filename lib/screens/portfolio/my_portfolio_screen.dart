@@ -10,6 +10,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../widgets/proof_certificate_widget.dart';
 import '../../services/verification_service.dart';
 import '../../widgets/common/item_detail_dialog.dart';
+import '../../widgets/common/full_screen_image_viewer.dart';
 
 import '../../models/user_model.dart';
 import '../../models/experience_model.dart';
@@ -320,11 +321,29 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                       color: Colors.white.withOpacity(0.1), width: 1),
                 ),
                 padding: const EdgeInsets.all(4),
-                child: GenZAvatar(
-                  imageUrl: user.avatarUrl,
-                  initials: user.name.substring(0, 1).toUpperCase(),
-                  size: 80,
-                  showBorder: false,
+                child: GestureDetector(
+                  onTap: () {
+                    if (user.avatarUrl != null && user.avatarUrl!.isNotEmpty) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => FullScreenImageViewer(
+                            imageUrl: user.avatarUrl!,
+                            tag: 'my_portfolio_profile',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  child: Hero(
+                    tag: 'my_portfolio_profile',
+                    child: GenZAvatar(
+                      imageUrl: user.avatarUrl,
+                      initials: user.name.substring(0, 1).toUpperCase(),
+                      size: 80,
+                      showBorder: false,
+                    ),
+                  ),
                 ),
               ),
               // QR Badge

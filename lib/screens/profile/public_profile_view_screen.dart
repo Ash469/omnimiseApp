@@ -22,6 +22,7 @@ import '../../widgets/posts/full_screen_image_viewer.dart';
 import '../../widgets/public_profile/view_toggle.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/common/custom_app_bar.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 final List<String> _dummySkills = [
   'Flutter',
@@ -192,12 +193,12 @@ class _PublicProfileViewScreenState
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    image:
-                        (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
-                            ? DecorationImage(
-                                image: NetworkImage(user.avatarUrl!),
-                                fit: BoxFit.cover)
-                            : null,
+                    image: (user.avatarUrl != null &&
+                            user.avatarUrl!.isNotEmpty)
+                        ? DecorationImage(
+                            image: CachedNetworkImageProvider(user.avatarUrl!),
+                            fit: BoxFit.cover)
+                        : null,
                   ),
                   child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
                       ? Center(
@@ -538,14 +539,15 @@ class _PublicProfileViewScreenState
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: (exp.media.isNotEmpty || exp.logo != null)
-                  ? Image.network(
-                      exp.media.isNotEmpty ? exp.media[0] : exp.logo!,
+                  ? CachedNetworkImage(
+                      imageUrl: exp.media.isNotEmpty ? exp.media[0] : exp.logo!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(
+                      errorWidget: (_, __, ___) => const Icon(
                         Icons.work_outline,
                         color: AppColors.primary,
                         size: 24,
                       ),
+                      placeholder: (_, __) => Container(color: Colors.white10),
                     )
                   : const Icon(
                       Icons.work_outline,
@@ -694,16 +696,18 @@ class _PublicProfileViewScreenState
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: (project.media.isNotEmpty || project.image != null)
-                      ? Image.network(
-                          project.media.isNotEmpty
+                      ? CachedNetworkImage(
+                          imageUrl: project.media.isNotEmpty
                               ? project.media[0]
                               : project.image!,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Icon(
+                          errorWidget: (_, __, ___) => const Icon(
                             Icons.code,
                             color: AppColors.primary,
                             size: 24,
                           ),
+                          placeholder: (_, __) =>
+                              Container(color: Colors.white10),
                         )
                       : const Icon(
                           Icons.code,
@@ -856,14 +860,15 @@ class _PublicProfileViewScreenState
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: (edu.media.isNotEmpty || edu.logo != null)
-                  ? Image.network(
-                      edu.media.isNotEmpty ? edu.media[0] : edu.logo!,
+                  ? CachedNetworkImage(
+                      imageUrl: edu.media.isNotEmpty ? edu.media[0] : edu.logo!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(
+                      errorWidget: (_, __, ___) => const Icon(
                         Icons.school,
                         color: AppColors.primary,
                         size: 24,
                       ),
+                      placeholder: (_, __) => Container(color: Colors.white10),
                     )
                   : const Icon(
                       Icons.school,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../models/education_model.dart';
 import '../../models/experience_model.dart';
 import '../../models/project_model.dart';
@@ -160,34 +162,6 @@ class ItemDetailDialog extends StatelessWidget {
                         ),
                       ],
 
-                      // Contributors
-                      if (_getItemContributors(item).isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        Text(
-                          "Contributors",
-                          style: GoogleFonts.inter(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white70,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children:
-                              _getItemContributors(item).map((contributor) {
-                            return Chip(
-                              label: Text(contributor),
-                              backgroundColor: Colors.white.withOpacity(0.05),
-                              labelStyle: GoogleFonts.inter(
-                                  fontSize: 12, color: Colors.white),
-                              visualDensity: VisualDensity.compact,
-                            );
-                          }).toList(),
-                        )
-                      ],
-
                       // Visit Live Project Button
                       if (_getItemUrl(item) != null &&
                           _getItemUrl(item)!.isNotEmpty) ...[
@@ -196,7 +170,7 @@ class ItemDetailDialog extends StatelessWidget {
                           width: double.infinity,
                           child: TextButton.icon(
                             onPressed: () {
-                              // _launchUrl(_getItemUrl(item)!);
+                              _launchUrl(_getItemUrl(item)!);
                             },
                             icon: const Icon(Icons.arrow_outward_rounded,
                                 size: 16, color: Colors.black),
@@ -313,13 +287,14 @@ class ItemDetailDialog extends StatelessWidget {
     }
 
     if (imageUrl != null && imageUrl.isNotEmpty) {
-      return Image.network(
-        imageUrl,
+      return CachedNetworkImage(
+        imageUrl: imageUrl,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
+        errorWidget: (_, __, ___) => Container(
           color: Colors.white.withOpacity(0.05),
           child: const Icon(Icons.image_not_supported, color: Colors.white24),
         ),
+        placeholder: (_, __) => Container(color: Colors.white10),
       );
     }
     return Container(
@@ -378,5 +353,14 @@ class ItemDetailDialog extends StatelessWidget {
   String? _getItemUrl(dynamic item) {
     if (item is ProjectModel) return item.url;
     return null;
+  }
+
+  Future<void> _launchUrl(String urlString) async {
+    if (urlString.isEmpty) return;
+    final Uri url = Uri.parse(urlString);
+    if (!await launchUrl(url)) {
+      // Silently fail if context is not available
+      debugPrint('Could not launch $urlString');
+    }
   }
 }

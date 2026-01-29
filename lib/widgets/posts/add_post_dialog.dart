@@ -26,7 +26,6 @@ class _AddPostDialogState extends State<AddPostDialog> {
   final _picker = ImagePicker();
   String _selectedCategory = 'project'; // Default for org posts
 
-
   Future<void> _pickImage() async {
     // Show bottom sheet to choose between camera and gallery
     final ImageSource? source = await showModalBottomSheet<ImageSource>(
@@ -101,10 +100,12 @@ class _AddPostDialogState extends State<AddPostDialog> {
         final shouldCrop = await _showCropDialog();
 
         if (shouldCrop == true) {
-          final croppedFile = await UploadService().cropImage(imageFile, context);
+          final croppedFile =
+              await UploadService().cropImage(imageFile, context);
           if (croppedFile != null) {
             // Compress the cropped file
-            final compressedFile = await UploadService().compressImage(croppedFile);
+            final compressedFile =
+                await UploadService().compressImage(croppedFile);
             setState(() {
               _selectedImage = compressedFile ?? croppedFile;
             });
@@ -180,7 +181,6 @@ class _AddPostDialogState extends State<AddPostDialog> {
       ),
     );
   }
-
 
   // Future<void> _pickImage() async {
   //   final XFile? pickedFile =
@@ -564,93 +564,99 @@ class _AddPostDialogState extends State<AddPostDialog> {
                       ),
                     ),
 
-                    const SizedBox(height: 20),
+                    if (_selectedImage != null) ...[
+                      const SizedBox(height: 20),
 
-                    // Caption Section
-                    Row(
-                      children: [
+                      // Caption Section
+                      Row(
+                        children: [
+                          Text(
+                            'Caption',
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '(Optional)',
+                            style: AppTextStyles.caption.copyWith(
+                              color: AppColors.textSecondary,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _contentController,
+                        maxLines: 2,
+                        maxLength: 300,
+                        style: TextStyle(color: AppColors.textPrimary),
+                        decoration: InputDecoration(
+                          hintText: "Write a caption...",
+                          counterStyle: TextStyle(
+                            color:
+                                AppColors.textSecondary.withValues(alpha: 0.6),
+                            fontSize: 12,
+                          ),
+                          hintStyle: TextStyle(
+                            color:
+                                AppColors.textSecondary.withValues(alpha: 0.6),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color:
+                                  AppColors.textPrimary.withValues(alpha: 0.2),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color:
+                                  AppColors.textPrimary.withValues(alpha: 0.2),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: AppColors.textPrimary,
+                              width: 2,
+                            ),
+                          ),
+                          contentPadding: const EdgeInsets.all(14),
+                          filled: true,
+                          fillColor: AppColors.background,
+                        ),
+                      ),
+
+                      if (widget.orgId != null) ...[
+                        const SizedBox(height: 4),
                         Text(
-                          'Caption',
+                          'Select Category',
                           style: AppTextStyles.bodyMedium.copyWith(
                             fontWeight: FontWeight.w600,
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          '(Optional)',
-                          style: AppTextStyles.caption.copyWith(
-                            color: AppColors.textSecondary,
-                            fontStyle: FontStyle.italic,
-                          ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            _buildCategoryOption(
+                              label: 'Project',
+                              value: 'project',
+                              icon: Icons.rocket_launch_rounded,
+                            ),
+                            const SizedBox(width: 12),
+                            _buildCategoryOption(
+                              label: 'Research',
+                              value: 'research',
+                              icon: Icons.biotech_rounded,
+                            ),
+                          ],
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _contentController,
-                      maxLines: 2,
-                      maxLength: 300,
-                      style: TextStyle(color: AppColors.textPrimary),
-                      decoration: InputDecoration(
-                        hintText: "Write a caption...",
-                        counterStyle: TextStyle(
-                          color: AppColors.textSecondary.withValues(alpha: 0.6),
-                          fontSize: 12,
-                        ),
-                        hintStyle: TextStyle(
-                          color: AppColors.textSecondary.withValues(alpha: 0.6),
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                            color: AppColors.textPrimary.withValues(alpha: 0.2),
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                            color: AppColors.textPrimary.withValues(alpha: 0.2),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                            color: AppColors.textPrimary,
-                            width: 2,
-                          ),
-                        ),
-                        contentPadding: const EdgeInsets.all(14),
-                        filled: true,
-                        fillColor: AppColors.background,
-                      ),
-                    ),
-
-                    if (widget.orgId != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        'Select Category',
-                        style: AppTextStyles.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          _buildCategoryOption(
-                            label: 'Project',
-                            value: 'project',
-                            icon: Icons.rocket_launch_rounded,
-                          ),
-                          const SizedBox(width: 12),
-                          _buildCategoryOption(
-                            label: 'Research',
-                            value: 'research',
-                            icon: Icons.biotech_rounded,
-                          ),
-                        ],
-                      ),
                     ],
                   ],
                 ),

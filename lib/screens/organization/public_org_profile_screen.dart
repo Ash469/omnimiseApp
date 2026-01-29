@@ -4,7 +4,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../models/organization_model.dart';
 import '../../providers/organization_provider.dart';
 import '../../utils/colors.dart';
-
 import 'organization_profile_screen.dart';
 import '../../services/organization_service.dart';
 import '../../widgets/posts/add_post_dialog.dart';
@@ -12,6 +11,7 @@ import '../../models/post_model.dart';
 import '../../providers/posts_provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../widgets/qr_modal.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class PublicOrgProfileScreen extends ConsumerStatefulWidget {
   final String orgId;
@@ -178,7 +178,18 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                             ),
                             child: ClipOval(
                               child: org.logo != null && org.logo!.isNotEmpty
-                                  ? Image.network(org.logo!, fit: BoxFit.cover)
+                                  ? CachedNetworkImage(
+                                      imageUrl: org.logo!,
+                                      fit: BoxFit.cover,
+                                      errorWidget: (context, url, error) =>
+                                          Container(
+                                        color: AppColors.textPrimary,
+                                        child: const Icon(Icons.business,
+                                            size: 50, color: Colors.black),
+                                      ),
+                                      placeholder: (context, url) =>
+                                          Container(color: Colors.white10),
+                                    )
                                   : Container(
                                       color: AppColors.textPrimary,
                                       child: const Icon(Icons.business,
@@ -606,7 +617,7 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
                     child: CircleAvatar(
                       backgroundColor: AppColors.background,
                       backgroundImage: member.user?.avatarUrl != null
-                          ? NetworkImage(member.user!.avatarUrl!)
+                          ? CachedNetworkImageProvider(member.user!.avatarUrl!)
                           : null,
                       child: member.user?.avatarUrl == null
                           ? Text(
@@ -714,7 +725,8 @@ class _PublicOrgProfileScreenState extends ConsumerState<PublicOrgProfileScreen>
     }
     // Add contact only if it exists and is not "Hidden"
     if (org.email != null && org.email!.isNotEmpty) {
-      infoItems.add(_buildInfoItem(Icons.email_outlined, 'CONTACT', org.email!));
+      infoItems
+          .add(_buildInfoItem(Icons.email_outlined, 'CONTACT', org.email!));
     }
 
     // Add website only if it exists and is not empty

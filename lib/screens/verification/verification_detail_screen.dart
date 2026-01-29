@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../models/verification_request_model.dart';
 import '../../providers/verification_provider.dart';
@@ -114,7 +115,7 @@ class _VerificationDetailScreenState
                                     ? request.verifierAvatar
                                     : request.requesterAvatar) !=
                                 null
-                            ? NetworkImage(isOutgoing
+                            ? CachedNetworkImageProvider(isOutgoing
                                 ? request.verifierAvatar!
                                 : request.requesterAvatar!)
                             : null,
@@ -340,54 +341,42 @@ class _VerificationDetailScreenState
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Image.network(
-                                request.documentUrl!,
+                              CachedNetworkImage(
+                                imageUrl: request.documentUrl!,
                                 fit: BoxFit.cover,
-                                loadingBuilder:
-                                    (context, child, loadingProgress) {
-                                  if (loadingProgress == null) return child;
-                                  return Container(
-                                    height: 200,
-                                    color: cardColor,
-                                    child: Center(
-                                      child: CircularProgressIndicator(
-                                        value: loadingProgress
-                                                    .expectedTotalBytes !=
-                                                null
-                                            ? loadingProgress
-                                                    .cumulativeBytesLoaded /
-                                                loadingProgress
-                                                    .expectedTotalBytes!
-                                            : null,
-                                        valueColor:
-                                            const AlwaysStoppedAnimation<Color>(
-                                                AppColors.vibrantPurple),
-                                      ),
+                                progressIndicatorBuilder:
+                                    (context, url, downloadProgress) =>
+                                        Container(
+                                  height: 200,
+                                  color: cardColor,
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      value: downloadProgress.progress,
+                                      valueColor:
+                                          const AlwaysStoppedAnimation<Color>(
+                                              AppColors.vibrantPurple),
                                     ),
-                                  );
-                                },
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Container(
-                                    height: 100,
-                                    color: cardColor,
-                                    child: Center(
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          const Icon(
-                                              Icons.broken_image_outlined,
-                                              color: Colors.grey),
-                                          const SizedBox(height: 4),
-                                          Text('Failed to load image',
-                                              style: TextStyle(
-                                                  color: subtextColor,
-                                                  fontSize: 12)),
-                                        ],
-                                      ),
+                                  ),
+                                ),
+                                errorWidget: (context, url, error) => Container(
+                                  height: 100,
+                                  color: cardColor,
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(Icons.broken_image_outlined,
+                                            color: Colors.grey),
+                                        const SizedBox(height: 4),
+                                        Text('Failed to load image',
+                                            style: TextStyle(
+                                                color: subtextColor,
+                                                fontSize: 12)),
+                                      ],
                                     ),
-                                  );
-                                },
+                                  ),
+                                ),
                               ),
                               Material(
                                 color: Colors.transparent,

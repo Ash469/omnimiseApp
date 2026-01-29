@@ -25,6 +25,7 @@ import '../../models/post_model.dart';
 import '../../providers/posts_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/post_service.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class OrganizationProfileScreen extends ConsumerStatefulWidget {
   final String? orgId;
@@ -159,7 +160,17 @@ class _OrganizationProfileScreenState
             child: org.logo != null && org.logo!.isNotEmpty
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.network(org.logo!, fit: BoxFit.cover),
+                    child: CachedNetworkImage(
+                      imageUrl: org.logo!,
+                      fit: BoxFit.cover,
+                      errorWidget: (context, url, error) => const Icon(
+                        Icons.business,
+                        color: AppColors.textPrimary,
+                        size: 28,
+                      ),
+                      placeholder: (context, url) =>
+                          Container(color: Colors.white10),
+                    ),
                   )
                 : const Icon(Icons.business,
                     color: AppColors.textPrimary, size: 28),
@@ -239,69 +250,64 @@ class _OrganizationProfileScreenState
     final isAdmin = role == 'admin' || role == 'super_admin';
     final postsAsync = ref.watch(orgPostsProvider(org.slug));
 
-    return Column(
+    return Stack(
       children: [
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: () async {
-              ref.invalidate(orgPostsProvider(org.slug));
-              ref.invalidate(organizationByIdProvider(org.id));
-              ref.invalidate(organizationMembersProvider(org.id));
-              await ref.read(orgPostsProvider(org.slug).future);
-            },
-            child: postsAsync.when(
-              data: (posts) {
-                if (posts.isEmpty) {
-                  return ListView(
-                    children: [
-                      SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.2),
-                      Center(
-                        child: Column(
-                          children: [
-                            Icon(Icons.post_add,
-                                size: 64,
-                                color: AppColors.iconGray.withOpacity(0.5)),
-                            const SizedBox(height: 16),
-                            Text('No posts yet', style: AppTextStyles.h3),
-                          ],
-                        ),
+        RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(orgPostsProvider(org.slug));
+            ref.invalidate(organizationByIdProvider(org.id));
+            ref.invalidate(organizationMembersProvider(org.id));
+            await ref.read(orgPostsProvider(org.slug).future);
+          },
+          child: postsAsync.when(
+            data: (posts) {
+              if (posts.isEmpty) {
+                return ListView(
+                  children: [
+                    SizedBox(height: MediaQuery.of(context).size.height * 0.2),
+                    Center(
+                      child: Column(
+                        children: [
+                          Icon(Icons.post_add,
+                              size: 64,
+                              color: AppColors.iconGray.withOpacity(0.5)),
+                          const SizedBox(height: 16),
+                          Text('No posts yet', style: AppTextStyles.h3),
+                        ],
                       ),
-                    ],
-                  );
-                }
-                return ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  itemCount: posts.length,
-                  itemBuilder: (context, index) {
-                    final post = posts[index];
-                    return _PostCard(org: org, post: post, isAdmin: isAdmin);
-                  },
+                    ),
+                  ],
                 );
-              },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, stack) => Center(child: Text('Error: $err')),
-            ),
+              }
+              return ListView.builder(
+                padding: const EdgeInsets.fromLTRB(0, 12, 0, 80),
+                itemCount: posts.length,
+                itemBuilder: (context, index) {
+                  final post = posts[index];
+                  return _PostCard(org: org, post: post, isAdmin: isAdmin);
+                },
+              );
+            },
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (err, stack) => Center(child: Text('Error: $err')),
           ),
         ),
         if (isAdmin)
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Align(
-              alignment: Alignment.bottomRight,
-              child: FloatingActionButton(
-                onPressed: () async {
-                  final result = await showDialog<bool>(
-                    context: context,
-                    builder: (context) => AddPostDialog(orgId: org.id),
-                  );
-                  if (result == true) {
-                    ref.invalidate(orgPostsProvider(org.id));
-                  }
-                },
-                backgroundColor: AppColors.accent,
-                child: const Icon(Icons.add, color: Colors.black),
-              ),
+          Positioned(
+            bottom: 16,
+            right: 16,
+            child: FloatingActionButton(
+              onPressed: () async {
+                final result = await showDialog<bool>(
+                  context: context,
+                  builder: (context) => AddPostDialog(orgId: org.id),
+                );
+                if (result == true) {
+                  ref.invalidate(orgPostsProvider(org.id));
+                }
+              },
+              backgroundColor: AppColors.accent,
+              child: const Icon(Icons.add, color: Colors.black),
             ),
           ),
       ],

@@ -1,4 +1,5 @@
 import 'package:google_fonts/google_fonts.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../models/project_model.dart';
 import '../../widgets/forms/edit_project_screen.dart';
 import '../../services/api_service.dart';
@@ -97,15 +98,17 @@ class _ProjectCardState extends State<ProjectCard> {
                   color: Colors.blueGrey.withOpacity(0.1),
                   child: (widget.project.media.isNotEmpty ||
                           widget.project.image != null)
-                      ? Image.network(
-                          widget.project.media.isNotEmpty
+                      ? CachedNetworkImage(
+                          imageUrl: widget.project.media.isNotEmpty
                               ? widget.project.media[0]
                               : widget.project.image!,
                           width: double.infinity,
                           height: double.infinity,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
+                          errorWidget: (context, error, stackTrace) =>
                               _buildPlaceholderIcon(),
+                          placeholder: (_, __) =>
+                              Container(color: Colors.white10),
                         )
                       : _buildPlaceholderIcon(),
                 ),

@@ -41,6 +41,11 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
   String? _startYear;
   String? _endMonth;
   String? _endYear;
+
+  // Skills
+  final _skillController = TextEditingController();
+  final List<String> _skills = [];
+
   int _selectedVerificationTab = 0;
   UserModel? _selectedVerifierUser;
   File? _selectedDocument;
@@ -57,7 +62,24 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
     _verifierNameController.dispose();
     _verifierEmailController.dispose();
     _messageController.dispose();
+    _skillController.dispose();
     super.dispose();
+  }
+
+  void _addSkill() {
+    final skill = _skillController.text.trim();
+    if (skill.isNotEmpty && !_skills.contains(skill)) {
+      setState(() {
+        _skills.add(skill);
+        _skillController.clear();
+      });
+    }
+  }
+
+  void _removeSkill(String skill) {
+    setState(() {
+      _skills.remove(skill);
+    });
   }
 
   Future<void> _saveEducation() async {
@@ -66,21 +88,27 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
 
     final schoolError =
         Validators.validateRequired(_schoolController.text, 'School name');
-    if (schoolError != null) {
+    final degreeError =
+        Validators.validateRequired(_degreeController.text, 'Degree');
+    final descriptionError =
+        Validators.validateRequired(_descriptionController.text, 'Description');
+
+    String? dateError;
+    if (_startMonth == null || _startYear == null) {
+      dateError = 'Start Date is required';
+    }
+
+    if (schoolError != null ||
+        degreeError != null ||
+        descriptionError != null ||
+        dateError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(schoolError)),
+        SnackBar(
+            content: Text(
+                schoolError ?? degreeError ?? dateError ?? descriptionError!)),
       );
       return;
     }
-
-    // if (_selectedDocument == null) {
-    //   ScaffoldMessenger.of(context).showSnackBar(
-    //     const SnackBar(
-    //         content: Text(
-    //             'Please upload a supporting document (Diploma/Transcript)')),
-    //   );
-    //   return;
-    // }
 
     setState(() => _isLoading = true);
 
@@ -115,7 +143,7 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
             : null,
         media: mediaUrl != null ? [mediaUrl] : [],
         logo: mediaUrl,
-        skills: [],
+        skills: _skills,
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );
@@ -186,29 +214,29 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
       children: [
         // Basic Info
         AuroraTextField(
-          label: 'School/University Name',
-          hint: 'Enter school name',
+          label: 'School / University*',
+          hint: 'Ex: Harvard University',
           controller: _schoolController,
           icon: Icons.school_rounded,
         ),
         const SizedBox(height: 20),
         AuroraTextField(
-          label: 'Degree',
-          hint: 'e.g. Bachelor of Science',
+          label: 'Degree*',
+          hint: 'Ex: Bachelor\'s',
           controller: _degreeController,
           icon: Icons.workspace_premium_rounded,
         ),
         const SizedBox(height: 20),
         AuroraTextField(
           label: 'Field of Study',
-          hint: 'e.g. Computer Science',
+          hint: 'Ex: Computer Science',
           controller: _fieldController,
           icon: Icons.interests_rounded,
         ),
         const SizedBox(height: 20),
         AuroraTextField(
-          label: 'Grade/GPA',
-          hint: 'e.g. 3.8/4.0',
+          label: 'Grade / GPA',
+          hint: 'Ex: 3.8 GPA',
           controller: _gradeController,
           icon: Icons.grade_rounded,
         ),
@@ -221,7 +249,7 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
           child: Column(
             children: [
               AuroraDatePicker(
-                label: 'Start Date',
+                label: 'Start Date*',
                 month: _startMonth,
                 year: _startYear,
                 onMonthChanged: (val) => setState(() => _startMonth = val),
@@ -229,7 +257,7 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
               ),
               const SizedBox(height: 20),
               AuroraDatePicker(
-                label: 'Graduation Year',
+                label: 'End Date (Expected)',
                 month: _endMonth,
                 year: _endYear,
                 onMonthChanged: (val) => setState(() => _endMonth = val),
@@ -245,19 +273,69 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
 
         // Additional Info
         AuroraTextField(
-          label: 'Activities and societies',
-          hint: 'e.g. Debate team, Student council',
+          label: 'Activities & Societies',
+          hint: 'Ex: Debate Club, Student Council',
           controller: _activitiesController,
-          maxLines: 3,
+          maxLines: 2,
           icon: Icons.groups_rounded,
         ),
         const SizedBox(height: 20),
         AuroraTextField(
-          label: 'Description',
-          hint: 'Describe your education experience',
+          label: 'Description*',
+          hint: 'Briefly describe your academic experience...',
           controller: _descriptionController,
           maxLines: 4,
           icon: Icons.description_rounded,
+        ),
+        const SizedBox(height: 30),
+
+        // Skills
+        AuroraSection(
+          title: 'Skills Acquired',
+          icon: Icons.psychology_rounded, // or any appropriate icon
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_skills.isNotEmpty) ...[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _skills
+                      .map((skill) => Chip(
+                            label: Text(skill),
+                            deleteIcon: const Icon(Icons.close, size: 16),
+                            onDeleted: () => _removeSkill(skill),
+                            backgroundColor:
+                                Theme.of(context).cardColor.withOpacity(0.5),
+                          ))
+                      .toList(),
+                ),
+                const SizedBox(height: 12),
+              ],
+              Row(
+                children: [
+                  Expanded(
+                    child: AuroraTextField(
+                      label: '', // No external label, internal to the row
+                      hint: 'Add skill',
+                      controller: _skillController,
+                      icon: Icons.add,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    onPressed: _addSkill,
+                    style: IconButton.styleFrom(
+                      backgroundColor:
+                          Theme.of(context).primaryColor.withOpacity(0.1),
+                      padding: const EdgeInsets.all(12),
+                    ),
+                    icon: const Icon(Icons.add_rounded),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 30),
 

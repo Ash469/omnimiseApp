@@ -138,6 +138,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return SafeArea(
       child: RefreshIndicator(
+        key: UniqueKey(), // Force rebuild to pick up card changes
         onRefresh: () async {
           try {
             await Future.wait<void>(
@@ -335,9 +336,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
 
                 const SizedBox(height: 48),
-
-                // Integrations Section (Moved to Bottom)
-                // Integrations Section (Moved to Bottom)
                 Center(
                   child: Column(
                     children: [
@@ -415,60 +413,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ],
                   ),
                 ),
-                // Center(
-                //   child: Column(
-                //     children: [
-                //       Text(
-                //         'CONNECTED APPS',
-                //         style: GoogleFonts.inter(
-                //           fontSize: 12,
-                //           fontWeight: FontWeight.w600,
-                //           color: Colors.white38,
-                //           letterSpacing: 1.5,
-                //         ),
-                //       ),
-                //       const SizedBox(height: 16),
-                //       Wrap(
-                //         alignment: WrapAlignment.center,
-                //         spacing: 24,
-                //         runSpacing: 16,
-                //         children: integrations.map((integration) {
-                //           String? displayId;
-                //           // Extract display ID from syncData or socialLinks
-                //           if (integration.syncData != null) {
-                //             displayId = integration.syncData!['username'] ??
-                //                 integration.syncData!['login'] ??
-                //                 integration.syncData!['handle'];
-                //           }
-                //
-                //           final providerId = integration.id.toLowerCase();
-                //           String? manualHandle;
-                //           if (user.socialLinks != null) {
-                //             final linksMap = user.socialLinks!.toJson();
-                //             manualHandle = linksMap[providerId] as String?;
-                //           }
-                //
-                //           // Always use getDisplayHandle to extract username from URLs
-                //           if (displayId == null || displayId.isEmpty) {
-                //             displayId =
-                //                 user.socialLinks?.getDisplayHandle(providerId);
-                //           }
-                //
-                //           return IntegrationIcon(
-                //             name: integration.name,
-                //             isLive: integration.status ==
-                //                     IntegrationStatus.connected ||
-                //                 (manualHandle != null &&
-                //                     manualHandle.isNotEmpty),
-                //             displayId: displayId,
-                //           );
-                //         }).toList(),
-                //       ),
-                //       const SizedBox(height: 16),
-                //     ],
-                //   ),
-                // ),
-
                 const SizedBox(height: 40),
               ],
             ),
@@ -649,6 +593,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             return;
           }
 
+          if (descController.text.trim().isEmpty) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Summary is required')),
+            );
+            return;
+          }
+
           final notifier = ref.read(portfolioListProvider.notifier);
           try {
             if (isEditing) {
@@ -657,17 +608,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 slug: slugController.text.trim().isNotEmpty
                     ? slugController.text.trim()
                     : null,
-                description: descController.text.trim().isNotEmpty
-                    ? descController.text.trim()
-                    : null,
+                description: descController.text.trim(),
               );
               await notifier.updatePortfolio(updated);
             } else {
               await notifier.addPortfolio(
                 nameController.text.trim(),
-                description: descController.text.trim().isNotEmpty
-                    ? descController.text.trim()
-                    : null,
+                description: descController.text.trim(),
                 slug: slugController.text.trim().isNotEmpty
                     ? slugController.text.trim()
                     : null,
@@ -697,7 +644,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           const SizedBox(height: 20),
           AuroraTextField(
-            label: 'Summary',
+            label: 'Summary *',
             hint: 'Briefly describe this professional role',
             controller: descController,
             maxLines: 3,

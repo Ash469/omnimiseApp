@@ -10,15 +10,25 @@ import '../../services/verification_service.dart';
 import '../../widgets/common/proof_dialog.dart';
 import '../proof_certificate_widget.dart';
 
-class ItemDetailDialog extends StatelessWidget {
+class ItemDetailDialog extends StatefulWidget {
   final dynamic item;
 
   const ItemDetailDialog({super.key, required this.item});
 
   @override
+  State<ItemDetailDialog> createState() => _ItemDetailDialogState();
+}
+
+class _ItemDetailDialogState extends State<ItemDetailDialog> {
+  int _currentPage = 0;
+
+  @override
   Widget build(BuildContext context) {
+    // ... logic to extract isVerified and itemId ...
     bool isVerified = false;
     String? itemId;
+    final item = widget.item;
+
     if (item is ExperienceModel) {
       isVerified = item.verificationStatus == 'verified' ||
           item.verificationStatus == 'approved';
@@ -107,48 +117,50 @@ class ItemDetailDialog extends StatelessWidget {
                         ],
                       ),
 
-                      // Verification Status Badge (if not verified or just always show)
-                      const SizedBox(height: 16),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: _isVerified(item)
-                              ? const Color(0xFF00FF94).withOpacity(0.1)
-                              : Colors.white.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
+                      if (item is! PostModel) ...[
+                        // Verification Status Badge (if not verified or just always show)
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
                             color: _isVerified(item)
-                                ? const Color(0xFF00FF94).withOpacity(0.5)
-                                : Colors.white24,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              _isVerified(item)
-                                  ? Icons.verified
-                                  : Icons.verified_outlined,
-                              size: 14,
+                                ? const Color(0xFF00FF94).withOpacity(0.1)
+                                : Colors.white.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
                               color: _isVerified(item)
-                                  ? const Color(0xFF00FF94)
-                                  : Colors.white54,
+                                  ? const Color(0xFF00FF94).withOpacity(0.5)
+                                  : Colors.white24,
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              _isVerified(item) ? "Verified" : "Unverified",
-                              style: GoogleFonts.inter(
-                                fontSize: 12,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                _isVerified(item)
+                                    ? Icons.verified
+                                    : Icons.verified_outlined,
+                                size: 14,
                                 color: _isVerified(item)
                                     ? const Color(0xFF00FF94)
                                     : Colors.white54,
-                                fontWeight: FontWeight.w500,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 4),
+                              Text(
+                                _isVerified(item) ? "Verified" : "Unverified",
+                                style: GoogleFonts.inter(
+                                  fontSize: 12,
+                                  color: _isVerified(item)
+                                      ? const Color(0xFF00FF94)
+                                      : Colors.white54,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                       const SizedBox(height: 24),
                       // Overview
                       if (_getItemDescription(item).isNotEmpty) ...[
@@ -268,14 +280,11 @@ class ItemDetailDialog extends StatelessWidget {
                             return Padding(
                               padding:
                                   const EdgeInsets.only(right: 8, bottom: 8),
-                              child: Chip(
-                                backgroundColor: Colors.white.withOpacity(0.1),
-                                label: Text(
-                                  contributor,
-                                  style: GoogleFonts.inter(
-                                    fontSize: 12,
-                                    color: Colors.white,
-                                  ),
+                              child: Text(
+                                contributor,
+                                style: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  color: Colors.white,
                                 ),
                               ),
                             );
@@ -396,6 +405,53 @@ class ItemDetailDialog extends StatelessWidget {
   }
 
   Widget _buildDetailImage(dynamic item) {
+    if (item is PostModel && item.media.length > 1) {
+      return Stack(
+        alignment: Alignment.bottomCenter,
+        children: [
+          PageView.builder(
+            itemCount: item.media.length,
+            onPageChanged: (index) {
+              setState(() {
+                _currentPage = index;
+              });
+            },
+            itemBuilder: (context, index) {
+              return CachedNetworkImage(
+                imageUrl: item.media[index],
+                fit: BoxFit.contain, // Keep contain as per previous request
+                errorWidget: (_, __, ___) => Container(
+                  color: Colors.white.withOpacity(0.05),
+                  child: const Icon(Icons.image_not_supported,
+                      color: Colors.white24),
+                ),
+                placeholder: (_, __) => Container(color: Colors.white10),
+              );
+            },
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: item.media.asMap().entries.map((entry) {
+                return Container(
+                  width: 6.0,
+                  height: 6.0,
+                  margin: const EdgeInsets.symmetric(horizontal: 3.0),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _currentPage == entry.key
+                        ? const Color(0xFFDFFF00)
+                        : Colors.white.withOpacity(0.3),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      );
+    }
+
     String? imageUrl;
     if (item is ProjectModel) {
       imageUrl = item.image ?? (item.media.isNotEmpty ? item.media[0] : null);
@@ -410,7 +466,7 @@ class ItemDetailDialog extends StatelessWidget {
     if (imageUrl != null && imageUrl.isNotEmpty) {
       return CachedNetworkImage(
         imageUrl: imageUrl,
-        fit: BoxFit.cover,
+        fit: BoxFit.contain,
         errorWidget: (_, __, ___) => Container(
           color: Colors.white.withOpacity(0.05),
           child: const Icon(Icons.image_not_supported, color: Colors.white24),

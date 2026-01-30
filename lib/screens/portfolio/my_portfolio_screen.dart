@@ -11,6 +11,7 @@ import '../../widgets/proof_certificate_widget.dart';
 import '../../services/verification_service.dart';
 import '../../widgets/common/item_detail_dialog.dart';
 import '../../widgets/common/full_screen_image_viewer.dart';
+import '../../widgets/portfolio/social_post_card.dart';
 
 import '../../models/user_model.dart';
 import '../../models/experience_model.dart';
@@ -704,8 +705,10 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
               ),
               itemCount: posts.length,
               itemBuilder: (context, index) {
-                return _buildSocialPostCard(
-                    posts[index], kMidnight, kLime, kPurple);
+                return SocialPostCard(
+                  post: posts[index],
+                  onTap: () => _showDetailPopup(context, posts[index], 'Post'),
+                );
               },
             ),
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -808,63 +811,73 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
 
   Widget _buildConnectionsTab(Color kLime) {
     final user = ref.watch(currentUserProvider);
-    if (user == null || user.socialLinks == null)
+    if (user == null) return _buildEmptyTab('No connections added yet.');
+
+    final hasSocialLinks = user.socialLinks != null;
+    final hasCustomLinks =
+        user.customLinks != null && user.customLinks!.isNotEmpty;
+
+    if (!hasSocialLinks && !hasCustomLinks) {
       return _buildEmptyTab('No connections added yet.');
+    }
 
-    final links = user.socialLinks!;
     final List<Widget> items = [];
-    final platforms = [
-      'github',
-      'linkedin',
-      'twitter',
-      'website',
-      'dribbble',
-      'leetcode',
-      'codeforces',
-      'hackerrank'
-    ];
 
-    for (final platform in platforms) {
-      final url = links.getFullUrl(platform);
-      if (url != null) {
-        IconData icon;
-        switch (platform) {
-          case 'github':
-            icon = Icons.code;
-            break;
-          case 'linkedin':
-            icon = Icons.business;
-            break;
-          case 'twitter':
-            icon = Icons.alternate_email;
-            break;
-          case 'website':
-            icon = Icons.language;
-            break;
-          case 'dribbble':
-            icon = FontAwesomeIcons.dribbble;
-            break;
-          case 'leetcode':
-            icon = Icons.terminal_rounded;
-            break;
-          case 'codeforces':
-            icon = Icons.bar_chart_rounded;
-            break;
-          case 'hackerrank':
-            icon = FontAwesomeIcons.hackerrank;
-            break;
-          default:
-            icon = Icons.link_rounded;
+    if (hasSocialLinks) {
+      final links = user.socialLinks!;
+      final platforms = [
+        'github',
+        'linkedin',
+        'twitter',
+        'website',
+        'dribbble',
+        'leetcode',
+        'codeforces',
+        'hackerrank'
+      ];
+
+      for (final platform in platforms) {
+        final url = links.getFullUrl(platform);
+        if (url != null) {
+          IconData icon;
+          switch (platform) {
+            case 'github':
+              icon = Icons.code;
+              break;
+            case 'linkedin':
+              icon = Icons.business;
+              break;
+            case 'twitter':
+              icon = Icons.alternate_email;
+              break;
+            case 'website':
+              icon = Icons.language;
+              break;
+            case 'dribbble':
+              icon = FontAwesomeIcons.dribbble;
+              break;
+            case 'leetcode':
+              icon = Icons.terminal_rounded;
+              break;
+            case 'codeforces':
+              icon = Icons.bar_chart_rounded;
+              break;
+            case 'hackerrank':
+              icon = FontAwesomeIcons.hackerrank;
+              break;
+            default:
+              icon = Icons.link_rounded;
+          }
+          items.add(_buildConnectionItem(
+              platform[0].toUpperCase() + platform.substring(1),
+              url,
+              icon,
+              kLime));
         }
-        items.add(_buildConnectionItem(
-            platform[0].toUpperCase() + platform.substring(1),
-            url,
-            icon,
-            kLime));
       }
     }
 
-    if (user.customLinks != null) {
+    if (hasCustomLinks) {
       for (var cl in user.customLinks!) {
         items.add(
             _buildConnectionItem(cl.name, cl.url, Icons.link_rounded, kLime));
@@ -961,91 +974,6 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
               ),
             ),
             Icon(Icons.arrow_outward_rounded, color: Colors.white54, size: 18),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSocialPostCard(
-      PostModel post, Color kMidnight, Color kLime, Color kPurple) {
-    return GestureDetector(
-      onTap: () => _showDetailPopup(context, post, 'Post'),
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.04),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withOpacity(0.08)),
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Full Background Image from Post
-            if (post.imageUrl != null && post.imageUrl!.isNotEmpty)
-              CachedNetworkImage(
-                imageUrl: post.imageUrl!,
-                fit: BoxFit.cover,
-                errorWidget: (_, __, ___) =>
-                    _buildFallbackGridIcon(Icons.article_outlined),
-                placeholder: (_, __) => Container(color: Colors.white10),
-              )
-            else
-              _buildFallbackGridIcon(Icons.article_outlined),
-
-            // Gradient Overlay
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: 100,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withOpacity(0.9),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // Bottom Banner Content
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      post.content,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.merriweather(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "${post.likes} Likes",
-                      style: GoogleFonts.inter(
-                        fontSize: 10,
-                        color: Colors.white70,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ],
         ),
       ),

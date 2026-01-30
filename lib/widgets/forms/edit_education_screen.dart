@@ -37,6 +37,10 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
   late String? _endMonth;
   late String? _endYear;
 
+  // Skills
+  final _skillController = TextEditingController();
+  late List<String> _skills;
+
   int _selectedVerificationTab = 0;
   UserModel? _selectedVerifierUser;
   File? _selectedDocument;
@@ -61,6 +65,7 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
     _startYear = widget.education.startYear;
     _endMonth = widget.education.endMonth;
     _endYear = widget.education.endYear;
+    _skills = List.from(widget.education.skills);
   }
 
   @override
@@ -74,16 +79,47 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
     _verifierNameController.dispose();
     _verifierEmailController.dispose();
     _messageController.dispose();
+    _skillController.dispose();
     super.dispose();
+  }
+
+  void _addSkill() {
+    final skill = _skillController.text.trim();
+    if (skill.isNotEmpty && !_skills.contains(skill)) {
+      setState(() {
+        _skills.add(skill);
+        _skillController.clear();
+      });
+    }
+  }
+
+  void _removeSkill(String skill) {
+    setState(() {
+      _skills.remove(skill);
+    });
   }
 
   Future<void> _saveChanges() async {
     final schoolError =
         Validators.validateRequired(_schoolController.text, 'School name');
+    final degreeError =
+        Validators.validateRequired(_degreeController.text, 'Degree');
+    final descriptionError =
+        Validators.validateRequired(_descriptionController.text, 'Description');
 
-    if (schoolError != null) {
+    String? dateError;
+    if (_startMonth == null || _startYear == null) {
+      dateError = 'Start Date is required';
+    }
+
+    if (schoolError != null ||
+        degreeError != null ||
+        descriptionError != null ||
+        dateError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(schoolError)),
+        SnackBar(
+            content: Text(
+                schoolError ?? degreeError ?? dateError ?? descriptionError!)),
       );
       return;
     }
@@ -123,7 +159,7 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
         description: _descriptionController.text.isNotEmpty
             ? _descriptionController.text
             : null,
-        skills: widget.education.skills,
+        skills: _skills,
         media: mediaUrl != null
             ? [mediaUrl]
             : widget.education.media, // Update media list
@@ -169,7 +205,6 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Education updated successfully!'),
-            backgroundColor: AppColors.accent,
           ),
         );
         Navigator.pop(context);
@@ -232,29 +267,29 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
       isLoading: _isLoading,
       children: [
         AuroraTextField(
-          label: 'School/University Name',
-          hint: 'Enter school name',
+          label: 'School / University*',
+          hint: 'Ex: Harvard University',
           controller: _schoolController,
           icon: Icons.school_rounded,
         ),
         const SizedBox(height: 20),
         AuroraTextField(
-          label: 'Degree',
-          hint: 'e.g. Bachelor\'s',
+          label: 'Degree*',
+          hint: 'Ex: Bachelor\'s',
           controller: _degreeController,
           icon: Icons.workspace_premium_rounded,
         ),
         const SizedBox(height: 20),
         AuroraTextField(
           label: 'Field of Study',
-          hint: 'e.g. Computer Science',
+          hint: 'Ex: Computer Science',
           controller: _fieldController,
-          icon: Icons.book_rounded,
+          icon: Icons.interests_rounded,
         ),
         const SizedBox(height: 20),
         AuroraTextField(
-          label: 'Grade',
-          hint: 'GPA or Percentage',
+          label: 'Grade / GPA',
+          hint: 'Ex: 3.8 GPA',
           controller: _gradeController,
           icon: Icons.grade_rounded,
         ),
@@ -265,7 +300,7 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
           child: Column(
             children: [
               AuroraDatePicker(
-                label: 'Start Date',
+                label: 'Start Date*',
                 month: _startMonth,
                 year: _startYear,
                 onMonthChanged: (val) => setState(() => _startMonth = val),
@@ -273,7 +308,7 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
               ),
               const SizedBox(height: 20),
               AuroraDatePicker(
-                label: 'End Date (or expected)',
+                label: 'End Date (Expected)',
                 month: _endMonth,
                 year: _endYear,
                 onMonthChanged: (val) => setState(() => _endMonth = val),
@@ -287,19 +322,69 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
         ),
         const SizedBox(height: 30),
         AuroraTextField(
-          label: 'Activities and Societies',
-          hint: 'Clubs, events, etc.',
+          label: 'Activities & Societies',
+          hint: 'Ex: Debate Club, Student Council',
           controller: _activitiesController,
-          maxLines: 3,
-          icon: Icons.local_activity_rounded,
+          maxLines: 2,
+          icon: Icons.groups_rounded,
         ),
         const SizedBox(height: 20),
         AuroraTextField(
-          label: 'Description',
-          hint: 'Additional details',
+          label: 'Description*',
+          hint: 'Briefly describe your academic experience...',
           controller: _descriptionController,
-          maxLines: 5,
+          maxLines: 4,
           icon: Icons.description_rounded,
+        ),
+        const SizedBox(height: 30),
+
+        // Skills
+        AuroraSection(
+          title: 'Skills Acquired',
+          icon: Icons.psychology_rounded,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_skills.isNotEmpty) ...[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _skills
+                      .map((skill) => Chip(
+                            label: Text(skill),
+                            deleteIcon: const Icon(Icons.close, size: 16),
+                            onDeleted: () => _removeSkill(skill),
+                            backgroundColor:
+                                Theme.of(context).cardColor.withOpacity(0.5),
+                          ))
+                      .toList(),
+                ),
+                const SizedBox(height: 12),
+              ],
+              Row(
+                children: [
+                  Expanded(
+                    child: AuroraTextField(
+                      label: '', // No external label, internal to the row
+                      hint: 'Add skill',
+                      controller: _skillController,
+                      icon: Icons.add,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    onPressed: _addSkill,
+                    style: IconButton.styleFrom(
+                      backgroundColor:
+                          Theme.of(context).primaryColor.withOpacity(0.1),
+                      padding: const EdgeInsets.all(12),
+                    ),
+                    icon: const Icon(Icons.add_rounded),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 30),
         AuroraSection(

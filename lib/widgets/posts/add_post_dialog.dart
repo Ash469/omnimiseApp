@@ -841,7 +841,6 @@ class _AddPostDialogState extends State<AddPostDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Post created successfully!'),
-            backgroundColor: AppColors.accent,
             duration: Duration(seconds: 2),
           ),
         );

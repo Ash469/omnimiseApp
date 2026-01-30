@@ -280,8 +280,8 @@ class _ProjectCardState extends State<ProjectCard> {
                 : Icons.visibility_off_rounded,
             size: 20,
             color: (widget.isInPortfolio ?? isVisible)
-                ? Colors.white70
-                : Colors.white30,
+                ? const Color(0xFFDFFF00)
+                : Colors.white70,
           ),
         ),
         if (widget.project.verificationStatus.toLowerCase() != 'approved' &&

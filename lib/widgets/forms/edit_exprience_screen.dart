@@ -80,13 +80,27 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
 
   Future<void> _saveChanges() async {
     final titleError =
-        Validators.validateRequired(_titleController.text, 'Title');
+        Validators.validateRequired(_titleController.text, 'Job Title');
     final companyError =
         Validators.validateRequired(_companyController.text, 'Company');
+    final descriptionError =
+        Validators.validateRequired(_descriptionController.text, 'Description');
 
-    if (titleError != null || companyError != null) {
+    String? dateError;
+    if (_startMonth == null || _startYear == null) {
+      dateError = 'Start Date is required';
+    } else if (!_currentlyWorking && (_endMonth == null || _endYear == null)) {
+      dateError = 'End Date is required';
+    }
+
+    if (titleError != null ||
+        companyError != null ||
+        descriptionError != null ||
+        dateError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(titleError ?? companyError!)),
+        SnackBar(
+            content: Text(
+                titleError ?? companyError ?? dateError ?? descriptionError!)),
       );
       return;
     }
@@ -170,7 +184,6 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Experience updated successfully!'),
-            backgroundColor: AppColors.accent,
           ),
         );
         Navigator.pop(context);
@@ -233,8 +246,8 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
       isLoading: _isLoading,
       children: [
         AuroraTextField(
-          label: 'Title',
-          hint: 'e.g. Senior Product Designer',
+          label: 'Job Title*',
+          hint: 'Ex: Senior Product Designer',
           controller: _titleController,
           icon: Icons.work_outline_rounded,
         ),
@@ -257,8 +270,8 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
         ),
         const SizedBox(height: 20),
         AuroraTextField(
-          label: 'Company or Organization',
-          hint: 'e.g. Stripe',
+          label: 'Company*',
+          hint: 'Ex: Google',
           controller: _companyController,
           icon: Icons.apartment_rounded,
         ),
@@ -281,7 +294,7 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
           child: Column(
             children: [
               AuroraDatePicker(
-                label: 'Start Date',
+                label: 'Start Date*',
                 month: _startMonth,
                 year: _startYear,
                 onMonthChanged: (val) => setState(() => _startMonth = val),
@@ -290,7 +303,7 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
               if (!_currentlyWorking) ...[
                 const SizedBox(height: 20),
                 AuroraDatePicker(
-                  label: 'End Date',
+                  label: 'End Date*',
                   month: _endMonth,
                   year: _endYear,
                   onMonthChanged: (val) => setState(() => _endMonth = val),
@@ -306,7 +319,7 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
         const SizedBox(height: 30),
         AuroraTextField(
           label: 'Location',
-          hint: 'e.g. San Francisco, CA',
+          hint: 'Ex: London, UK',
           controller: _locationController,
           icon: Icons.location_on_rounded,
         ),
@@ -320,8 +333,8 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
         ),
         const SizedBox(height: 20),
         AuroraTextField(
-          label: 'Description (Optional)',
-          hint: 'Describe your responsibilities and achievements',
+          label: 'Description*',
+          hint: 'Share your key achievements...',
           controller: _descriptionController,
           maxLines: 5,
           icon: Icons.description_rounded,
@@ -367,51 +380,48 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
 
   Widget _buildSkillsSection() {
     return AuroraSection(
-      title: 'Skills',
-      icon: Icons.bolt_rounded,
+      title: 'Skills Used',
+      icon: Icons.psychology_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (_skills.isNotEmpty) ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _skills
+                  .map((skill) => Chip(
+                        label: Text(skill),
+                        deleteIcon: const Icon(Icons.close, size: 16),
+                        onDeleted: () => setState(() => _skills.remove(skill)),
+                        backgroundColor:
+                            Theme.of(context).cardColor.withOpacity(0.5),
+                      ))
+                  .toList(),
+            ),
+            const SizedBox(height: 12),
+          ],
           Row(
             children: [
               Expanded(
-                child: TextField(
+                child: AuroraTextField(
+                  label: '',
+                  hint: 'Add skill',
                   controller: _skillsController,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 14,
-                  ),
-                  cursorColor: AppColors.textPrimary,
-                  decoration: const InputDecoration(
-                    hintText: 'Add skill (e.g. React)',
-                    hintStyle: TextStyle(
-                      color: AppColors.textTertiary,
-                      fontSize: 14,
-                    ),
-                    border: InputBorder.none,
-                  ),
-                  onSubmitted: _addSkill,
+                  icon: Icons.add,
                 ),
               ),
+              const SizedBox(width: 8),
               IconButton(
-                icon: const Icon(
-                  Icons.add_circle_outline,
-                  color: AppColors.accent,
-                ),
                 onPressed: () => _addSkill(_skillsController.text),
+                style: IconButton.styleFrom(
+                  backgroundColor:
+                      Theme.of(context).primaryColor.withOpacity(0.1),
+                  padding: const EdgeInsets.all(12),
+                ),
+                icon: const Icon(Icons.add_rounded),
               ),
             ],
-          ),
-          const Divider(),
-          Wrap(
-            spacing: 8,
-            children: _skills
-                .map((skill) => Chip(
-                      label: Text(skill),
-                      onDeleted: () => setState(() => _skills.remove(skill)),
-                      deleteIconColor: Colors.red,
-                    ))
-                .toList(),
           ),
         ],
       ),

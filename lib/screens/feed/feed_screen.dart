@@ -213,7 +213,9 @@ class _PostCard extends StatefulWidget {
 
 class _PostCardState extends State<_PostCard> {
   bool _isLiked = false;
+
   int _likeCount = 0;
+  int _currentImageIndex = 0;
   final PostService _postService = PostService();
   @override
   void initState() {
@@ -271,7 +273,9 @@ class _PostCardState extends State<_PostCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildHeader(post, themeBg, primaryText, secondaryText),
-          if (post.imageUrl?.isNotEmpty ?? false) ...[
+          if (post.media.isNotEmpty)
+            _buildMediaCarousel(post.media)
+          else if (post.imageUrl?.isNotEmpty ?? false) ...[
             GestureDetector(
               onTap: () {
                 Navigator.push(
@@ -440,6 +444,72 @@ class _PostCardState extends State<_PostCard> {
           child: Icon(Icons.broken_image, color: Colors.grey),
         ),
       ),
+    );
+  }
+
+  Widget _buildMediaCarousel(List<String> media) {
+    if (media.length == 1) {
+      return GestureDetector(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => _FullScreenImageViewer(imageUrl: media[0]),
+            ),
+          );
+        },
+        child: _buildPostImage(media[0]),
+      );
+    }
+
+    return Column(
+      children: [
+        SizedBox(
+          height: 300,
+          child: PageView.builder(
+            itemCount: media.length,
+            onPageChanged: (index) {
+              setState(() {
+                _currentImageIndex = index;
+              });
+            },
+            itemBuilder: (context, index) {
+              return GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          _FullScreenImageViewer(imageUrl: media[index]),
+                    ),
+                  );
+                },
+                child: _buildPostImage(media[index]),
+              );
+            },
+          ),
+        ),
+        if (media.length > 1)
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: media.asMap().entries.map((entry) {
+                return Container(
+                  width: 6.0,
+                  height: 6.0,
+                  margin: const EdgeInsets.symmetric(horizontal: 3.0),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _currentImageIndex == entry.key
+                        ? FeedScreen.kLime
+                        : Colors.white.withOpacity(0.2),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+      ],
     );
   }
 }

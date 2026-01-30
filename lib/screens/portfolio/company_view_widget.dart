@@ -456,7 +456,7 @@ class _CompanyViewState extends State<CompanyView> {
                 exp.startYear ?? "",
                 exp.endYear ?? "",
                 exp.description ?? "",
-                imageUrl: exp.media.isNotEmpty ? exp.media[0] : exp.logo,
+                imageUrl: exp.logo,
                 isVerifiedStatus: exp.verificationStatus == 'verified',
                 onVerifyTap: () => _showProof(exp.id),
                 onTap: () => _showDetailPopup(context, exp, 'Experience'),
@@ -528,20 +528,9 @@ class _CompanyViewState extends State<CompanyView> {
                     color: Colors.white.withOpacity(0.05), // Subtle placeholder
                     shape: BoxShape.circle, // Circular shape for softer feel
                   ),
-                  child: ClipOval(
-                    child: imageUrl != null && imageUrl.isNotEmpty
-                        ? CachedNetworkImage(
-                            imageUrl: imageUrl,
-                            fit: BoxFit.cover,
-                            errorWidget: (_, __, ___) => const Icon(
-                                Icons.business,
-                                color: Colors.white38,
-                                size: 20),
-                            placeholder: (_, __) =>
-                                Container(color: Colors.white10),
-                          )
-                        : const Icon(Icons.business,
-                            color: Colors.white38, size: 20),
+                  child: const ClipOval(
+                    child: Icon(Icons.business,
+                        color: Colors.white38, size: 20),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -810,7 +799,7 @@ class _CompanyViewState extends State<CompanyView> {
                 edu.startYear ?? "",
                 edu.endYear ?? "",
                 "", // Description often empty for education
-                imageUrl: edu.media.isNotEmpty ? edu.media[0] : edu.logo,
+                imageUrl: edu.logo,
                 isVerifiedStatus: edu.verificationStatus == 'verified',
                 onVerifyTap: () => _showProof(edu.id),
                 onTap: () => _showDetailPopup(context, edu, 'Education'),

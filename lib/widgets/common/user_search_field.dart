@@ -1,36 +1,55 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:omnimise/models/user_model.dart';
 import '../../services/api_service.dart';
 import '../../utils/colors.dart';
 import '../../utils/text_styles.dart';
+import '../../providers/auth_provider.dart';
 
-class UserSearchField extends StatefulWidget {
+class UserSearchField extends ConsumerStatefulWidget {
   final Function(UserModel) onUserSelected;
 
   const UserSearchField({super.key, required this.onUserSelected});
 
   @override
-  State<UserSearchField> createState() => _UserSearchFieldState();
+  ConsumerState<UserSearchField> createState() => _UserSearchFieldState();
 }
 
-class _UserSearchFieldState extends State<UserSearchField> {
+class _UserSearchFieldState extends ConsumerState<UserSearchField> {
   List<UserModel> _options = [];
   bool _isLoading = false;
 
   Future<void> _search(String query) async {
     if (query.isEmpty) {
-      setState(() => _options = []);
+      if (mounted) setState(() => _options = []);
       return;
     }
 
-    setState(() => _isLoading = true);
+    if (mounted) setState(() => _isLoading = true);
     try {
-      final results = await ApiService().searchUsers(query);
-      setState(() => _options = results);
+      // Use globalSearch to find both Users and Organizations
+      final resultsMap = await ApiService().globalSearch(query);
+
+      final List<UserModel> results =
+          resultsMap.map((e) => UserModel.fromJson(e)).toList();
+
+      // Filter out current user
+      final currentUser = ref.read(currentUserProvider);
+      if (currentUser != null) {
+        if (mounted) {
+          setState(() {
+            _options = results.where((u) => u.id != currentUser.id).toList();
+          });
+        }
+      } else {
+        if (mounted) setState(() => _options = results);
+      }
     } catch (e) {
       print('Search failed: $e');
+      if (mounted) setState(() => _options = []);
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -39,22 +58,19 @@ class _UserSearchFieldState extends State<UserSearchField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('SEARCH USER (Omnnimise)', style: AppTextStyles.label),
+        Text('SEARCH USER / ORGANIZATION', style: AppTextStyles.label),
         const SizedBox(height: 8),
         Autocomplete<UserModel>(
           displayStringForOption: (option) => option.name,
           optionsBuilder: (textEditingValue) async {
-            if (textEditingValue.text.isEmpty) {
+            if (textEditingValue.text.length < 2) {
               return const Iterable<UserModel>.empty();
             }
-            // Debounce could be added here, but for now direct call
             await _search(textEditingValue.text);
             return _options;
           },
           onSelected: (UserModel selection) {
             widget.onUserSelected(selection);
-            // Optionally clear or keep text
-            // _controller.text = selection.name;
           },
           fieldViewBuilder:
               (context, controller, focusNode, onEditingComplete) {
@@ -63,11 +79,11 @@ class _UserSearchFieldState extends State<UserSearchField> {
               focusNode: focusNode,
               onEditingComplete: onEditingComplete,
               style: const TextStyle(
-                color: AppColors.textPrimary, // 👈 TEXT COLOR
+                color: AppColors.textPrimary,
                 fontSize: 14,
               ),
               decoration: InputDecoration(
-                hintText: 'Search by name or email',
+                hintText: 'Search by name, email, or organization',
                 hintStyle: AppTextStyles.bodyMedium
                     .copyWith(color: AppColors.textTertiary),
                 filled: true,
@@ -84,8 +100,8 @@ class _UserSearchFieldState extends State<UserSearchField> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide:
-                      const BorderSide(color: AppColors.textPrimary, width: 1.5),
+                  borderSide: const BorderSide(
+                      color: AppColors.textPrimary, width: 1.5),
                 ),
                 prefixIcon:
                     const Icon(Icons.search, color: AppColors.textTertiary),
@@ -118,19 +134,52 @@ class _UserSearchFieldState extends State<UserSearchField> {
                     itemBuilder: (context, index) {
                       final user = options.elementAt(index);
                       return ListTile(
-                        leading: CircleAvatar(
-                          backgroundImage: user.avatarUrl != null &&
-                                  user.avatarUrl!.isNotEmpty
-                              ? NetworkImage(user.avatarUrl!)
-                              : null,
-                          child: (user.avatarUrl == null ||
-                                  user.avatarUrl!.isEmpty)
-                              ? Text(user.name.isNotEmpty
-                                  ? user.name[0].toUpperCase()
-                                  : '?')
-                              : null,
+                        leading: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.textTertiary.withOpacity(0.2),
+                          ),
+                          child: ClipOval(
+                            child: user.avatarUrl != null &&
+                                    user.avatarUrl!.isNotEmpty
+                                ? CachedNetworkImage(
+                                    imageUrl: user.avatarUrl!,
+                                    fit: BoxFit.cover,
+                                    placeholder: (context, url) => Center(
+                                      child: Text(
+                                        user.name.isNotEmpty
+                                            ? user.name[0].toUpperCase()
+                                            : '?',
+                                        style: AppTextStyles.bodyMedium,
+                                      ),
+                                    ),
+                                    errorWidget: (context, url, error) =>
+                                        Center(
+                                      child: Text(
+                                        user.name.isNotEmpty
+                                            ? user.name[0].toUpperCase()
+                                            : '?',
+                                        style: AppTextStyles.bodyMedium,
+                                      ),
+                                    ),
+                                  )
+                                : Center(
+                                    child: Text(
+                                      user.name.isNotEmpty
+                                          ? user.name[0].toUpperCase()
+                                          : '?',
+                                      style: AppTextStyles.bodyMedium,
+                                    ),
+                                  ),
+                          ),
                         ),
                         title: Text(user.name, style: AppTextStyles.bodyMedium),
+                        subtitle: user.type == 'organization'
+                            ? Text('Organization',
+                                style: AppTextStyles.bodySmall)
+                            : null,
                         onTap: () => onSelected(user),
                       );
                     },

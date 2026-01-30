@@ -56,6 +56,19 @@ class _VerificationDetailScreenState
     super.dispose();
   }
 
+  Widget _buildDividerRow(String label, String value,
+      {bool isLongText = false}) {
+    return Column(
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 12),
+          child: Divider(height: 1, thickness: 0.5, color: Colors.white10),
+        ),
+        _DetailRow(label: label, value: value),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // ignore: unused_local_variable
@@ -207,15 +220,100 @@ class _VerificationDetailScreenState
                                 .last
                                 .toUpperCase(),
                           ),
-                          if (request.getDisplaySubtitle().isNotEmpty) ...[
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 12),
-                              child: Divider(height: 1, thickness: 0.5),
-                            ),
-                            _DetailRow(
-                              label: 'At',
-                              value: request.getDisplaySubtitle(),
-                            ),
+                          if (request.itemDetails != null) ...[
+                            // --- Common / Shared Fields ---
+                            if (request.itemDetails!['title'] != null)
+                              _buildDividerRow(
+                                  'Title', request.itemDetails!['title']),
+
+                            // --- Education Fields ---
+                            if (request.itemDetails!['school'] != null)
+                              _buildDividerRow(
+                                  'School', request.itemDetails!['school']),
+                            if (request.itemDetails!['degree'] != null)
+                              _buildDividerRow(
+                                  'Degree', request.itemDetails!['degree']),
+                            if (request.itemDetails!['fieldOfStudy'] != null)
+                              _buildDividerRow('Field of Study',
+                                  request.itemDetails!['fieldOfStudy']),
+                            if (request.itemDetails!['grade'] != null)
+                              _buildDividerRow(
+                                  'Grade', request.itemDetails!['grade']),
+                            if (request.itemDetails!['activities'] != null &&
+                                request.itemDetails!['activities']
+                                    .toString()
+                                    .isNotEmpty)
+                              _buildDividerRow(
+                                  'Activities',
+                                  request.itemDetails!['activities']
+                                      .toString()),
+
+                            // --- Experience Fields ---
+                            if (request.itemDetails!['company'] != null)
+                              _buildDividerRow(
+                                  'Company', request.itemDetails!['company']),
+                            if (request.itemDetails!['role'] != null)
+                              _buildDividerRow(
+                                  'Role', request.itemDetails!['role']),
+                            if (request.itemDetails!['employmentType'] != null)
+                              _buildDividerRow('Employment',
+                                  request.itemDetails!['employmentType']),
+                            if (request.itemDetails!['location'] != null)
+                              _buildDividerRow(
+                                  'Location', request.itemDetails!['location']),
+                            if (request.itemDetails!['locationType'] != null)
+                              _buildDividerRow('Location Type',
+                                  request.itemDetails!['locationType']),
+
+                            // --- Project Fields ---
+                            if (request.itemDetails!['url'] != null &&
+                                request.itemDetails!['url']
+                                    .toString()
+                                    .isNotEmpty)
+                              _buildDividerRow(
+                                  'URL', request.itemDetails!['url']),
+                            if (request.itemDetails!['associatedWith'] !=
+                                    null &&
+                                request.itemDetails!['associatedWith']
+                                    .toString()
+                                    .isNotEmpty)
+                              _buildDividerRow('Associated With',
+                                  request.itemDetails!['associatedWith']),
+
+                            // --- Dates ---
+                            _buildDividerRow(
+                                'Start Date',
+                                '${request.itemDetails!['startMonth'] ?? ''} ${request.itemDetails!['startYear'] ?? ''}'
+                                    .trim()),
+
+                            if (request.itemDetails!['currentlyWorking'] ==
+                                true)
+                              _buildDividerRow('End Date', 'Present')
+                            else if (request.itemDetails!['endMonth'] != null ||
+                                request.itemDetails!['endYear'] != null)
+                              _buildDividerRow(
+                                  'End Date',
+                                  '${request.itemDetails!['endMonth'] ?? ''} ${request.itemDetails!['endYear'] ?? ''}'
+                                      .trim()),
+
+                            // --- Description ---
+                            if (request.itemDetails!['description'] != null &&
+                                request.itemDetails!['description']
+                                    .toString()
+                                    .isNotEmpty)
+                              _buildDividerRow('Description',
+                                  request.itemDetails!['description'],
+                                  isLongText: true),
+
+                            // --- Skills ---
+                            if (request.itemDetails!['skills'] != null &&
+                                (request.itemDetails!['skills'] is List &&
+                                    (request.itemDetails!['skills'] as List)
+                                        .isNotEmpty))
+                              _buildDividerRow(
+                                  'Skills',
+                                  (request.itemDetails!['skills'] as List)
+                                      .join(', ')),
                           ],
                         ],
                       ),

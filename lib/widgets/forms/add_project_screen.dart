@@ -71,21 +71,21 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
     if (user == null) return;
 
     final titleError =
-        Validators.validateRequired(_titleController.text, 'Project title');
-    if (titleError != null) {
+        Validators.validateRequired(_titleController.text, 'Project Name');
+    final descriptionError =
+        Validators.validateRequired(_descriptionController.text, 'Description');
+
+    String? dateError;
+    if (_startMonth == null || _startYear == null) {
+      dateError = 'Start Date is required';
+    }
+
+    if (titleError != null || descriptionError != null || dateError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(titleError)),
+        SnackBar(content: Text(titleError ?? dateError ?? descriptionError!)),
       );
       return;
     }
-
-    // if (_selectedDocument == null) {
-    //   ScaffoldMessenger.of(context).showSnackBar(
-    //     const SnackBar(
-    //         content: Text('Please upload a screenshot or project document')),
-    //   );
-    //   return;
-    // }
 
     setState(() => _isLoading = true);
 
@@ -126,42 +126,41 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
       final savedProj =
           await ref.read(projectListProvider.notifier).addProject(project);
 
+      bool verificationRequested = false;
+
       if (_selectedVerificationTab == 0 && _selectedVerifierUser != null) {
-        if (_messageController.text.isEmpty) {
-          throw Exception('Please enter a message for the verifier');
+        if (_messageController.text.isNotEmpty) {
+          await ApiService().createVerificationRequest({
+            'itemId': savedProj.id,
+            'itemType': 'projects',
+            'verifierId': _selectedVerifierUser!.id,
+            'message': _messageController.text,
+            'documentUrl': mediaUrl,
+          });
+          verificationRequested = true;
         }
-        await ApiService().createVerificationRequest({
-          'itemId': savedProj.id,
-          'itemType': 'projects',
-          'verifierId': _selectedVerifierUser!.id,
-          'message': _messageController.text,
-          'documentUrl': mediaUrl,
-        });
       } else if (_selectedVerificationTab == 1) {
-        if (_verifierNameController.text.isEmpty ||
-            _verifierEmailController.text.isEmpty) {
-          // Should technically be handled by UI validation before saving, but adding check here
-          // Actually, let's catch this before the try block if possible, but for now inside is safer
-          // to prevent bad requests.
-          throw Exception('Please enter Verifier Name and Email');
+        if (_verifierNameController.text.isNotEmpty &&
+            _verifierEmailController.text.isNotEmpty &&
+            _messageController.text.isNotEmpty) {
+          await ApiService().createVerificationRequest({
+            'itemId': savedProj.id,
+            'itemType': 'projects',
+            'verifierName': _verifierNameController.text,
+            'verifierEmail': _verifierEmailController.text,
+            'message': _messageController.text,
+            'documentUrl': mediaUrl,
+          });
+          verificationRequested = true;
         }
-        if (_messageController.text.isEmpty) {
-          throw Exception('Please enter a message for the verifier');
-        }
-        await ApiService().createVerificationRequest({
-          'itemId': savedProj.id,
-          'itemType': 'projects',
-          'verifierName': _verifierNameController.text,
-          'verifierEmail': _verifierEmailController.text,
-          'message': _messageController.text,
-          'documentUrl': mediaUrl,
-        });
       }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Project saved and verification requested')),
+          SnackBar(
+              content: Text(verificationRequested
+                  ? 'Project saved and verification requested'
+                  : 'Project saved successfully')),
         );
         widget.onSaved?.call(savedProj);
         widget.onCancel();
@@ -232,38 +231,12 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
           ),
         ),
         AuroraTextField(
-          label: 'Project Title',
-          hint: 'e.g. Mobile Banking App',
+          label: 'Project Name*',
+          hint: 'Ex: E-commerce App',
           controller: _titleController,
           icon: Icons.rocket_launch_rounded,
         ),
         const SizedBox(height: 20),
-        AuroraTextField(
-          label: 'Description',
-          hint: 'What was your specific contribution?',
-          controller: _descriptionController,
-          maxLines: 5,
-          icon: Icons.description_rounded,
-        ),
-        const SizedBox(height: 20),
-        AuroraTextField(
-          label: 'Project Link (Optional)',
-          hint: 'https://github.com/project',
-          controller: _urlController,
-          icon: Icons.link_rounded,
-        ),
-        const SizedBox(height: 20),
-        AuroraTextField(
-          label: 'Associated With (Optional)',
-          hint: 'Company or College name',
-          controller: _associatedWithController,
-          icon: Icons.business_rounded,
-        ),
-        const SizedBox(height: 30),
-        _buildContributorsSection(),
-        const SizedBox(height: 30),
-        _buildTechStackSection(),
-        const SizedBox(height: 30),
         AuroraCheckbox(
           value: _currentlyWorking,
           label: 'I am currently working on this project',
@@ -305,6 +278,37 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
           ),
         ),
         const SizedBox(height: 30),
+        AuroraTextField(
+          label: 'Contributors',
+          hint: 'Add connections (comma separated)',
+          controller: _contributorsController,
+          icon: Icons.people_outline_rounded,
+        ),
+        const SizedBox(height: 20),
+        AuroraTextField(
+          label: 'Associated With',
+          hint: 'Ex: Stripe Hackathon',
+          controller: _associatedWithController,
+          icon: Icons.business_rounded,
+        ),
+        const SizedBox(height: 20),
+        AuroraTextField(
+          label: 'Project URL (Optional)',
+          hint: 'https://',
+          controller: _urlController,
+          icon: Icons.link_rounded,
+        ),
+        const SizedBox(height: 20),
+        AuroraTextField(
+          label: 'Description*',
+          hint: 'Describe what you built...',
+          controller: _descriptionController,
+          maxLines: 5,
+          icon: Icons.description_rounded,
+        ),
+        const SizedBox(height: 30),
+        _buildTechStackSection(),
+        const SizedBox(height: 30),
         AuroraSection(
           title: 'Verification',
           icon: Icons.verified_rounded,
@@ -331,72 +335,9 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
     );
   }
 
-  Widget _buildContributorsSection() {
-    return AuroraSection(
-      title: 'Contributors',
-      icon: Icons.people_outline_rounded,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _contributorsController,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary, // typed text color
-                    fontSize: 14,
-                  ),
-                  cursorColor: AppColors.textPrimary, // 👈 cursor fix
-                  decoration: const InputDecoration(
-                    hintText: 'Add contributor name',
-                    hintStyle: TextStyle(
-                      color: AppColors.textTertiary, // 👈 hint text color
-                      fontSize: 14,
-                    ),
-                    border: InputBorder.none,
-                  ),
-                  onSubmitted: _addContributor,
-                ),
-              ),
-              IconButton(
-                icon: const Icon(
-                  Icons.person_add_alt_1_rounded,
-                  color: AppColors.accent,
-                ),
-                onPressed: () => _addContributor(_contributorsController.text),
-              ),
-            ],
-          ),
-          const Divider(),
-          Wrap(
-            spacing: 8,
-            children: _contributors
-                .map((name) => Chip(
-                      label: Text(name),
-                      onDeleted: () =>
-                          setState(() => _contributors.remove(name)),
-                      deleteIconColor: Colors.red,
-                    ))
-                .toList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _addContributor(String name) {
-    if (name.isNotEmpty && !_contributors.contains(name)) {
-      setState(() {
-        _contributors.add(name);
-        _contributorsController.clear();
-      });
-    }
-  }
-
   Widget _buildTechStackSection() {
     return AuroraSection(
-      title: 'Tech Stack',
+      title: 'Tech Stack / Skills',
       icon: Icons.code_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -404,30 +345,22 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
           Row(
             children: [
               Expanded(
-                child: TextField(
+                child: AuroraTextField(
+                  label: '',
+                  hint: 'Add skill',
                   controller: _techController,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary, // typed text color
-                    fontSize: 14,
-                  ),
-                  cursorColor: AppColors.textPrimary, // 👈 cursor fix
-                  decoration: const InputDecoration(
-                    hintText: 'Add skill (e.g. React)',
-                    hintStyle: TextStyle(
-                      color: AppColors.textTertiary, // 👈 hint text color
-                      fontSize: 14,
-                    ),
-                    border: InputBorder.none,
-                  ),
-                  onSubmitted: _addTech,
+                  icon: Icons.add,
                 ),
               ),
+              const SizedBox(width: 8),
               IconButton(
-                icon: const Icon(
-                  Icons.add_circle_outline,
-                  color: AppColors.accent,
-                ),
                 onPressed: () => _addTech(_techController.text),
+                style: IconButton.styleFrom(
+                  backgroundColor:
+                      Theme.of(context).primaryColor.withOpacity(0.1),
+                  padding: const EdgeInsets.all(12),
+                ),
+                icon: const Icon(Icons.add_rounded),
               ),
             ],
           ),

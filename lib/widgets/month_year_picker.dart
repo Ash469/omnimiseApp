@@ -32,7 +32,6 @@ class MonthYearPicker extends StatelessWidget {
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
     ];
     final currentYear = DateTime.now().year;
-    final currentMonth = DateTime.now().month;
 
     // Generate years based on allowFuture and allowPast
     List<String> years;

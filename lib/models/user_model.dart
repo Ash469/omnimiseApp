@@ -162,7 +162,7 @@ class UserModel {
       username: json['username'] ?? json['slug'] ?? '',
       name:
           json['name'] ?? json['fullName'] ?? '', // Fallback for compatibility
-      avatarUrl: json['avatarUrl'] ?? json['logo'],
+      avatarUrl: json['avatarUrl'] ?? json['logo'] ?? json['image'],
       publicPortfolioId: json['publicPortfolioId'],
       defaultRoleId: json['defaultRoleId'],
       portfolioRoles: json['portfolioRoles'] != null

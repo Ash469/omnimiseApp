@@ -58,6 +58,19 @@ class ApiService {
 
   Future<void> logout() => _authService.logout();
 
+  Future<Map<String, dynamic>> register(
+          String email, String password, String fullName, String username) =>
+      _authService.register(email, password, fullName, username);
+
+  Future<Map<String, dynamic>> verifyOtp(String email, String otp) =>
+      _authService.verifyOtp(email, otp);
+
+  Future<Map<String, dynamic>> forgotPassword(String email) =>
+      _authService.forgotPassword(email);
+
+  Future<Map<String, dynamic>> resetPassword(String token, String password) =>
+      _authService.resetPassword(token, password);
+
   // --- User Endpoints ---
   Future<UserModel> getMe() => _userService.getMe();
 

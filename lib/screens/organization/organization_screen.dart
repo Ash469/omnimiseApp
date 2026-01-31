@@ -11,6 +11,7 @@ import '../../widgets/loading/shimmer_loading.dart';
 import 'create_page_options_screen.dart';
 import 'organization_profile_screen.dart';
 import '../../widgets/common/app_drawer.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class OrganizationScreen extends ConsumerStatefulWidget {
   const OrganizationScreen({Key? key}) : super(key: key);
@@ -67,7 +68,8 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen>
     const isDark = true;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+      backgroundColor:
+          isDark ? AppColors.darkBackground : AppColors.lightBackground,
       appBar: const CustomAppBar(
         title: 'MY PAGES',
         showBackButton: false,
@@ -129,7 +131,7 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen>
         scale: _fabScaleAnimation,
         child: RotationTransition(
           turns: _fabRotationAnimation,
-          child: FloatingActionButton.extended(
+          child: FloatingActionButton(
             onPressed: () {
               Navigator.push(
                 context,
@@ -139,17 +141,10 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen>
             },
             backgroundColor: AppColors.accent,
             elevation: 8,
-            icon: Icon(
+            child: const Icon(
               Icons.add,
-              size: 24,
+              size: 28,
               color: isDark ? AppColors.darkBackground : Colors.white,
-            ),
-            label: Text(
-              'Create',
-              style: AppTextStyles.button.copyWith(
-                fontSize: 16,
-                color: isDark ? AppColors.darkBackground : Colors.white,
-              ),
             ),
           ),
         ),
@@ -246,33 +241,42 @@ class _OrgListTileState extends State<_OrgListTile>
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+                  color: isDark
+                      ? AppColors.darkBackground
+                      : AppColors.lightBackground,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                    color:
+                        isDark ? AppColors.darkBorder : AppColors.lightBorder,
                     width: 1,
                   ),
                 ),
                 child: widget.org.logo != null && widget.org.logo.isNotEmpty
                     ? ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.network(
-                    widget.org.logo,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return const Icon(
-                        Icons.business,
-                        color: isDark ? AppColors.textPrimary : AppColors.lightTextSecondary,
-                        size: 28,
-                      );
-                    },
-                  ),
-                )
+                        borderRadius: BorderRadius.circular(12),
+                        child: CachedNetworkImage(
+                          imageUrl: widget.org.logo!,
+                          fit: BoxFit.cover,
+                          errorWidget: (context, error, stackTrace) {
+                            return const Icon(
+                              Icons.business,
+                              color: isDark
+                                  ? AppColors.textPrimary
+                                  : AppColors.lightTextSecondary,
+                              size: 28,
+                            );
+                          },
+                          placeholder: (_, __) =>
+                              Container(color: Colors.white10),
+                        ),
+                      )
                     : const Icon(
-                  Icons.business,
-                  color: isDark ? AppColors.textPrimary : AppColors.lightTextSecondary,
-                  size: 28,
-                ),
+                        Icons.business,
+                        color: isDark
+                            ? AppColors.textPrimary
+                            : AppColors.lightTextSecondary,
+                        size: 28,
+                      ),
               ),
             ),
             title: Text(
@@ -287,7 +291,9 @@ class _OrgListTileState extends State<_OrgListTile>
               child: Text(
                 '@${widget.org.slug}',
                 style: AppTextStyles.bodySmall.copyWith(
-                  color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.lightTextSecondary,
                 ),
               ),
             ),
@@ -353,7 +359,9 @@ class _EmptyState extends StatelessWidget {
                 'Create your first organization page to start managing your professional presence.',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodyMedium.copyWith(
-                  color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.lightTextSecondary,
                 ),
               ),
             ),
@@ -372,7 +380,7 @@ class _EmptyState extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 padding:
-                const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                    const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -381,7 +389,8 @@ class _EmptyState extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.add_circle_outline, size: 20, color: Colors.white),
+                  const Icon(Icons.add_circle_outline,
+                      size: 20, color: Colors.white),
                   const SizedBox(width: 8),
                   Text(
                     'Create a Page',
@@ -396,12 +405,6 @@ class _EmptyState extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
 
 // import 'package:flutter/material.dart';
 // import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../models/verification_request_model.dart';
 import '../../providers/verification_provider.dart';
@@ -53,6 +54,19 @@ class _VerificationDetailScreenState
     _noteController.dispose();
     _messageEditController.dispose();
     super.dispose();
+  }
+
+  Widget _buildDividerRow(String label, String value,
+      {bool isLongText = false}) {
+    return Column(
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 12),
+          child: Divider(height: 1, thickness: 0.5, color: Colors.white10),
+        ),
+        _DetailRow(label: label, value: value),
+      ],
+    );
   }
 
   @override
@@ -114,7 +128,7 @@ class _VerificationDetailScreenState
                                     ? request.verifierAvatar
                                     : request.requesterAvatar) !=
                                 null
-                            ? NetworkImage(isOutgoing
+                            ? CachedNetworkImageProvider(isOutgoing
                                 ? request.verifierAvatar!
                                 : request.requesterAvatar!)
                             : null,
@@ -206,15 +220,100 @@ class _VerificationDetailScreenState
                                 .last
                                 .toUpperCase(),
                           ),
-                          if (request.getDisplaySubtitle().isNotEmpty) ...[
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 12),
-                              child: Divider(height: 1, thickness: 0.5),
-                            ),
-                            _DetailRow(
-                              label: 'At',
-                              value: request.getDisplaySubtitle(),
-                            ),
+                          if (request.itemDetails != null) ...[
+                            // --- Common / Shared Fields ---
+                            if (request.itemDetails!['title'] != null)
+                              _buildDividerRow(
+                                  'Title', request.itemDetails!['title']),
+
+                            // --- Education Fields ---
+                            if (request.itemDetails!['school'] != null)
+                              _buildDividerRow(
+                                  'School', request.itemDetails!['school']),
+                            if (request.itemDetails!['degree'] != null)
+                              _buildDividerRow(
+                                  'Degree', request.itemDetails!['degree']),
+                            if (request.itemDetails!['fieldOfStudy'] != null)
+                              _buildDividerRow('Field of Study',
+                                  request.itemDetails!['fieldOfStudy']),
+                            if (request.itemDetails!['grade'] != null)
+                              _buildDividerRow(
+                                  'Grade', request.itemDetails!['grade']),
+                            if (request.itemDetails!['activities'] != null &&
+                                request.itemDetails!['activities']
+                                    .toString()
+                                    .isNotEmpty)
+                              _buildDividerRow(
+                                  'Activities',
+                                  request.itemDetails!['activities']
+                                      .toString()),
+
+                            // --- Experience Fields ---
+                            if (request.itemDetails!['company'] != null)
+                              _buildDividerRow(
+                                  'Company', request.itemDetails!['company']),
+                            if (request.itemDetails!['role'] != null)
+                              _buildDividerRow(
+                                  'Role', request.itemDetails!['role']),
+                            if (request.itemDetails!['employmentType'] != null)
+                              _buildDividerRow('Employment',
+                                  request.itemDetails!['employmentType']),
+                            if (request.itemDetails!['location'] != null)
+                              _buildDividerRow(
+                                  'Location', request.itemDetails!['location']),
+                            if (request.itemDetails!['locationType'] != null)
+                              _buildDividerRow('Location Type',
+                                  request.itemDetails!['locationType']),
+
+                            // --- Project Fields ---
+                            if (request.itemDetails!['url'] != null &&
+                                request.itemDetails!['url']
+                                    .toString()
+                                    .isNotEmpty)
+                              _buildDividerRow(
+                                  'URL', request.itemDetails!['url']),
+                            if (request.itemDetails!['associatedWith'] !=
+                                    null &&
+                                request.itemDetails!['associatedWith']
+                                    .toString()
+                                    .isNotEmpty)
+                              _buildDividerRow('Associated With',
+                                  request.itemDetails!['associatedWith']),
+
+                            // --- Dates ---
+                            _buildDividerRow(
+                                'Start Date',
+                                '${request.itemDetails!['startMonth'] ?? ''} ${request.itemDetails!['startYear'] ?? ''}'
+                                    .trim()),
+
+                            if (request.itemDetails!['currentlyWorking'] ==
+                                true)
+                              _buildDividerRow('End Date', 'Present')
+                            else if (request.itemDetails!['endMonth'] != null ||
+                                request.itemDetails!['endYear'] != null)
+                              _buildDividerRow(
+                                  'End Date',
+                                  '${request.itemDetails!['endMonth'] ?? ''} ${request.itemDetails!['endYear'] ?? ''}'
+                                      .trim()),
+
+                            // --- Description ---
+                            if (request.itemDetails!['description'] != null &&
+                                request.itemDetails!['description']
+                                    .toString()
+                                    .isNotEmpty)
+                              _buildDividerRow('Description',
+                                  request.itemDetails!['description'],
+                                  isLongText: true),
+
+                            // --- Skills ---
+                            if (request.itemDetails!['skills'] != null &&
+                                (request.itemDetails!['skills'] is List &&
+                                    (request.itemDetails!['skills'] as List)
+                                        .isNotEmpty))
+                              _buildDividerRow(
+                                  'Skills',
+                                  (request.itemDetails!['skills'] as List)
+                                      .join(', ')),
                           ],
                         ],
                       ),
@@ -340,54 +439,42 @@ class _VerificationDetailScreenState
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Image.network(
-                                request.documentUrl!,
+                              CachedNetworkImage(
+                                imageUrl: request.documentUrl!,
                                 fit: BoxFit.cover,
-                                loadingBuilder:
-                                    (context, child, loadingProgress) {
-                                  if (loadingProgress == null) return child;
-                                  return Container(
-                                    height: 200,
-                                    color: cardColor,
-                                    child: Center(
-                                      child: CircularProgressIndicator(
-                                        value: loadingProgress
-                                                    .expectedTotalBytes !=
-                                                null
-                                            ? loadingProgress
-                                                    .cumulativeBytesLoaded /
-                                                loadingProgress
-                                                    .expectedTotalBytes!
-                                            : null,
-                                        valueColor:
-                                            const AlwaysStoppedAnimation<Color>(
-                                                AppColors.vibrantPurple),
-                                      ),
+                                progressIndicatorBuilder:
+                                    (context, url, downloadProgress) =>
+                                        Container(
+                                  height: 200,
+                                  color: cardColor,
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      value: downloadProgress.progress,
+                                      valueColor:
+                                          const AlwaysStoppedAnimation<Color>(
+                                              AppColors.vibrantPurple),
                                     ),
-                                  );
-                                },
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Container(
-                                    height: 100,
-                                    color: cardColor,
-                                    child: Center(
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          const Icon(
-                                              Icons.broken_image_outlined,
-                                              color: Colors.grey),
-                                          const SizedBox(height: 4),
-                                          Text('Failed to load image',
-                                              style: TextStyle(
-                                                  color: subtextColor,
-                                                  fontSize: 12)),
-                                        ],
-                                      ),
+                                  ),
+                                ),
+                                errorWidget: (context, url, error) => Container(
+                                  height: 100,
+                                  color: cardColor,
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(Icons.broken_image_outlined,
+                                            color: Colors.grey),
+                                        const SizedBox(height: 4),
+                                        Text('Failed to load image',
+                                            style: TextStyle(
+                                                color: subtextColor,
+                                                fontSize: 12)),
+                                      ],
                                     ),
-                                  );
-                                },
+                                  ),
+                                ),
                               ),
                               Material(
                                 color: Colors.transparent,

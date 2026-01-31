@@ -47,6 +47,11 @@ class MyApp extends ConsumerWidget {
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: AppColors.background,
+        snackBarTheme: const SnackBarThemeData(
+          backgroundColor: Colors.black,
+          contentTextStyle: TextStyle(color: Colors.white),
+          actionTextColor: AppColors.neonYellow,
+        ),
       ),
       home: const AuthWrapper(),
     );

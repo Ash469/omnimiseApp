@@ -9,6 +9,9 @@ import '../../services/verification_service.dart';
 import '../../widgets/proof_certificate_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../widgets/qr_modal.dart';
+import '../../widgets/common/item_detail_dialog.dart';
+import '../../widgets/common/full_screen_image_viewer.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class CompanyView extends StatefulWidget {
   final UserModel user;
@@ -75,240 +78,10 @@ class _CompanyViewState extends State<CompanyView> {
   }
 
   void _showDetailPopup(BuildContext context, dynamic item, String type) {
-    bool isVerified = false;
-    String? itemId;
-    if (item is ExperienceModel) {
-      isVerified = item.verificationStatus == 'verified';
-      itemId = item.id;
-    } else if (item is ProjectModel) {
-      isVerified = item.verificationStatus == 'verified';
-      itemId = item.id;
-    } else if (item is EducationModel) {
-      isVerified = item.verificationStatus == 'verified';
-      itemId = item.id;
-    }
-
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        backgroundColor: const Color(0xFF0A0F1C),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: Stack(
-          children: [
-            SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(2),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Title
-                        Text(
-                          _getItemTitle(item),
-                          style: GoogleFonts.merriweather(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        // Date Range
-                        Row(
-                          children: [
-                            const Icon(Icons.calendar_today_rounded,
-                                size: 16, color: Colors.white54),
-                            const SizedBox(width: 8),
-                            Text(
-                              _getItemDateRange(item),
-                              style: GoogleFonts.spaceMono(
-                                fontSize: 13,
-                                color: Colors.white54,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 24),
-                        // Overview
-                        if (_getItemDescription(item).isNotEmpty) ...[
-                          Text(
-                            "Overview",
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white70,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _getItemDescription(item),
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              height: 1.6,
-                              color: Colors.white.withOpacity(0.9),
-                            ),
-                          ),
-                        ],
-
-                        // Key Skills
-                        if (_getItemSkills(item).isNotEmpty) ...[
-                          const SizedBox(height: 16),
-                          Text(
-                            "Key Skills",
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white70,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: _getItemSkills(item).map((skill) {
-                              return Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.08),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  skill,
-                                  style: GoogleFonts.inter(
-                                    fontSize: 12,
-                                    color: const Color(0xFFDFFF00),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ],
-
-                        // Visit Live Project Button
-                        if (_getItemUrl(item) != null &&
-                            _getItemUrl(item)!.isNotEmpty) ...[
-                          const SizedBox(height: 24),
-                          SizedBox(
-                            width: double.infinity,
-                            child: TextButton.icon(
-                              onPressed: () {
-                                _launchUrl(_getItemUrl(item)!);
-                              },
-                              icon: const Icon(Icons.arrow_outward_rounded,
-                                  size: 16, color: Colors.black),
-                              label: Text(
-                                "Visit Live Project",
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.black,
-                                ),
-                              ),
-                              style: TextButton.styleFrom(
-                                backgroundColor:
-                                    const Color(0xFFDFFF00), // Lime
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-
-                        if (isVerified && itemId != null) ...[
-                          const SizedBox(height: 24),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton.icon(
-                              onPressed: () => _showProof(itemId!),
-                              icon: const Icon(Icons.verified_user_rounded,
-                                  size: 18, color: Color(0xFF00FF94)),
-                              label: Text("View Verification Proof",
-                                  style: GoogleFonts.inter(
-                                      color: const Color(0xFF00FF94))),
-                              style: OutlinedButton.styleFrom(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 16),
-                                side:
-                                    const BorderSide(color: Color(0xFF00FF94)),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              top: 12,
-              right: 12,
-              child: GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.close_rounded,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      builder: (context) => ItemDetailDialog(item: item),
     );
-  }
-
-  String _getItemTitle(dynamic item) {
-    if (item is ProjectModel) return item.title;
-    if (item is ExperienceModel) return item.title;
-    if (item is EducationModel) return item.degree ?? 'Degree';
-    return '';
-  }
-
-  String _getItemDateRange(dynamic item) {
-    if (item is ProjectModel) {
-      return "${item.startYear} - ${item.currentlyWorking ? 'Present' : item.endYear}";
-    }
-    if (item is ExperienceModel) {
-      return "${item.startYear} - ${item.currentlyWorking ? 'Present' : item.endYear}";
-    }
-    if (item is EducationModel) {
-      return "${item.startYear} - ${item.endYear ?? 'N/A'}";
-    }
-    return '';
-  }
-
-  String _getItemDescription(dynamic item) {
-    if (item is ProjectModel) return item.description ?? '';
-    if (item is ExperienceModel) return item.description ?? '';
-    return '';
-  }
-
-  List<String> _getItemSkills(dynamic item) {
-    if (item is ProjectModel) return item.skills;
-    if (item is ExperienceModel) return item.skills;
-    return [];
-  }
-
-  String? _getItemUrl(dynamic item) {
-    if (item is ProjectModel) return item.url;
-    return null;
   }
 
   Future<void> _launchUrl(String urlString) async {
@@ -362,26 +135,45 @@ class _CompanyViewState extends State<CompanyView> {
                       color: Colors.white.withOpacity(0.1),
                       width: 1), // Subtle border
                 ),
-                child: CircleAvatar(
-                  radius: 32,
-                  backgroundColor: const Color(0xFF0A0F1C),
-                  backgroundImage: (widget.user.avatarUrl != null &&
-                          widget.user.avatarUrl!.isNotEmpty)
-                      ? NetworkImage(widget.user.avatarUrl!)
-                      : null,
-                  child: (widget.user.avatarUrl == null ||
-                          widget.user.avatarUrl!.isEmpty)
-                      ? Text(
-                          widget.user.name.isNotEmpty
-                              ? widget.user.name[0].toUpperCase()
-                              : '?',
-                          style: GoogleFonts.inter(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                child: GestureDetector(
+                  onTap: () {
+                    if (widget.user.avatarUrl != null &&
+                        widget.user.avatarUrl!.isNotEmpty) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => FullScreenImageViewer(
+                            imageUrl: widget.user.avatarUrl!,
+                            tag: 'company_view_profile',
                           ),
-                        )
-                      : null,
+                        ),
+                      );
+                    }
+                  },
+                  child: Hero(
+                    tag: 'company_view_profile',
+                    child: CircleAvatar(
+                      radius: 32,
+                      backgroundColor: const Color(0xFF0A0F1C),
+                      backgroundImage: (widget.user.avatarUrl != null &&
+                              widget.user.avatarUrl!.isNotEmpty)
+                          ? CachedNetworkImageProvider(widget.user.avatarUrl!)
+                          : null,
+                      child: (widget.user.avatarUrl == null ||
+                              widget.user.avatarUrl!.isEmpty)
+                          ? Text(
+                              widget.user.name.isNotEmpty
+                                  ? widget.user.name[0].toUpperCase()
+                                  : '?',
+                              style: GoogleFonts.inter(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            )
+                          : null,
+                    ),
+                  ),
                 ),
               ),
               // QR Badge
@@ -648,26 +440,34 @@ class _CompanyViewState extends State<CompanyView> {
         ? experiences
         : experiences.take(initialLimit).toList();
 
-    return Column(
-      children: [
-        ...displayExperiences.map((exp) => _buildStyledProfessionalItem(
-              context,
-              exp.title,
-              exp.company,
-              exp.startYear ?? "",
-              exp.endYear ?? "",
-              exp.description ?? "",
-              imageUrl: exp.media.isNotEmpty ? exp.media[0] : exp.logo,
-              isVerifiedStatus: exp.verificationStatus == 'verified',
-              onVerifyTap: () => _showProof(exp.id),
-              onTap: () => _showDetailPopup(context, exp, 'Experience'),
-            )),
-        if (experiences.length > initialLimit)
-          _buildToggleButton(
-            _showAllExperience,
-            () => setState(() => _showAllExperience = !_showAllExperience),
-          ),
-      ],
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF161b28),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          ...displayExperiences.map((exp) => _buildStyledProfessionalItem(
+                context,
+                exp.title,
+                exp.company,
+                exp.startYear ?? "",
+                exp.endYear ?? "",
+                exp.description ?? "",
+                imageUrl: exp.logo,
+                isVerifiedStatus: exp.verificationStatus == 'verified',
+                onVerifyTap: () => _showProof(exp.id),
+                onTap: () => _showDetailPopup(context, exp, 'Experience'),
+              )),
+          if (experiences.length > initialLimit)
+            _buildToggleButton(
+              _showAllExperience,
+              () => setState(() => _showAllExperience = !_showAllExperience),
+            ),
+        ],
+      ),
     );
   }
 
@@ -728,15 +528,9 @@ class _CompanyViewState extends State<CompanyView> {
                     color: Colors.white.withOpacity(0.05), // Subtle placeholder
                     shape: BoxShape.circle, // Circular shape for softer feel
                   ),
-                  child: ClipOval(
-                    child: imageUrl != null && imageUrl.isNotEmpty
-                        ? Image.network(imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Icon(
-                                Icons.business,
-                                color: Colors.white38,
-                                size: 20))
-                        : Icon(Icons.business, color: Colors.white38, size: 20),
+                  child: const ClipOval(
+                    child: Icon(Icons.business,
+                        color: Colors.white38, size: 20),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -839,11 +633,16 @@ class _CompanyViewState extends State<CompanyView> {
     final displayProjects =
         _showAllProjects ? projects : projects.take(initialLimit).toList();
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: GridView.builder(
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF161b28),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -858,13 +657,16 @@ class _CompanyViewState extends State<CompanyView> {
               return _buildSquareProjectCard(proj);
             },
           ),
-        ),
-        if (projects.length > initialLimit)
-          _buildToggleButton(
-            _showAllProjects,
-            () => setState(() => _showAllProjects = !_showAllProjects),
-          ),
-      ],
+          if (projects.length > initialLimit)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: _buildToggleButton(
+                _showAllProjects,
+                () => setState(() => _showAllProjects = !_showAllProjects),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -886,11 +688,12 @@ class _CompanyViewState extends State<CompanyView> {
           children: [
             // Background Image
             if (imageUrl != null && imageUrl.isNotEmpty)
-              Image.network(
-                imageUrl,
+              CachedNetworkImage(
+                imageUrl: imageUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) =>
+                errorWidget: (_, __, ___) =>
                     _buildFallbackIcon(Icons.rocket_launch_outlined),
+                placeholder: (_, __) => Container(color: Colors.white10),
               )
             else
               _buildFallbackIcon(Icons.rocket_launch_outlined),
@@ -980,26 +783,34 @@ class _CompanyViewState extends State<CompanyView> {
     final displayEducations =
         _showAllEducation ? educations : educations.take(initialLimit).toList();
 
-    return Column(
-      children: [
-        ...displayEducations.map((edu) => _buildStyledProfessionalItem(
-              context,
-              edu.degree ?? "Degree",
-              edu.school,
-              edu.startYear ?? "",
-              edu.endYear ?? "",
-              "", // Description often empty for education
-              imageUrl: edu.media.isNotEmpty ? edu.media[0] : edu.logo,
-              isVerifiedStatus: edu.verificationStatus == 'verified',
-              onVerifyTap: () => _showProof(edu.id),
-              onTap: () => _showDetailPopup(context, edu, 'Education'),
-            )),
-        if (educations.length > initialLimit)
-          _buildToggleButton(
-            _showAllEducation,
-            () => setState(() => _showAllEducation = !_showAllEducation),
-          ),
-      ],
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF161b28),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          ...displayEducations.map((edu) => _buildStyledProfessionalItem(
+                context,
+                edu.degree ?? "Degree",
+                edu.school,
+                edu.startYear ?? "",
+                edu.endYear ?? "",
+                "", // Description often empty for education
+                imageUrl: edu.logo,
+                isVerifiedStatus: edu.verificationStatus == 'verified',
+                onVerifyTap: () => _showProof(edu.id),
+                onTap: () => _showDetailPopup(context, edu, 'Education'),
+              )),
+          if (educations.length > initialLimit)
+            _buildToggleButton(
+              _showAllEducation,
+              () => setState(() => _showAllEducation = !_showAllEducation),
+            ),
+        ],
+      ),
     );
   }
 }

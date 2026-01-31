@@ -10,6 +10,7 @@ import '../providers/posts_provider.dart';
 import '../utils/colors.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class PortfolioSocialView extends ConsumerStatefulWidget {
   final UserModel user;
@@ -85,7 +86,8 @@ class _PortfolioSocialViewState extends ConsumerState<PortfolioSocialView> {
                     image: (widget.user.avatarUrl != null &&
                             widget.user.avatarUrl!.isNotEmpty)
                         ? DecorationImage(
-                            image: NetworkImage(widget.user.avatarUrl!),
+                            image: CachedNetworkImageProvider(
+                                widget.user.avatarUrl!),
                             fit: BoxFit.cover,
                           )
                         : null,
@@ -536,11 +538,14 @@ class _PortfolioSocialViewState extends ConsumerState<PortfolioSocialView> {
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.network(
-                  post.imageUrl!,
+                child: CachedNetworkImage(
+                  imageUrl: post.imageUrl!,
                   fit: BoxFit.cover,
                   width: double.infinity,
                   height: 200,
+                  placeholder: (_, __) => Container(color: Colors.white10),
+                  errorWidget: (_, __, ___) => const Center(
+                      child: Icon(Icons.error, color: Colors.white)),
                 ),
               ),
             ),
@@ -586,13 +591,15 @@ class _PortfolioSocialViewState extends ConsumerState<PortfolioSocialView> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: imageUrl != null
-                        ? Image.network(
-                            imageUrl,
+                        ? CachedNetworkImage(
+                            imageUrl: imageUrl,
                             width: 24,
                             height: 24,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
+                            errorWidget: (_, __, ___) =>
                                 Icon(icon, color: AppColors.Green, size: 24),
+                            placeholder: (_, __) =>
+                                Container(color: Colors.white10),
                           )
                         : Icon(icon, color: AppColors.Green, size: 24),
                   ),

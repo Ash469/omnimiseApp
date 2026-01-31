@@ -3,11 +3,15 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../utils/colors.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import './company_view_widget.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../widgets/proof_certificate_widget.dart';
 import '../../services/verification_service.dart';
+import '../../widgets/common/item_detail_dialog.dart';
+import '../../widgets/common/full_screen_image_viewer.dart';
+import '../../widgets/portfolio/social_post_card.dart';
 
 import '../../models/user_model.dart';
 import '../../models/experience_model.dart';
@@ -318,11 +322,29 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                       color: Colors.white.withOpacity(0.1), width: 1),
                 ),
                 padding: const EdgeInsets.all(4),
-                child: GenZAvatar(
-                  imageUrl: user.avatarUrl,
-                  initials: user.name.substring(0, 1).toUpperCase(),
-                  size: 80,
-                  showBorder: false,
+                child: GestureDetector(
+                  onTap: () {
+                    if (user.avatarUrl != null && user.avatarUrl!.isNotEmpty) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => FullScreenImageViewer(
+                            imageUrl: user.avatarUrl!,
+                            tag: 'my_portfolio_profile',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  child: Hero(
+                    tag: 'my_portfolio_profile',
+                    child: GenZAvatar(
+                      imageUrl: user.avatarUrl,
+                      initials: user.name.substring(0, 1).toUpperCase(),
+                      size: 80,
+                      showBorder: false,
+                    ),
+                  ),
                 ),
               ),
               // QR Badge
@@ -683,8 +705,10 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
               ),
               itemCount: posts.length,
               itemBuilder: (context, index) {
-                return _buildSocialPostCard(
-                    posts[index], kMidnight, kLime, kPurple);
+                return SocialPostCard(
+                  post: posts[index],
+                  onTap: () => _showDetailPopup(context, posts[index], 'Post'),
+                );
               },
             ),
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -787,63 +811,73 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
 
   Widget _buildConnectionsTab(Color kLime) {
     final user = ref.watch(currentUserProvider);
-    if (user == null || user.socialLinks == null)
+    if (user == null) return _buildEmptyTab('No connections added yet.');
+
+    final hasSocialLinks = user.socialLinks != null;
+    final hasCustomLinks =
+        user.customLinks != null && user.customLinks!.isNotEmpty;
+
+    if (!hasSocialLinks && !hasCustomLinks) {
       return _buildEmptyTab('No connections added yet.');
+    }
 
-    final links = user.socialLinks!;
     final List<Widget> items = [];
-    final platforms = [
-      'github',
-      'linkedin',
-      'twitter',
-      'website',
-      'dribbble',
-      'leetcode',
-      'codeforces',
-      'hackerrank'
-    ];
 
-    for (final platform in platforms) {
-      final url = links.getFullUrl(platform);
-      if (url != null) {
-        IconData icon;
-        switch (platform) {
-          case 'github':
-            icon = Icons.code;
-            break;
-          case 'linkedin':
-            icon = Icons.business;
-            break;
-          case 'twitter':
-            icon = Icons.alternate_email;
-            break;
-          case 'website':
-            icon = Icons.language;
-            break;
-          case 'dribbble':
-            icon = FontAwesomeIcons.dribbble;
-            break;
-          case 'leetcode':
-            icon = Icons.terminal_rounded;
-            break;
-          case 'codeforces':
-            icon = Icons.bar_chart_rounded;
-            break;
-          case 'hackerrank':
-            icon = FontAwesomeIcons.hackerrank;
-            break;
-          default:
-            icon = Icons.link_rounded;
+    if (hasSocialLinks) {
+      final links = user.socialLinks!;
+      final platforms = [
+        'github',
+        'linkedin',
+        'twitter',
+        'website',
+        'dribbble',
+        'leetcode',
+        'codeforces',
+        'hackerrank'
+      ];
+
+      for (final platform in platforms) {
+        final url = links.getFullUrl(platform);
+        if (url != null) {
+          IconData icon;
+          switch (platform) {
+            case 'github':
+              icon = Icons.code;
+              break;
+            case 'linkedin':
+              icon = Icons.business;
+              break;
+            case 'twitter':
+              icon = Icons.alternate_email;
+              break;
+            case 'website':
+              icon = Icons.language;
+              break;
+            case 'dribbble':
+              icon = FontAwesomeIcons.dribbble;
+              break;
+            case 'leetcode':
+              icon = Icons.terminal_rounded;
+              break;
+            case 'codeforces':
+              icon = Icons.bar_chart_rounded;
+              break;
+            case 'hackerrank':
+              icon = FontAwesomeIcons.hackerrank;
+              break;
+            default:
+              icon = Icons.link_rounded;
+          }
+          items.add(_buildConnectionItem(
+              platform[0].toUpperCase() + platform.substring(1),
+              url,
+              icon,
+              kLime));
         }
-        items.add(_buildConnectionItem(
-            platform[0].toUpperCase() + platform.substring(1),
-            url,
-            icon,
-            kLime));
       }
     }
 
-    if (user.customLinks != null) {
+    if (hasCustomLinks) {
       for (var cl in user.customLinks!) {
         items.add(
             _buildConnectionItem(cl.name, cl.url, Icons.link_rounded, kLime));
@@ -946,214 +980,6 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
     );
   }
 
-
-  Widget _buildSocialPostCard(
-      PostModel post, Color kMidnight, Color kLime, Color kPurple) {
-    return GestureDetector(
-      onTap: () => _showDetailPopup(context, post, 'Post'),
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.04),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withOpacity(0.08)),
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Full Background Image from Post
-            if (post.imageUrl != null && post.imageUrl!.isNotEmpty)
-              Image.network(
-                post.imageUrl!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) =>
-                    _buildFallbackGridIcon(Icons.article_outlined),
-              )
-            else
-              _buildFallbackGridIcon(Icons.article_outlined),
-
-            // Gradient Overlay
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: 100,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withOpacity(0.9),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // Bottom Banner Content
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      post.content,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.merriweather(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "${post.likes} Likes",
-                      style: GoogleFonts.inter(
-                        fontSize: 10,
-                        color: Colors.white70,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // Widget _buildSocialPostCard(
-  //     PostModel post, Color kMidnight, Color kLime, Color kPurple) {
-  //   return GestureDetector(
-  //     onTap: () => _showDetailPopup(context, post, 'Post'),
-  //     child: Container(
-  //       clipBehavior: Clip.antiAlias,
-  //       decoration: BoxDecoration(
-  //         color: Colors.white.withOpacity(0.04),
-  //         borderRadius: BorderRadius.circular(16),
-  //         border: Border.all(color: Colors.white.withOpacity(0.08)),
-  //       ),
-  //       child: Stack(
-  //         fit: StackFit.expand,
-  //         children: [
-  //           // Full Background Image from Post
-  //           if (post.imageUrl != null && post.imageUrl!.isNotEmpty)
-  //             Image.network(
-  //               post.imageUrl!,
-  //               fit: BoxFit.cover,
-  //               errorBuilder: (_, __, ___) =>
-  //                   _buildFallbackGridIcon(Icons.article_outlined),
-  //             )
-  //           else
-  //             _buildFallbackGridIcon(Icons.article_outlined),
-  //
-  //           // Gradient Overlay
-  //           Positioned(
-  //             bottom: 0,
-  //             left: 0,
-  //             right: 0,
-  //             height: 100,
-  //             child: Container(
-  //               decoration: BoxDecoration(
-  //                 gradient: LinearGradient(
-  //                   begin: Alignment.topCenter,
-  //                   end: Alignment.bottomCenter,
-  //                   colors: [
-  //                     Colors.transparent,
-  //                     Colors.black.withOpacity(0.9),
-  //                   ],
-  //                 ),
-  //               ),
-  //             ),
-  //           ),
-  //
-  //           // Bottom Banner Content
-  //           Positioned(
-  //             bottom: 0,
-  //             left: 0,
-  //             right: 0,
-  //             child: Padding(
-  //               padding: const EdgeInsets.all(12),
-  //               child: Column(
-  //                 mainAxisSize: MainAxisSize.min,
-  //                 crossAxisAlignment: CrossAxisAlignment.start,
-  //                 children: [
-  //                   Text(
-  //                     post.content,
-  //                     maxLines: 2,
-  //                     overflow: TextOverflow.ellipsis,
-  //                     style: GoogleFonts.merriweather(
-  //                       fontSize: 13,
-  //                       fontWeight: FontWeight.bold,
-  //                       color: Colors.white,
-  //                     ),
-  //                   ),
-  //                   const SizedBox(height: 4),
-  //                   Text(
-  //                     "${post.likes} Likes",
-  //                     style: GoogleFonts.inter(
-  //                       fontSize: 10,
-  //                       color: Colors.white70,
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //             ),
-  //           ),
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
-
-  Future<void> _showProof(String itemId) async {
-    try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (c) => const Center(child: CircularProgressIndicator()),
-      );
-
-      // Fetch proof
-
-      final verificationService =
-          VerificationService(); // Use service if available or direct call
-      // Since VerificationService is what I saw earlier, let's use it or ApiClient based on imports
-      // The user snippet used apiClient.getProof(item.id).
-      // I will use VerificationService().getVerificationProof(itemId) if I added that method,
-      // otherwise I'll use dio directly or the method I verified earlier.
-      // I checked verification_service.dart and it has getVerificationProof(itemId).
-
-      final record = await verificationService.getVerificationProof(itemId);
-
-      if (mounted) {
-        Navigator.pop(context); // Close loading
-        showModalBottomSheet(
-          context: context,
-          backgroundColor: Colors.transparent,
-          isScrollControlled: true,
-          builder: (c) => ProofCertificateWidget(record: record),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        Navigator.pop(context); // Close loading
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load proof: $e')),
-        );
-      }
-    }
-  }
-
   // Grid Card for Experience/Education (2 per row)
   Widget _buildGridCard({
     required BuildContext context,
@@ -1183,11 +1009,12 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
           children: [
             // Full Background Image
             if (image != null && image.isNotEmpty)
-              Image.network(
-                image,
+              CachedNetworkImage(
+                imageUrl: image,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) =>
+                errorWidget: (_, __, ___) =>
                     _buildFallbackGridIcon(fallbackIcon),
+                placeholder: (_, __) => Container(color: Colors.white10),
               )
             else
               _buildFallbackGridIcon(fallbackIcon),
@@ -1282,535 +1109,10 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
   }
 
   void _showDetailPopup(BuildContext context, dynamic item, String type) {
-    bool isVerified = false;
-    String? itemId;
-    String? imageUrl;
-
-    if (item is ExperienceModel) {
-      isVerified = item.verificationStatus == 'verified';
-      itemId = item.id;
-      imageUrl = item.media.isNotEmpty ? item.media[0] : item.logo;
-    } else if (item is ProjectModel) {
-      isVerified = item.verificationStatus == 'verified';
-      itemId = item.id;
-      imageUrl = item.image ?? (item.media.isNotEmpty ? item.media[0] : null);
-    } else if (item is EducationModel) {
-      isVerified = item.verificationStatus == 'verified';
-      itemId = item.id;
-      imageUrl = item.media.isNotEmpty ? item.media[0] : item.logo;
-    } else if (item is PostModel) {
-      imageUrl = item.imageUrl;
-    }
-
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        backgroundColor: const Color(0xFF0A0F1C),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: Stack(
-          children: [
-            SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Post Image Header (only for posts)
-                  if (type == 'Post' && imageUrl != null && imageUrl.isNotEmpty)
-                    ClipRRect(
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(20),
-                        topRight: Radius.circular(20),
-                      ),
-                      child: Image.network(
-                        imageUrl,
-                        height: 250,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          height: 250,
-                          color: Colors.white.withOpacity(0.05),
-                          child: const Icon(
-                            Icons.image_not_supported_outlined,
-                            size: 48,
-                            color: Colors.white24,
-                          ),
-                        ),
-                      ),
-                    ),
-
-                  Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Title
-                        Text(
-                          _getItemTitle(item),
-                          style: GoogleFonts.merriweather(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        // Date Range
-                        Row(
-                          children: [
-                            const Icon(Icons.calendar_today_rounded,
-                                size: 16, color: Colors.white54),
-                            const SizedBox(width: 8),
-                            Text(
-                              _getItemDateRange(item),
-                              style: GoogleFonts.spaceMono(
-                                fontSize: 13,
-                                color: Colors.white54,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 24),
-                        // Overview
-                        if (_getItemDescription(item).isNotEmpty) ...[
-                          Text(
-                            "Overview",
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white70,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _getItemDescription(item),
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              height: 1.6,
-                              color: Colors.white.withOpacity(0.9),
-                            ),
-                          ),
-                        ],
-
-                        // Key Skills
-                        if (_getItemSkills(item).isNotEmpty) ...[
-                          const SizedBox(height: 16),
-                          Text(
-                            "Key Skills",
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white70,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: _getItemSkills(item).map((skill) {
-                              return Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.08),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  skill,
-                                  style: GoogleFonts.inter(
-                                    fontSize: 12,
-                                    color: const Color(0xFFDFFF00),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ],
-
-                        // Associated With
-                        if (_getItemAssociatedWith(item) != null &&
-                            _getItemAssociatedWith(item)!.isNotEmpty) ...[
-                          const SizedBox(height: 16),
-                          Text(
-                            "Associated With",
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white70,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            _getItemAssociatedWith(item)!,
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              color: Colors.white.withOpacity(0.9),
-                            ),
-                          ),
-                        ],
-
-                        // Visit Live Project Button
-                        if (_getItemUrl(item) != null &&
-                            _getItemUrl(item)!.isNotEmpty) ...[
-                          const SizedBox(height: 24),
-                          SizedBox(
-                            width: double.infinity,
-                            child: TextButton.icon(
-                              onPressed: () {
-                                // _launchUrl(_getItemUrl(item)!);
-                              },
-                              icon: const Icon(Icons.arrow_outward_rounded,
-                                  size: 16, color: Colors.black),
-                              label: Text(
-                                "Visit Live Project",
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.black,
-                                ),
-                              ),
-                              style: TextButton.styleFrom(
-                                backgroundColor:
-                                const Color(0xFFDFFF00), // Lime
-                                padding:
-                                const EdgeInsets.symmetric(vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-
-                        if (isVerified && itemId != null) ...[
-                          const SizedBox(height: 24),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton.icon(
-                              onPressed: () => _showProof(itemId!),
-                              icon: const Icon(Icons.verified_user_rounded,
-                                  size: 18, color: Color(0xFF00FF94)),
-                              label: Text("View Verification Proof",
-                                  style: GoogleFonts.inter(
-                                      color: const Color(0xFF00FF94))),
-                              style: OutlinedButton.styleFrom(
-                                padding:
-                                const EdgeInsets.symmetric(vertical: 16),
-                                side:
-                                const BorderSide(color: Color(0xFF00FF94)),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              top: 12,
-              right: 12,
-              child: GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.close_rounded,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      builder: (context) => ItemDetailDialog(item: item),
     );
-  }
-
-
-  // void _showDetailPopup(BuildContext context, dynamic item, String type) {
-  //   bool isVerified = false;
-  //   String? itemId;
-  //   if (item is ExperienceModel) {
-  //     isVerified = item.verificationStatus == 'verified';
-  //     itemId = item.id;
-  //   } else if (item is ProjectModel) {
-  //     isVerified = item.verificationStatus == 'verified';
-  //     itemId = item.id;
-  //   } else if (item is EducationModel) {
-  //     isVerified = item.verificationStatus == 'verified';
-  //     itemId = item.id;
-  //   }
-  //
-  //   showDialog(
-  //     context: context,
-  //     builder: (context) => Dialog(
-  //       backgroundColor: const Color(0xFF0A0F1C),
-  //       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-  //       child: Stack(
-  //         children: [
-  //           SingleChildScrollView(
-  //             child: Column(
-  //               mainAxisSize: MainAxisSize.min,
-  //               crossAxisAlignment: CrossAxisAlignment.stretch,
-  //               children: [
-  //                 Padding(
-  //                   padding: const EdgeInsets.all(20),
-  //                   child: Column(
-  //                     crossAxisAlignment: CrossAxisAlignment.start,
-  //                     children: [
-  //                       // Title
-  //                       Text(
-  //                         _getItemTitle(item),
-  //                         style: GoogleFonts.merriweather(
-  //                           fontSize: 22,
-  //                           fontWeight: FontWeight.bold,
-  //                           color: Colors.white,
-  //                         ),
-  //                       ),
-  //                       const SizedBox(height: 8),
-  //                       // Date Range
-  //                       Row(
-  //                         children: [
-  //                           const Icon(Icons.calendar_today_rounded,
-  //                               size: 16, color: Colors.white54),
-  //                           const SizedBox(width: 8),
-  //                           Text(
-  //                             _getItemDateRange(item),
-  //                             style: GoogleFonts.spaceMono(
-  //                               fontSize: 13,
-  //                               color: Colors.white54,
-  //                             ),
-  //                           ),
-  //                         ],
-  //                       ),
-  //                       const SizedBox(height: 24),
-  //                       // Overview
-  //                       if (_getItemDescription(item).isNotEmpty) ...[
-  //                         Text(
-  //                           "Overview",
-  //                           style: GoogleFonts.inter(
-  //                             fontSize: 14,
-  //                             fontWeight: FontWeight.bold,
-  //                             color: Colors.white70,
-  //                           ),
-  //                         ),
-  //                         const SizedBox(height: 8),
-  //                         Text(
-  //                           _getItemDescription(item),
-  //                           style: GoogleFonts.inter(
-  //                             fontSize: 14,
-  //                             height: 1.6,
-  //                             color: Colors.white.withOpacity(0.9),
-  //                           ),
-  //                         ),
-  //                       ],
-  //
-  //                       // Key Skills
-  //                       if (_getItemSkills(item).isNotEmpty) ...[
-  //                         const SizedBox(height: 16),
-  //                         Text(
-  //                           "Key Skills",
-  //                           style: GoogleFonts.inter(
-  //                             fontSize: 14,
-  //                             fontWeight: FontWeight.bold,
-  //                             color: Colors.white70,
-  //                           ),
-  //                         ),
-  //                         const SizedBox(height: 8),
-  //                         Wrap(
-  //                           spacing: 8,
-  //                           runSpacing: 8,
-  //                           children: _getItemSkills(item).map((skill) {
-  //                             return Container(
-  //                               padding: const EdgeInsets.symmetric(
-  //                                   horizontal: 10, vertical: 4),
-  //                               decoration: BoxDecoration(
-  //                                 color: Colors.white.withOpacity(0.08),
-  //                                 borderRadius: BorderRadius.circular(8),
-  //                               ),
-  //                               child: Text(
-  //                                 skill,
-  //                                 style: GoogleFonts.inter(
-  //                                   fontSize: 12,
-  //                                   color: const Color(0xFFDFFF00),
-  //                                 ),
-  //                               ),
-  //                             );
-  //                           }).toList(),
-  //                         ),
-  //                       ],
-  //
-  //                       // Associated With
-  //                       if (_getItemAssociatedWith(item) != null &&
-  //                           _getItemAssociatedWith(item)!.isNotEmpty) ...[
-  //                         const SizedBox(height: 16),
-  //                         Text(
-  //                           "Associated With",
-  //                           style: GoogleFonts.inter(
-  //                             fontSize: 14,
-  //                             fontWeight: FontWeight.bold,
-  //                             color: Colors.white70,
-  //                           ),
-  //                         ),
-  //                         const SizedBox(height: 4),
-  //                         Text(
-  //                           _getItemAssociatedWith(item)!,
-  //                           style: GoogleFonts.inter(
-  //                             fontSize: 14,
-  //                             color: Colors.white.withOpacity(0.9),
-  //                           ),
-  //                         ),
-  //                       ],
-  //
-  //                       // Visit Live Project Button
-  //                       if (_getItemUrl(item) != null &&
-  //                           _getItemUrl(item)!.isNotEmpty) ...[
-  //                         const SizedBox(height: 24),
-  //                         SizedBox(
-  //                           width: double.infinity,
-  //                           child: TextButton.icon(
-  //                             onPressed: () {
-  //                               // _launchUrl(_getItemUrl(item)!);
-  //                             },
-  //                             icon: const Icon(Icons.arrow_outward_rounded,
-  //                                 size: 16, color: Colors.black),
-  //                             label: Text(
-  //                               "Visit Live Project",
-  //                               style: GoogleFonts.inter(
-  //                                 fontSize: 14,
-  //                                 fontWeight: FontWeight.w600,
-  //                                 color: Colors.black,
-  //                               ),
-  //                             ),
-  //                             style: TextButton.styleFrom(
-  //                               backgroundColor:
-  //                                   const Color(0xFFDFFF00), // Lime
-  //                               padding:
-  //                                   const EdgeInsets.symmetric(vertical: 16),
-  //                               shape: RoundedRectangleBorder(
-  //                                 borderRadius: BorderRadius.circular(12),
-  //                               ),
-  //                             ),
-  //                           ),
-  //                         ),
-  //                       ],
-  //
-  //                       if (isVerified && itemId != null) ...[
-  //                         const SizedBox(height: 24),
-  //                         SizedBox(
-  //                           width: double.infinity,
-  //                           child: OutlinedButton.icon(
-  //                             onPressed: () => _showProof(itemId!),
-  //                             icon: const Icon(Icons.verified_user_rounded,
-  //                                 size: 18, color: Color(0xFF00FF94)),
-  //                             label: Text("View Verification Proof",
-  //                                 style: GoogleFonts.inter(
-  //                                     color: const Color(0xFF00FF94))),
-  //                             style: OutlinedButton.styleFrom(
-  //                               padding:
-  //                                   const EdgeInsets.symmetric(vertical: 16),
-  //                               side:
-  //                                   const BorderSide(color: Color(0xFF00FF94)),
-  //                               shape: RoundedRectangleBorder(
-  //                                 borderRadius: BorderRadius.circular(12),
-  //                               ),
-  //                             ),
-  //                           ),
-  //                         ),
-  //                       ],
-  //                     ],
-  //                   ),
-  //                 ),
-  //               ],
-  //             ),
-  //           ),
-  //           Positioned(
-  //             top: 12,
-  //             right: 12,
-  //             child: GestureDetector(
-  //               onTap: () => Navigator.pop(context),
-  //               child: Container(
-  //                 padding: const EdgeInsets.all(8),
-  //                 decoration: BoxDecoration(
-  //                   color: Colors.black.withOpacity(0.6),
-  //                   shape: BoxShape.circle,
-  //                 ),
-  //                 child: const Icon(
-  //                   Icons.close_rounded,
-  //                   color: Colors.white,
-  //                   size: 20,
-  //                 ),
-  //               ),
-  //             ),
-  //           ),
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
-
-  String _getItemTitle(dynamic item) {
-    if (item is ProjectModel) return item.title;
-    if (item is ExperienceModel) return item.title;
-    if (item is EducationModel) return item.degree ?? 'Degree';
-    if (item is PostModel) return "Post";
-    return '';
-  }
-
-  String _getItemSubtitle(dynamic item) {
-    if (item is ProjectModel) return "Project";
-    if (item is ExperienceModel) return item.company;
-    if (item is EducationModel) return item.school;
-    if (item is PostModel) return "${item.likes} Likes";
-    return '';
-  }
-
-  String _getItemDateRange(dynamic item) {
-    if (item is ProjectModel) {
-      return "${item.startYear} - ${item.currentlyWorking ? 'Present' : item.endYear}";
-    }
-    if (item is ExperienceModel) {
-      return "${item.startYear} - ${item.currentlyWorking ? 'Present' : item.endYear}";
-    }
-    if (item is EducationModel) {
-      return "${item.startYear} - ${item.endYear ?? 'N/A'}";
-    }
-    if (item is PostModel) {
-      // Very basic date formatting
-      return "${item.createdAt.day}/${item.createdAt.month}/${item.createdAt.year}";
-    }
-    return '';
-  }
-
-  String _getItemDescription(dynamic item) {
-    if (item is ProjectModel) return item.description ?? '';
-    if (item is ExperienceModel) return item.description ?? '';
-    if (item is PostModel) return item.content;
-    return '';
-  }
-
-  List<String> _getItemSkills(dynamic item) {
-    if (item is ProjectModel) return item.skills;
-    if (item is ExperienceModel) return item.skills;
-    return [];
-  }
-
-  String? _getItemAssociatedWith(dynamic item) {
-    if (item is ProjectModel) return item.associatedWith;
-    return null;
-  }
-
-  String? _getItemUrl(dynamic item) {
-    if (item is ProjectModel) return item.url;
-    return null;
   }
 
   Widget _buildFallbackGridIcon(IconData icon) {

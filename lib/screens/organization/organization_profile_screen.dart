@@ -25,6 +25,7 @@ import '../../models/post_model.dart';
 import '../../providers/posts_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/post_service.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class OrganizationProfileScreen extends ConsumerStatefulWidget {
   final String? orgId;
@@ -159,7 +160,17 @@ class _OrganizationProfileScreenState
             child: org.logo != null && org.logo!.isNotEmpty
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.network(org.logo!, fit: BoxFit.cover),
+                    child: CachedNetworkImage(
+                      imageUrl: org.logo!,
+                      fit: BoxFit.cover,
+                      errorWidget: (context, url, error) => const Icon(
+                        Icons.business,
+                        color: AppColors.textPrimary,
+                        size: 28,
+                      ),
+                      placeholder: (context, url) =>
+                          Container(color: Colors.white10),
+                    ),
                   )
                 : const Icon(Icons.business,
                     color: AppColors.textPrimary, size: 28),
@@ -239,69 +250,64 @@ class _OrganizationProfileScreenState
     final isAdmin = role == 'admin' || role == 'super_admin';
     final postsAsync = ref.watch(orgPostsProvider(org.slug));
 
-    return Column(
+    return Stack(
       children: [
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: () async {
-              ref.invalidate(orgPostsProvider(org.slug));
-              ref.invalidate(organizationByIdProvider(org.id));
-              ref.invalidate(organizationMembersProvider(org.id));
-              await ref.read(orgPostsProvider(org.slug).future);
-            },
-            child: postsAsync.when(
-              data: (posts) {
-                if (posts.isEmpty) {
-                  return ListView(
-                    children: [
-                      SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.2),
-                      Center(
-                        child: Column(
-                          children: [
-                            Icon(Icons.post_add,
-                                size: 64,
-                                color: AppColors.iconGray.withOpacity(0.5)),
-                            const SizedBox(height: 16),
-                            Text('No posts yet', style: AppTextStyles.h3),
-                          ],
-                        ),
+        RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(orgPostsProvider(org.slug));
+            ref.invalidate(organizationByIdProvider(org.id));
+            ref.invalidate(organizationMembersProvider(org.id));
+            await ref.read(orgPostsProvider(org.slug).future);
+          },
+          child: postsAsync.when(
+            data: (posts) {
+              if (posts.isEmpty) {
+                return ListView(
+                  children: [
+                    SizedBox(height: MediaQuery.of(context).size.height * 0.2),
+                    Center(
+                      child: Column(
+                        children: [
+                          Icon(Icons.post_add,
+                              size: 64,
+                              color: AppColors.iconGray.withOpacity(0.5)),
+                          const SizedBox(height: 16),
+                          Text('No posts yet', style: AppTextStyles.h3),
+                        ],
                       ),
-                    ],
-                  );
-                }
-                return ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  itemCount: posts.length,
-                  itemBuilder: (context, index) {
-                    final post = posts[index];
-                    return _PostCard(org: org, post: post, isAdmin: isAdmin);
-                  },
+                    ),
+                  ],
                 );
-              },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, stack) => Center(child: Text('Error: $err')),
-            ),
+              }
+              return ListView.builder(
+                padding: const EdgeInsets.fromLTRB(0, 12, 0, 80),
+                itemCount: posts.length,
+                itemBuilder: (context, index) {
+                  final post = posts[index];
+                  return _PostCard(org: org, post: post, isAdmin: isAdmin);
+                },
+              );
+            },
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (err, stack) => Center(child: Text('Error: $err')),
           ),
         ),
         if (isAdmin)
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Align(
-              alignment: Alignment.bottomRight,
-              child: FloatingActionButton(
-                onPressed: () async {
-                  final result = await showDialog<bool>(
-                    context: context,
-                    builder: (context) => AddPostDialog(orgId: org.id),
-                  );
-                  if (result == true) {
-                    ref.invalidate(orgPostsProvider(org.id));
-                  }
-                },
-                backgroundColor: AppColors.accent,
-                child: const Icon(Icons.add, color: Colors.black),
-              ),
+          Positioned(
+            bottom: 16,
+            right: 16,
+            child: FloatingActionButton(
+              onPressed: () async {
+                final result = await showDialog<bool>(
+                  context: context,
+                  builder: (context) => AddPostDialog(orgId: org.id),
+                );
+                if (result == true) {
+                  ref.invalidate(orgPostsProvider(org.id));
+                }
+              },
+              backgroundColor: AppColors.accent,
+              child: const Icon(Icons.add, color: Colors.black),
             ),
           ),
       ],
@@ -712,7 +718,6 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Organization updated successfully!'),
-            backgroundColor: AppColors.success,
           ),
         );
       }
@@ -979,154 +984,6 @@ class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
     );
   }
 }
-
-// class _SettingsTabContent extends ConsumerStatefulWidget {
-//   final OrganizationModel org;
-//   const _SettingsTabContent({required this.org});
-//
-//   @override
-//   ConsumerState<_SettingsTabContent> createState() =>
-//       _SettingsTabContentState();
-// }
-//
-// class _SettingsTabContentState extends ConsumerState<_SettingsTabContent> {
-//   late TextEditingController _nameController;
-//   late TextEditingController _slugController;
-//   late TextEditingController _websiteController;
-//   late TextEditingController _taglineController;
-//   late TextEditingController _descriptionController;
-//   late TextEditingController _locationController;
-//   bool _isLoading = false;
-//
-//   @override
-//   void initState() {
-//     super.initState();
-//     _nameController = TextEditingController(text: widget.org.name);
-//     _slugController = TextEditingController(text: widget.org.slug);
-//     _websiteController = TextEditingController(text: widget.org.website);
-//     _taglineController = TextEditingController(text: widget.org.tagline);
-//     _descriptionController =
-//         TextEditingController(text: widget.org.description);
-//     _locationController = TextEditingController(text: widget.org.location);
-//   }
-//
-//   @override
-//   void dispose() {
-//     _nameController.dispose();
-//     _slugController.dispose();
-//     _websiteController.dispose();
-//     _taglineController.dispose();
-//     _descriptionController.dispose();
-//     _locationController.dispose();
-//     super.dispose();
-//   }
-//
-//   Future<void> _saveChanges() async {
-//     setState(() => _isLoading = true);
-//     try {
-//       await OrganizationService().updateOrganization(
-//         widget.org.id,
-//         {
-//           'name': _nameController.text,
-//           'slug': _slugController.text,
-//           'website': _websiteController.text,
-//           'tagline': _taglineController.text,
-//           'description': _descriptionController.text,
-//           'location': _locationController.text,
-//         },
-//       );
-//
-//       // Refresh the organization data in the provider
-//       ref.invalidate(organizationByIdProvider(widget.org.id));
-//
-//       if (mounted) {
-//         ScaffoldMessenger.of(context).showSnackBar(
-//           const SnackBar(content: Text('Organization updated successfully!')),
-//         );
-//       }
-//     } catch (e) {
-//       if (mounted) {
-//         ScaffoldMessenger.of(context).showSnackBar(
-//           SnackBar(content: Text('Error: ${e.toString()}')),
-//         );
-//       }
-//     } finally {
-//       if (mounted) setState(() => _isLoading = false);
-//     }
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return ListView(
-//       padding: const EdgeInsets.all(20),
-//       children: [
-//         _buildTextField('Organization Name', _nameController),
-//         _buildTextField('Slug (@username)', _slugController),
-//         _buildTextField('Website', _websiteController),
-//         _buildTextField('Tagline', _taglineController),
-//         _buildTextField('Description', _descriptionController, maxLines: 5),
-//         _buildTextField('Location', _locationController),
-//         const SizedBox(height: 24),
-//         SizedBox(
-//           width: double.infinity,
-//           height: 50,
-//           child: ElevatedButton(
-//             onPressed: _isLoading ? null : _saveChanges,
-//             style: ElevatedButton.styleFrom(
-//               backgroundColor: AppColors.darkBackground,
-//               shape: RoundedRectangleBorder(
-//                   borderRadius: BorderRadius.circular(12)),
-//             ),
-//             child: _isLoading
-//                 ? const SizedBox(
-//                     width: 20,
-//                     height: 20,
-//                     child: CircularProgressIndicator(
-//                         color: Colors.white, strokeWidth: 2))
-//                 : Text('Save Changes', style: AppTextStyles.button),
-//           ),
-//         ),
-//       ],
-//     );
-//   }
-//
-//   Widget _buildTextField(String label, TextEditingController controller,
-//       {int maxLines = 1}) {
-//     return Column(
-//       crossAxisAlignment: CrossAxisAlignment.start,
-//       children: [
-//         Text(label,
-//             style: AppTextStyles.bodySmall.copyWith(
-//                 fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-//         const SizedBox(height: 8),
-//         TextField(
-//           controller: controller,
-//           maxLines: maxLines,
-//           style: AppTextStyles.bodyMedium,
-//           decoration: InputDecoration(
-//             filled: true,
-//             fillColor: Colors.black,
-//             contentPadding:
-//                 const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-//             border: OutlineInputBorder(
-//               borderRadius: BorderRadius.circular(12),
-//               borderSide: const BorderSide(color: AppColors.divider),
-//             ),
-//             enabledBorder: OutlineInputBorder(
-//               borderRadius: BorderRadius.circular(12),
-//               borderSide: const BorderSide(color: AppColors.divider),
-//             ),
-//             focusedBorder: OutlineInputBorder(
-//               borderRadius: BorderRadius.circular(12),
-//               borderSide: const BorderSide(color: AppColors.textPrimary, width: 2),
-//             ),
-//           ),
-//         ),
-//         const SizedBox(height: 16),
-//       ],
-//     );
-//   }
-// }
 
 class _CircularAvatar extends StatelessWidget {
   final String? imageUrl;

@@ -22,6 +22,7 @@ import '../../widgets/posts/full_screen_image_viewer.dart';
 import '../../widgets/public_profile/view_toggle.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/common/custom_app_bar.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 final List<String> _dummySkills = [
   'Flutter',
@@ -192,12 +193,12 @@ class _PublicProfileViewScreenState
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    image:
-                        (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
-                            ? DecorationImage(
-                                image: NetworkImage(user.avatarUrl!),
-                                fit: BoxFit.cover)
-                            : null,
+                    image: (user.avatarUrl != null &&
+                            user.avatarUrl!.isNotEmpty)
+                        ? DecorationImage(
+                            image: CachedNetworkImageProvider(user.avatarUrl!),
+                            fit: BoxFit.cover)
+                        : null,
                   ),
                   child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
                       ? Center(
@@ -279,84 +280,6 @@ class _PublicProfileViewScreenState
     );
   }
 
-  // Widget _buildViewToggle(BuildContext context, WidgetRef ref) {
-  //   final isSocialView = ref.watch(viewModeProvider);
-  //
-  //   return Container(
-  //     margin: const EdgeInsets.symmetric(horizontal: 16),
-  //     padding: const EdgeInsets.all(4),
-  //     decoration: BoxDecoration(
-  //       color: AppColors.lightGreen,
-  //       borderRadius: BorderRadius.circular(50),
-  //     ),
-  //     child: Row(
-  //       children: [
-  //         /// SOCIAL VIEW
-  //         Expanded(
-  //           child: GestureDetector(
-  //             onTap: () {
-  //               ref.read(viewModeProvider.notifier).state = true;
-  //             },
-  //             child: Container(
-  //               padding: const EdgeInsets.symmetric(vertical: 14),
-  //               decoration: BoxDecoration(
-  //                 color: isSocialView
-  //                     ? AppColors.primaryDark
-  //                     : Colors.transparent,
-  //                 borderRadius: BorderRadius.circular(50),
-  //               ),
-  //               child: Text(
-  //                 'Social View',
-  //                 textAlign: TextAlign.center,
-  //                 style: GoogleFonts.inter(
-  //                   fontSize: 14,
-  //                   fontWeight: FontWeight.w600,
-  //                   color: isSocialView
-  //                       ? Colors.white
-  //                       : AppColors.primaryDark,
-  //                 ),
-  //               ),
-  //             ),
-  //           ),
-  //         ),
-  //
-  //         /// COMPANY VIEW
-  //         Expanded(
-  //           child: GestureDetector(
-  //             onTap: () {
-  //               ScaffoldMessenger.of(context).showSnackBar(
-  //                 const SnackBar(
-  //                   content: Text('Company View coming soon 🚀'),
-  //                   duration: Duration(seconds: 2),
-  //                 ),
-  //               );
-  //             },
-  //             child: Container(
-  //               padding: const EdgeInsets.symmetric(vertical: 14),
-  //               decoration: BoxDecoration(
-  //                 color: !isSocialView
-  //                     ? AppColors.primaryDark
-  //                     : Colors.transparent,
-  //                 borderRadius: BorderRadius.circular(50),
-  //               ),
-  //               child: Text(
-  //                 'Company View',
-  //                 textAlign: TextAlign.center,
-  //                 style: GoogleFonts.inter(
-  //                   fontSize: 14,
-  //                   fontWeight: FontWeight.w600,
-  //                   color: !isSocialView
-  //                       ? Colors.white
-  //                       : AppColors.primaryDark,
-  //                 ),
-  //               ),
-  //             ),
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
 
   Widget _buildCategoryIcons(List<EducationModel> educations,
       List<ExperienceModel> experiences, List<ProjectModel> projects) {
@@ -538,14 +461,15 @@ class _PublicProfileViewScreenState
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: (exp.media.isNotEmpty || exp.logo != null)
-                  ? Image.network(
-                      exp.media.isNotEmpty ? exp.media[0] : exp.logo!,
+                  ? CachedNetworkImage(
+                      imageUrl: exp.media.isNotEmpty ? exp.media[0] : exp.logo!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(
+                      errorWidget: (_, __, ___) => const Icon(
                         Icons.work_outline,
                         color: AppColors.primary,
                         size: 24,
                       ),
+                      placeholder: (_, __) => Container(color: Colors.white10),
                     )
                   : const Icon(
                       Icons.work_outline,
@@ -694,16 +618,18 @@ class _PublicProfileViewScreenState
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: (project.media.isNotEmpty || project.image != null)
-                      ? Image.network(
-                          project.media.isNotEmpty
+                      ? CachedNetworkImage(
+                          imageUrl: project.media.isNotEmpty
                               ? project.media[0]
                               : project.image!,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Icon(
+                          errorWidget: (_, __, ___) => const Icon(
                             Icons.code,
                             color: AppColors.primary,
                             size: 24,
                           ),
+                          placeholder: (_, __) =>
+                              Container(color: Colors.white10),
                         )
                       : const Icon(
                           Icons.code,
@@ -856,14 +782,15 @@ class _PublicProfileViewScreenState
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: (edu.media.isNotEmpty || edu.logo != null)
-                  ? Image.network(
-                      edu.media.isNotEmpty ? edu.media[0] : edu.logo!,
+                  ? CachedNetworkImage(
+                      imageUrl: edu.media.isNotEmpty ? edu.media[0] : edu.logo!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(
+                      errorWidget: (_, __, ___) => const Icon(
                         Icons.school,
                         color: AppColors.primary,
                         size: 24,
                       ),
+                      placeholder: (_, __) => Container(color: Colors.white10),
                     )
                   : const Icon(
                       Icons.school,

@@ -38,7 +38,7 @@ class VerificationSection extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'We will send a verification request to this user on Omnimise.',
+            'We will send a verification request to this user or organization on Omnimise.',
             style: AppTextStyles.bodySmall.copyWith(
               color: AppColors.textSecondary,
               fontStyle: FontStyle.italic,

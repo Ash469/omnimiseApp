@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../utils/colors.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 // ===== GLASSMORPHISM CARD =====
 class GlassCard extends StatelessWidget {
@@ -324,10 +325,10 @@ class GenZAvatar extends StatelessWidget {
           ),
           child: (imageUrl != null && imageUrl!.isNotEmpty)
               ? ClipOval(
-                  child: Image.network(
-                    imageUrl!,
+                  child: CachedNetworkImage(
+                    imageUrl: imageUrl!,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Center(
+                    errorWidget: (context, error, stackTrace) => Center(
                       child: Text(
                         initials.isNotEmpty ? initials[0].toUpperCase() : '?',
                         style: GoogleFonts.inter(
@@ -337,6 +338,7 @@ class GenZAvatar extends StatelessWidget {
                         ),
                       ),
                     ),
+                    placeholder: (_, __) => Container(color: Colors.white10),
                   ),
                 )
               : Center(

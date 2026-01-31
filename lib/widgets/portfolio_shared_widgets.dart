@@ -6,6 +6,7 @@ import '../models/experience_model.dart';
 import '../models/project_model.dart';
 import '../models/user_model.dart';
 import '../providers/follow_provider.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class PortfolioSharedWidgets {
   static Widget buildCompactHeader(UserModel user, String roleTitle,
@@ -27,7 +28,7 @@ class PortfolioSharedWidgets {
               backgroundColor: const Color(0xFF0A0F1C),
               backgroundImage:
                   (user.avatarUrl != null && user.avatarUrl!.isNotEmpty)
-                      ? NetworkImage(user.avatarUrl!)
+                      ? CachedNetworkImageProvider(user.avatarUrl!)
                       : null,
               child: (user.avatarUrl == null || user.avatarUrl!.isEmpty)
                   ? Text(
@@ -120,9 +121,12 @@ class PortfolioSharedWidgets {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: imageUrl != null && imageUrl.isNotEmpty
-                  ? Image.network(imageUrl,
+                  ? CachedNetworkImage(
+                      imageUrl: imageUrl,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const SizedBox())
+                      errorWidget: (_, __, ___) => const SizedBox(),
+                      placeholder: (_, __) => Container(color: Colors.white10),
+                    )
                   : const Center(
                       child:
                           Icon(Icons.circle, size: 8, color: Colors.white38)),
@@ -309,12 +313,13 @@ class PortfolioSharedWidgets {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(18),
                   child: (exp.media.isNotEmpty || exp.logo != null)
-                      ? Image.network(
-                          exp.media.isNotEmpty ? exp.media[0] : exp.logo!,
+                      ? CachedNetworkImage(
+                          imageUrl:
+                              exp.media.isNotEmpty ? exp.media[0] : exp.logo!,
                           width: 60,
                           height: 60,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
+                          errorWidget: (context, error, stackTrace) =>
                               const Center(
                             child: Icon(
                               Icons.work_outline_rounded,
@@ -322,6 +327,8 @@ class PortfolioSharedWidgets {
                               size: 24,
                             ),
                           ),
+                          placeholder: (_, __) =>
+                              Container(color: Colors.white10),
                         )
                       : const Center(
                           child: Icon(
@@ -472,16 +479,18 @@ class PortfolioSharedWidgets {
                 ),
               ),
               child: (proj.media.isNotEmpty || proj.image != null)
-                  ? Image.network(
-                      proj.media.isNotEmpty ? proj.media[0] : proj.image!,
+                  ? CachedNetworkImage(
+                      imageUrl:
+                          proj.media.isNotEmpty ? proj.media[0] : proj.image!,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Center(
+                      errorWidget: (context, error, stackTrace) => Center(
                         child: Icon(
                           Icons.rocket_launch_rounded,
                           size: 50,
                           color: Colors.white.withOpacity(0.5),
                         ),
                       ),
+                      placeholder: (_, __) => Container(color: Colors.white10),
                     )
                   : Center(
                       child: Icon(
@@ -588,14 +597,15 @@ class PortfolioSharedWidgets {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(18),
               child: (edu.media.isNotEmpty || edu.logo != null)
-                  ? Image.network(
-                      edu.media.isNotEmpty ? edu.media[0] : edu.logo!,
+                  ? CachedNetworkImage(
+                      imageUrl: edu.media.isNotEmpty ? edu.media[0] : edu.logo!,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => const Icon(
+                      errorWidget: (context, error, stackTrace) => const Icon(
                         Icons.school_rounded,
                         color: Colors.white,
                         size: 30,
                       ),
+                      placeholder: (_, __) => Container(color: Colors.white10),
                     )
                   : const Icon(
                       Icons.school_rounded,

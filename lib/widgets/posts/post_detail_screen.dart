@@ -1,6 +1,7 @@
 // Post Detail Screen (Instagram-like)
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../models/post_model.dart';
 
@@ -43,8 +44,13 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           return Stack(
             children: [
               Center(
-                  child: Image.network(post.imageUrl ?? '',
-                      fit: BoxFit.cover, width: double.infinity)),
+                  child: CachedNetworkImage(
+                      imageUrl: post.imageUrl ?? '',
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      placeholder: (_, __) => Container(color: Colors.white10),
+                      errorWidget: (_, __, ___) =>
+                          const Center(child: Icon(Icons.error)))),
               SafeArea(
                 child: Column(
                   children: [
@@ -56,7 +62,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                             radius: 18,
                             backgroundImage: (post.authorAvatar != null &&
                                     post.authorAvatar!.isNotEmpty)
-                                ? NetworkImage(post.authorAvatar!)
+                                ? CachedNetworkImageProvider(post.authorAvatar!)
                                 : null,
                             child: (post.authorAvatar == null ||
                                     post.authorAvatar!.isEmpty)

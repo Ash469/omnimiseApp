@@ -11,12 +11,7 @@ class ProofCertificateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 1. Data Extraction Logic (Matching React)
     final proof = record;
-
-    // Check if it's an external verifier (no ID, but has name)
-    // In React: const isExternal = !proof.verifierId && !proof.verifiedByUserId && !!proof.verifierName;
-    // verifierId/verifiedByUserId might be full objects or strings in map
 
     dynamic verifierIdObj = proof['verifierId'];
     dynamic verifiedByUserObj = proof['verifiedByUserId'];
@@ -49,7 +44,6 @@ class ProofCertificateWidget extends StatelessWidget {
     String name = 'Unknown Verifier';
     String? image;
     String? subtext;
-    String? link;
 
     if (displayVerifier is Map) {
       name = displayVerifier['name'] ??

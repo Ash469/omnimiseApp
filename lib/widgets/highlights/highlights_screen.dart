@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'dart:ui';
 import '../../utils/colors.dart';
 import './highlight_story_builder.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class HighlightsScreen extends StatefulWidget {
   final String category;
@@ -94,8 +95,8 @@ class _HighlightsScreenState extends State<HighlightsScreen>
           // Glassy Background
           Positioned.fill(
             child: widget.userAvatar != null
-                ? Image.network(
-                    widget.userAvatar!,
+                ? CachedNetworkImage(
+                    imageUrl: widget.userAvatar!,
                     fit: BoxFit.cover,
                   )
                 : Container(
@@ -200,7 +201,7 @@ class _HighlightsScreenState extends State<HighlightsScreen>
                 radius: 18,
                 backgroundImage:
                     (widget.userAvatar != null && widget.userAvatar!.isNotEmpty)
-                        ? NetworkImage(widget.userAvatar!)
+                        ? CachedNetworkImageProvider(widget.userAvatar!)
                         : null,
                 backgroundColor: AppColors.primary.withOpacity(0.1),
                 child: (widget.userAvatar == null || widget.userAvatar!.isEmpty)

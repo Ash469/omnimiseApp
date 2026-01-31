@@ -2,6 +2,7 @@ class PostModel {
   final String id;
   final String content;
   final String? imageUrl;
+  final List<String> media;
   final String authorId;
   final String authorType; // 'User' or 'Organization'
   final int likes;
@@ -17,6 +18,7 @@ class PostModel {
     required this.id,
     required this.content,
     this.imageUrl,
+    this.media = const [],
     required this.authorId,
     required this.authorType,
     required this.likes,
@@ -51,10 +53,20 @@ class PostModel {
       slug = json['authorSlug'];
     }
 
+    // Parse media list safely
+    List<String> mediaList = [];
+    if (json['media'] != null && json['media'] is List) {
+      mediaList = (json['media'] as List)
+          .map((item) => item.toString())
+          .where((item) => item.isNotEmpty)
+          .toList();
+    }
+
     return PostModel(
       id: json['_id'] ?? '',
       content: json['content'] ?? '',
-      imageUrl: (json['media'] as List?)?.firstOrNull ?? json['imageUrl'],
+      imageUrl: mediaList.isNotEmpty ? mediaList.first : json['imageUrl'],
+      media: mediaList,
       authorId: authorIdStr,
       authorType: json['authorType'] ?? 'User',
       likes: json['likesCount'] ??

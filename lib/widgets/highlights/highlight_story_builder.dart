@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../models/skill_cert_publica_model.dart';
 import '../../utils/colors.dart';
@@ -64,14 +65,16 @@ class HighlightStoryBuilder {
               child: hasMedia
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: Image.network(
-                        edu.media.first, // media is List<String>
+                      child: CachedNetworkImage(
+                        imageUrl: edu.media.first, // media is List<String>
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Icon(
+                        errorWidget: (_, __, ___) => Icon(
                           categoryIcon,
                           size: 90,
                           color: AppColors.primary,
                         ),
+                        placeholder: (_, __) =>
+                            Container(color: Colors.white10),
                       ),
                     )
                   : Icon(
@@ -166,15 +169,16 @@ class HighlightStoryBuilder {
               child: hasMedia
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: Image.network(
-                        skill
-                            .mediaUrls!, // Note: SkillModel might still use mediaUrls string? Keeping as is for now unless error.
+                      child: CachedNetworkImage(
+                        imageUrl: skill.mediaUrls!,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Icon(
+                        errorWidget: (_, __, ___) => Icon(
                           categoryIcon,
                           size: 90,
                           color: AppColors.primary,
                         ),
+                        placeholder: (_, __) =>
+                            Container(color: Colors.white10),
                       ),
                     )
                   : Icon(
@@ -229,14 +233,16 @@ class HighlightStoryBuilder {
               child: hasMedia
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: Image.network(
-                        cert.mediaUrls!,
+                      child: CachedNetworkImage(
+                        imageUrl: cert.mediaUrls!,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Icon(
+                        errorWidget: (_, __, ___) => Icon(
                           categoryIcon,
                           size: 90,
                           color: AppColors.primary,
                         ),
+                        placeholder: (_, __) =>
+                            Container(color: Colors.white10),
                       ),
                     )
                   : Icon(
@@ -301,14 +307,16 @@ class HighlightStoryBuilder {
               child: hasMedia
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: Image.network(
-                        pub.mediaUrls!,
+                      child: CachedNetworkImage(
+                        imageUrl: pub.mediaUrls!,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Icon(
+                        errorWidget: (_, __, ___) => Icon(
                           categoryIcon,
                           size: 90,
                           color: AppColors.primary,
                         ),
+                        placeholder: (_, __) =>
+                            Container(color: Colors.white10),
                       ),
                     )
                   : Icon(
@@ -375,14 +383,16 @@ class HighlightStoryBuilder {
               child: hasMedia
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: Image.network(
-                        exp.media.first,
+                      child: CachedNetworkImage(
+                        imageUrl: exp.media.first,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Icon(
+                        errorWidget: (_, __, ___) => Icon(
                           categoryIcon,
                           size: 90,
                           color: AppColors.primary,
                         ),
+                        placeholder: (_, __) =>
+                            Container(color: Colors.white10),
                       ),
                     )
                   : Icon(
@@ -471,14 +481,16 @@ class HighlightStoryBuilder {
               child: hasMedia
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: Image.network(
-                        project.media.first,
+                      child: CachedNetworkImage(
+                        imageUrl: project.media.first,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Icon(
+                        errorWidget: (_, __, ___) => Icon(
                           categoryIcon,
                           size: 90,
                           color: AppColors.primary,
                         ),
+                        placeholder: (_, __) =>
+                            Container(color: Colors.white10),
                       ),
                     )
                   : Icon(
@@ -518,11 +530,14 @@ class HighlightStoryBuilder {
                 color: Colors.white60,
               ),
             ),
-            if (project.url != null) ...[
+            if (project.url != null && project.url!.isNotEmpty) ...[
               const SizedBox(height: 20),
               GestureDetector(
-                onTap: () {
-                  // Open URL
+                onTap: () async {
+                  final uri = Uri.parse(project.url!);
+                  if (await canLaunchUrl(uri)) {
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  }
                 },
                 child: Container(
                   padding:

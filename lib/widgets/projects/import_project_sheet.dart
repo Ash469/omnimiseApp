@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../services/api_service.dart';
 import '../../utils/colors.dart';
 import '../../utils/text_styles.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class ImportProjectSheet extends StatefulWidget {
   const ImportProjectSheet({super.key});
@@ -196,8 +197,13 @@ class _ImportProjectSheetState extends State<ImportProjectSheet>
           leading: image != null
               ? ClipRRect(
                   borderRadius: BorderRadius.circular(4),
-                  child: Image.network(image,
-                      width: 50, height: 40, fit: BoxFit.cover))
+                  child: CachedNetworkImage(
+                      imageUrl: image,
+                      width: 50,
+                      height: 40,
+                      fit: BoxFit.cover,
+                      placeholder: (_, __) => Container(color: Colors.white10),
+                      errorWidget: (_, __, ___) => const Icon(Icons.error)))
               : const Icon(Icons.image, color: AppColors.primary),
           title: Text(shot['title'] ?? 'Unknown',
               style: AppTextStyles.bodyMedium

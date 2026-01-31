@@ -75,11 +75,12 @@ class _CustomTextFieldState extends State<CustomTextField> {
   }
 
   List<TextInputFormatter> _getInputFormatters() {
-    if (widget.inputFormatters != null) {
-      return widget.inputFormatters!;
-    }
-
     List<TextInputFormatter> formatters = [];
+
+    // Add custom formatters first
+    if (widget.inputFormatters != null) {
+      formatters.addAll(widget.inputFormatters!);
+    }
 
     // Add length limiter if maxLength is specified
     if (widget.maxLength != null) {
@@ -89,13 +90,15 @@ class _CustomTextFieldState extends State<CustomTextField> {
     // Add formatters based on keyboard type
     if (widget.keyboardType == TextInputType.number) {
       formatters.add(FilteringTextInputFormatter.digitsOnly);
-    } else if (widget.keyboardType == const TextInputType.numberWithOptions(decimal: true)) {
+    } else if (widget.keyboardType ==
+        const TextInputType.numberWithOptions(decimal: true)) {
       formatters.add(DecimalInputFormatter());
     } else if (widget.keyboardType == TextInputType.emailAddress) {
       // No special formatting for email
     } else if (widget.keyboardType == TextInputType.url) {
       // No special formatting for URL
-    } else if (widget.maxLines == 1 && widget.keyboardType != TextInputType.multiline) {
+    } else if (widget.maxLines == 1 &&
+        widget.keyboardType != TextInputType.multiline) {
       // For single-line text fields (titles, names, etc.), capitalize words
       formatters.add(CapitalizeWordsFormatter());
     } else if ((widget.maxLines ?? 1) > 1) {
@@ -167,7 +170,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.textPrimary, width: 2),
+              borderSide:
+                  const BorderSide(color: AppColors.textPrimary, width: 2),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -178,7 +182,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
               borderSide: const BorderSide(color: AppColors.error, width: 2),
             ),
             contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           ),
         ),
       ],

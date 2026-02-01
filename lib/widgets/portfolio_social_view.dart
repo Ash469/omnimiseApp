@@ -189,7 +189,11 @@ class _PortfolioSocialViewState extends ConsumerState<PortfolioSocialView> {
       'dribbble',
       'leetcode',
       'codeforces',
-      'hackerrank'
+      'hackerrank',
+      'instagram',
+      'facebook',
+      'behance',
+      'resume'
     ];
 
     for (final platform in platforms) {
@@ -220,6 +224,18 @@ class _PortfolioSocialViewState extends ConsumerState<PortfolioSocialView> {
             break;
           case 'hackerrank':
             icon = FontAwesomeIcons.hackerrank;
+            break;
+          case 'facebook':
+            icon =  FontAwesomeIcons.facebook;
+            break;
+          case 'behance':
+            icon = FontAwesomeIcons.behance;
+            break;
+          case 'resume':
+            icon = Icons.description_rounded;
+            break;
+          case 'instagram':
+            icon = FontAwesomeIcons.instagram;
             break;
           default:
             icon = Icons.link_rounded;

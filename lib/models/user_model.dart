@@ -28,7 +28,10 @@ class SocialLinks {
   final String? leetcode;
   final String? codeforces;
   final String? hackerrank;
-
+  final String? instagram;
+  final String? facebook;
+  final String? behance;
+  final String? resume;
   SocialLinks({
     this.github,
     this.linkedin,
@@ -38,6 +41,10 @@ class SocialLinks {
     this.leetcode,
     this.codeforces,
     this.hackerrank,
+    this.instagram,
+    this.facebook,
+    this.behance,
+    this.resume,
   });
 
   factory SocialLinks.fromJson(Map<String, dynamic> json) {
@@ -50,6 +57,10 @@ class SocialLinks {
       leetcode: json['leetcode'],
       codeforces: json['codeforces'],
       hackerrank: json['hackerrank'],
+      instagram: json['instagram'],
+      facebook: json['facebook'],
+      behance: json['behance'],
+      resume: json['resume'],
     );
   }
 
@@ -63,6 +74,10 @@ class SocialLinks {
       'leetcode': leetcode,
       'codeforces': codeforces,
       'hackerrank': hackerrank,
+      'instagram': instagram,
+      'facebook': facebook,
+      'behance': behance,
+      'resume': resume,
     };
   }
 
@@ -88,6 +103,14 @@ class SocialLinks {
         return 'https://codeforces.com/profile/$handle';
       case 'hackerrank':
         return 'https://hackerrank.com/$handle';
+      case 'instagram':
+        return 'https://instagram.com/$handle';
+      case 'facebook':
+        return 'https://facebook.com/$handle';
+      case 'behance':
+        return 'https://behance.com/$handle';
+      case 'resume':
+        return 'https://resume.com/$handle';
       default:
         return handle;
     }

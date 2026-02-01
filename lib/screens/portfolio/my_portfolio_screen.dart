@@ -5,10 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../utils/colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
+import '../../widgets/posts/full_screen_image_viewer.dart' hide FullScreenImageViewer;
 import './company_view_widget.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import '../../widgets/proof_certificate_widget.dart';
-import '../../services/verification_service.dart';
 import '../../widgets/common/item_detail_dialog.dart';
 import '../../widgets/common/full_screen_image_viewer.dart';
 import '../../widgets/portfolio/social_post_card.dart';
@@ -644,7 +643,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                 Tab(text: 'EXPERIENCE'),
                 Tab(text: 'PROJECTS'),
                 Tab(text: 'EDUCATION'),
-                Tab(text: 'CONNECTIONS'),
+                Tab(text: 'INTEGRATION'),
               ],
             ),
           ),
@@ -704,19 +703,32 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                 mainAxisSpacing: 12,
               ),
               itemCount: posts.length,
-              itemBuilder: (context, index) {
-                return SocialPostCard(
-                  post: posts[index],
-                  onTap: () => _showDetailPopup(context, posts[index], 'Post'),
-                );
-              },
-            ),
+        itemBuilder: (context, index) {
+          return SocialPostCard(
+            post: posts[index],
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => FullScreenPostViewer(
+                    post: posts[index],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+
+      ),
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (err, _) => Center(
           child:
               Text('Error: $err', style: const TextStyle(color: Colors.white))),
     );
   }
+
+
+
 
   Widget _buildExperienceTab(List<ExperienceModel> experiences) {
     return experiences.isEmpty
@@ -833,7 +845,11 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
         'dribbble',
         'leetcode',
         'codeforces',
-        'hackerrank'
+        'hackerrank',
+        'instagram',
+        'facebook',
+        'behance',
+        'resume'
       ];
 
       for (final platform in platforms) {
@@ -864,6 +880,18 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
               break;
             case 'hackerrank':
               icon = FontAwesomeIcons.hackerrank;
+              break;
+            case 'facebook':
+              icon =  FontAwesomeIcons.facebook;
+              break;
+            case 'behance':
+              icon = FontAwesomeIcons.behance;
+              break;
+            case 'resume':
+              icon = Icons.description_rounded;
+              break;
+            case 'instagram':
+              icon = FontAwesomeIcons.instagram;
               break;
             default:
               icon = Icons.link_rounded;
@@ -1199,6 +1227,9 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
     );
   }
 }
+
+
+
 
 class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
   _SliverAppBarDelegate(this._tabBar);

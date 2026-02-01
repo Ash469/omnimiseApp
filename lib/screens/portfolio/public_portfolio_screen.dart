@@ -11,6 +11,7 @@ import '../../providers/user_provider.dart';
 import '../../providers/posts_provider.dart';
 import '../../providers/follow_provider.dart';
 import '../../utils/colors.dart';
+import '../../widgets/posts/full_screen_image_viewer.dart' hide FullScreenImageViewer;
 import './company_view_widget.dart';
 import '../../widgets/highlights/highlights_screen.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -639,7 +640,11 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
                 'dribbble',
                 'leetcode',
                 'codeforces',
-                'hackerrank'
+                'hackerrank',
+                'instagram',
+                'facebook',
+                'behance',
+                'resume'
               ];
 
               for (final platform in platforms) {
@@ -750,7 +755,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
                 Tab(text: 'EXPERIENCE'),
                 Tab(text: 'PROJECTS'),
                 Tab(text: 'EDUCATION'),
-                Tab(text: 'CONNECTIONS'),
+                Tab(text: 'INTEGRATION'),
               ],
             ),
           ),
@@ -813,7 +818,16 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
               itemBuilder: (context, index) {
                 return SocialPostCard(
                   post: posts[index],
-                  onTap: () => _showDetailPopup(context, posts[index], 'Post'),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => FullScreenPostViewer(
+                          post: posts[index],
+                        ),
+                      ),
+                    );
+                  },
                 );
               },
             ),
@@ -936,7 +950,11 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
         'dribbble',
         'leetcode',
         'codeforces',
-        'hackerrank'
+        'hackerrank',
+        'instagram',
+        'facebook',
+        'behance',
+        'resume'
       ];
 
       for (final platform in platforms) {
@@ -967,6 +985,18 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
               break;
             case 'hackerrank':
               icon = FontAwesomeIcons.hackerrank;
+              break;
+            case 'facebook':
+              icon =  FontAwesomeIcons.facebook;
+              break;
+            case 'behance':
+              icon = FontAwesomeIcons.behance;
+              break;
+            case 'resume':
+              icon = Icons.description_rounded;
+              break;
+            case 'instagram':
+              icon = FontAwesomeIcons.instagram;
               break;
             default:
               icon = Icons.link_rounded;
@@ -1085,6 +1115,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
   }
 
   Future<void> _showProof(String itemId) async {
+
     try {
       showDialog(
         context: context,

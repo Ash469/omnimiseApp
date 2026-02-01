@@ -308,7 +308,11 @@ class _CompanyViewState extends State<CompanyView> {
                 'dribbble',
                 'leetcode',
                 'codeforces',
-                'hackerrank'
+                'hackerrank',
+                'instagram',
+                'facebook',
+                'behance',
+                'resume'
               ].where((platform) {
                 final url = links.getFullUrl(platform);
                 final display = links.getDisplayHandle(platform);
@@ -342,6 +346,18 @@ class _CompanyViewState extends State<CompanyView> {
                     break;
                   case 'hackerrank':
                     icon = FontAwesomeIcons.hackerrank;
+                    break;
+                  case 'facebook':
+                    icon =  FontAwesomeIcons.facebook;
+                    break;
+                  case 'behance':
+                    icon = FontAwesomeIcons.behance;
+                    break;
+                  case 'resume':
+                    icon = Icons.description_rounded;
+                    break;
+                  case 'instagram':
+                    icon = FontAwesomeIcons.instagram;
                     break;
                   default:
                     icon = Icons.link_rounded;

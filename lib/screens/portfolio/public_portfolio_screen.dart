@@ -623,7 +623,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
                 () => _showHighlights(context, 'Projects', projects,
                     Icons.rocket_launch_rounded, user)),
             _buildCategoryIcon(
-                Icons.link_rounded, 'Connections', kMidnight, kLime, () {
+                Icons.link_rounded, 'Integration', kMidnight, kLime, () {
               final links = user.socialLinks;
               if (links == null) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -668,7 +668,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
 
               if (stories.isNotEmpty) {
                 _showHighlights(
-                    context, 'Connections', stories, Icons.link_rounded, user);
+                    context, 'Integration', stories, Icons.link_rounded, user);
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('No connections added')),
@@ -818,6 +818,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
               itemBuilder: (context, index) {
                 return SocialPostCard(
                   post: posts[index],
+                  showLikesCount: false,
                   onTap: () {
                     Navigator.push(
                       context,

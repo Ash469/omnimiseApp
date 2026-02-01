@@ -512,7 +512,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                     Icons.rocket_launch_rounded)),
             _buildCategoryIcon(
                 Icons.link_rounded, // Changed to Link icon
-                'Connections', // Changed label
+                'Integration', // Changed label
                 kMidnight,
                 kLime, () {
               final user = ref.read(currentUserProvider);
@@ -705,6 +705,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
               itemCount: posts.length,
         itemBuilder: (context, index) {
           return SocialPostCard(
+            showLikesCount: true,
             post: posts[index],
             onTap: () {
               Navigator.push(
@@ -726,9 +727,6 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
               Text('Error: $err', style: const TextStyle(color: Colors.white))),
     );
   }
-
-
-
 
   Widget _buildExperienceTab(List<ExperienceModel> experiences) {
     return experiences.isEmpty

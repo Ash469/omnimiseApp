@@ -492,7 +492,7 @@ class _VerificationDetailScreenState
                                               .showSnackBar(
                                             const SnackBar(
                                               content: Text(
-                                                  'Could not open document'),
+                                                  'Could not open Media'),
                                             ),
                                           );
                                         }
@@ -503,7 +503,7 @@ class _VerificationDetailScreenState
                                             .showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                                'Error opening document: $e'),
+                                                'Error opening Media: $e'),
                                           ),
                                         );
                                       }

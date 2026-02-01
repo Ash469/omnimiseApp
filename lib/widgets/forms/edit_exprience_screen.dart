@@ -358,7 +358,7 @@ class _EditExperienceScreenState extends ConsumerState<EditExperienceScreen> {
         ),
         const SizedBox(height: 30),
         AuroraSection(
-          title: 'Documents',
+          title: 'Media',
           icon: Icons.upload_file_rounded,
           child: DocumentUpload(
             onFileSelected: (file) => setState(() => _selectedDocument = file),

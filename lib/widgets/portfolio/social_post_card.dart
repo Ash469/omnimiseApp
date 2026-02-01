@@ -7,11 +7,13 @@ import '../common/item_detail_dialog.dart';
 class SocialPostCard extends StatefulWidget {
   final PostModel post;
   final VoidCallback onTap;
+  final bool showLikesCount;
 
   const SocialPostCard({
     super.key,
     required this.post,
     required this.onTap,
+    this.showLikesCount = false,
   });
 
   @override
@@ -101,14 +103,15 @@ class _SocialPostCardState extends State<SocialPostCard> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          "${post.likes} Likes",
-                          style: GoogleFonts.inter(
-                            fontSize: 10,
-                            color: Colors.white70,
+                        if (widget.showLikesCount)
+                          Text(
+                            "${post.likes} Likes",
+                            style: GoogleFonts.inter(
+                              fontSize: 10,
+                              color: Colors.white70,
+                            ),
                           ),
-                        ),
-                        // Show page indicator if carousel
+
                         if (post.media.length > 1)
                           Text(
                             "${_currentImageIndex + 1}/${post.media.length}",
@@ -120,6 +123,30 @@ class _SocialPostCardState extends State<SocialPostCard> {
                           ),
                       ],
                     ),
+
+
+                    // Row(
+                    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //   children: [
+                    //     Text(
+                    //       "${post.likes} Likes",
+                    //       style: GoogleFonts.inter(
+                    //         fontSize: 10,
+                    //         color: Colors.white70,
+                    //       ),
+                    //     ),
+                    //     // Show page indicator if carousel
+                    //     if (post.media.length > 1)
+                    //       Text(
+                    //         "${_currentImageIndex + 1}/${post.media.length}",
+                    //         style: GoogleFonts.inter(
+                    //           fontSize: 10,
+                    //           color: const Color(0xFFDFFF00),
+                    //           fontWeight: FontWeight.w600,
+                    //         ),
+                    //       ),
+                    //   ],
+                    // ),
                   ],
                 ),
               ),

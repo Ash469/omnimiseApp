@@ -136,7 +136,7 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
         if (newUrl.isNotEmpty) {
           mediaUrl = newUrl;
         } else {
-          throw Exception('Failed to upload document');
+          throw Exception('Failed to upload Media');
         }
       }
 
@@ -403,7 +403,7 @@ class _EditEducationScreenState extends ConsumerState<EditEducationScreen> {
         ),
         const SizedBox(height: 30),
         AuroraSection(
-          title: 'Documents',
+          title: 'Media',
           icon: Icons.upload_file_rounded,
           child: DocumentUpload(
             onFileSelected: (file) => setState(() => _selectedDocument = file),

@@ -118,7 +118,7 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
       if (_selectedDocument != null) {
         mediaUrl = await UploadService().uploadFile(_selectedDocument!);
         if (mediaUrl.isEmpty) {
-          throw Exception('Failed to upload document');
+          throw Exception('Failed to upload Media');
         }
       }
 
@@ -358,7 +358,7 @@ class _AddEducationFormState extends ConsumerState<AddEducationForm> {
 
         // Documents
         AuroraSection(
-          title: 'Documents',
+          title: 'Media',
           icon: Icons.upload_file_rounded,
           child: DocumentUpload(
             onFileSelected: (file) => setState(() => _selectedDocument = file),

@@ -38,13 +38,13 @@ class _DocumentUploadState extends State<DocumentUpload> {
         sourcePath: file.path,
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: 'Crop Document',
+            toolbarTitle: 'Crop Media',
             toolbarColor: AppColors.background,
             toolbarWidgetColor: Colors.white,
             lockAspectRatio: false,
           ),
           IOSUiSettings(
-            title: 'Crop Document',
+            title: 'Crop Media',
           ),
         ],
       );
@@ -110,7 +110,7 @@ class _DocumentUploadState extends State<DocumentUpload> {
         ),
         const SizedBox(height: 16),
         Text(
-          'UPLOAD PROOF',
+          'UPLOAD MEDIA',
           style: GoogleFonts.inter(
             fontSize: 14,
             fontWeight: FontWeight.w700,
@@ -120,7 +120,7 @@ class _DocumentUploadState extends State<DocumentUpload> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Click to upload document',
+          'Click to upload Media',
           style: GoogleFonts.inter(
             fontSize: 13,
             color: AppColors.textSecondary,

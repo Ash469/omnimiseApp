@@ -5,7 +5,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../utils/colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-import '../../widgets/posts/full_screen_image_viewer.dart' hide FullScreenImageViewer;
+import '../../widgets/posts/full_screen_image_viewer.dart'
+    hide FullScreenImageViewer;
 import './company_view_widget.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../widgets/common/item_detail_dialog.dart';
@@ -137,94 +138,91 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
         .where((edu) => activePortfolio.educationIds.contains(edu.id))
         .toList();
 
-    return Scaffold(
-      backgroundColor: kMidnight,
-      body: RefreshIndicator(
-        color: kMidnight,
-        backgroundColor: Colors.white,
-        onRefresh: () async {
-          await Future.wait([
-            ref.read(authProvider.notifier).refreshUser(),
-            ref.read(portfolioListProvider.notifier).fetchPortfolios(),
-            ref.read(experienceListProvider.notifier).fetchExperiences(),
-            ref.read(projectListProvider.notifier).fetchProjects(),
-            ref.read(educationListProvider.notifier).fetchEducations(),
-          ]);
-        },
-        child: Column(
-          children: [
-            Expanded(
-              child: NestedScrollView(
-                headerSliverBuilder: (context, innerBoxIsScrolled) {
-                  return [
+    return RefreshIndicator(
+      color: kMidnight,
+      backgroundColor: Colors.white,
+      onRefresh: () async {
+        await Future.wait([
+          ref.read(authProvider.notifier).refreshUser(),
+          ref.read(portfolioListProvider.notifier).fetchPortfolios(),
+          ref.read(experienceListProvider.notifier).fetchExperiences(),
+          ref.read(projectListProvider.notifier).fetchProjects(),
+          ref.read(educationListProvider.notifier).fetchEducations(),
+        ]);
+      },
+      child: Column(
+        children: [
+          Expanded(
+            child: NestedScrollView(
+              headerSliverBuilder: (context, innerBoxIsScrolled) {
+                return [
+                  SliverToBoxAdapter(
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 10),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 8),
+                          child: _buildViewToggle(kMidnight, kLime),
+                        ),
+                        if (isSocialViewSelected)
+                          _buildSocialHeader(
+                              context,
+                              currentUser,
+                              kMidnight,
+                              kLime,
+                              activePortfolio.title,
+                              activePortfolio.description ?? ""),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
+                  ),
+                  if (isSocialViewSelected)
                     SliverToBoxAdapter(
-                      child: Column(
-                        children: [
-                          const SizedBox(height: 10),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 8),
-                            child: _buildViewToggle(kMidnight, kLime),
-                          ),
-                          if (isSocialViewSelected)
-                            _buildSocialHeader(
-                                context,
-                                currentUser,
-                                kMidnight,
-                                kLime,
-                                activePortfolio.title,
-                                activePortfolio.description ?? ""),
-                          const SizedBox(height: 20),
-                        ],
+                      child: _buildCategoryIcons(
+                          filteredEducation,
+                          filteredExperience,
+                          filteredProjects,
+                          kMidnight,
+                          kLime),
+                    ),
+                  if (isSocialViewSelected)
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: _SliverAppBarDelegate(
+                        _buildTabBar(Colors.white, Colors.white38),
                       ),
                     ),
-                    if (isSocialViewSelected)
-                      SliverToBoxAdapter(
-                        child: _buildCategoryIcons(
-                            filteredEducation,
-                            filteredExperience,
-                            filteredProjects,
-                            kMidnight,
-                            kLime),
+                ];
+              },
+              body: isSocialViewSelected
+                  ? _buildTabContent(
+                      filteredEducation,
+                      filteredExperience,
+                      filteredProjects,
+                      kMidnight,
+                      kLime,
+                      AppColors.accent,
+                      activePortfolio.id,
+                    )
+                  : SingleChildScrollView(
+                      child: CompanyView(
+                        user: currentUser,
+                        experiences: filteredExperience,
+                        projects: filteredProjects,
+                        educations: filteredEducation,
+                        isDarkMode:
+                            true, // Force dark mode for theme consistency
+                        roleTitle: activePortfolio.title,
+                        roleDescription: activePortfolio.description ?? "",
+                        onAddExperience: _addExperience,
+                        onAddProject: _addProject,
+                        onAddEducation: _addEducation,
                       ),
-                    if (isSocialViewSelected)
-                      SliverPersistentHeader(
-                        pinned: true,
-                        delegate: _SliverAppBarDelegate(
-                          _buildTabBar(Colors.white, Colors.white38),
-                        ),
-                      ),
-                  ];
-                },
-                body: isSocialViewSelected
-                    ? _buildTabContent(
-                        filteredEducation,
-                        filteredExperience,
-                        filteredProjects,
-                        kMidnight,
-                        kLime,
-                        AppColors.accent,
-                        activePortfolio.id,
-                      )
-                    : SingleChildScrollView(
-                        child: CompanyView(
-                          user: currentUser,
-                          experiences: filteredExperience,
-                          projects: filteredProjects,
-                          educations: filteredEducation,
-                          isDarkMode:
-                              true, // Force dark mode for theme consistency
-                          roleTitle: activePortfolio.title,
-                          roleDescription: activePortfolio.description ?? "",
-                          onAddExperience: _addExperience,
-                          onAddProject: _addProject,
-                          onAddEducation: _addEducation,
-                        ),
-                      ),
-              ),
+                    ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -703,24 +701,23 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                 mainAxisSpacing: 12,
               ),
               itemCount: posts.length,
-        itemBuilder: (context, index) {
-          return SocialPostCard(
-            showLikesCount: true,
-            post: posts[index],
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => FullScreenPostViewer(
-                    post: posts[index],
-                  ),
-                ),
-              );
-            },
-          );
-        },
-
-      ),
+              itemBuilder: (context, index) {
+                return SocialPostCard(
+                  showLikesCount: true,
+                  post: posts[index],
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => FullScreenPostViewer(
+                          post: posts[index],
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (err, _) => Center(
           child:
@@ -880,7 +877,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
               icon = FontAwesomeIcons.hackerrank;
               break;
             case 'facebook':
-              icon =  FontAwesomeIcons.facebook;
+              icon = FontAwesomeIcons.facebook;
               break;
             case 'behance':
               icon = FontAwesomeIcons.behance;
@@ -1225,9 +1222,6 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
     );
   }
 }
-
-
-
 
 class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
   _SliverAppBarDelegate(this._tabBar);

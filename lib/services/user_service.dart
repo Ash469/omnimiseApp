@@ -118,6 +118,27 @@ class UserService {
     }
   }
 
+  Future<void> updateFCMToken(String token, String deviceType) async {
+    try {
+      await _dio.put('user/fcm-token', data: {
+        'token': token,
+        'deviceType': deviceType,
+      });
+    } catch (e) {
+      print('Update FCM Token Error: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> deleteFCMToken(String token) async {
+    try {
+      await _dio.delete('user/fcm-token', data: {'token': token});
+    } catch (e) {
+      print('Delete FCM Token Error: $e');
+      rethrow;
+    }
+  }
+
   Future<String> uploadAvatar(dynamic file) async {
     try {
       String fileName = file.path.split('/').last;

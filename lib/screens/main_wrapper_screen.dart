@@ -12,6 +12,9 @@ import '../widgets/common/custom_bottom_nav_bar.dart';
 import '../widgets/common/app_drawer.dart';
 import '../widgets/posts/add_post_dialog.dart';
 
+import '../services/notification_service.dart';
+import '../screens/inbox/inbox_screen.dart';
+
 class MainWrapperScreen extends ConsumerWidget {
   const MainWrapperScreen({Key? key}) : super(key: key);
 
@@ -20,6 +23,7 @@ class MainWrapperScreen extends ConsumerWidget {
     final currentIndex = ref.watch(navigationProvider);
 
     return Scaffold(
+      backgroundColor: const Color(0xFF0A0F1C),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0A0F1C), // kMidnight
         elevation: 0,
@@ -55,6 +59,54 @@ class MainWrapperScreen extends ConsumerWidget {
                 ),
               ),
         iconTheme: const IconThemeData(color: Colors.white),
+        actions: [
+          ValueListenableBuilder<int>(
+            valueListenable: NotificationService().unreadCount,
+            builder: (context, count, child) {
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.notifications_none_rounded,
+                        color: Colors.white, size: 24),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const InboxScreen()),
+                      );
+                    },
+                  ),
+                  if (count > 0)
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 16,
+                          minHeight: 16,
+                        ),
+                        child: Text(
+                          count > 9 ? '9+' : '$count',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(width: 12),
+        ],
       ),
       drawer: const AppDrawer(),
       body: SafeArea(child: _getScreen(currentIndex)),

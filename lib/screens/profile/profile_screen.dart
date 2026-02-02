@@ -110,312 +110,302 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
 
     if (portfolios.isEmpty) {
-      return Scaffold(
-        backgroundColor: kMidnight,
-        body: SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-              child: Column(
-                children: [
-                  ProfileHeader(user: user),
-                  const SizedBox(height: 32),
-                  PortfolioSkeleton(
-                    centerWidget: _buildAddButton(
-                      context,
-                      label: 'Create Your First Role',
-                      color: kLime,
-                      onTap: () => _showAddPortfolioDialog(),
-                    ),
-                  ),
-                ],
+      return SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          child: Column(
+            children: [
+              ProfileHeader(user: user),
+              const SizedBox(height: 32),
+              PortfolioSkeleton(
+                centerWidget: _buildAddButton(
+                  context,
+                  label: 'Create Your First Role',
+                  color: kLime,
+                  onTap: () => _showAddPortfolioDialog(),
+                ),
               ),
-            ),
+            ],
           ),
         ),
       );
     }
 
-    return SafeArea(
-      child: RefreshIndicator(
-        key: UniqueKey(), // Force rebuild to pick up card changes
-        onRefresh: () async {
-          try {
-            await Future.wait<void>(
-              [
-                ref.read(authProvider.notifier).refreshUser(),
-                ref.read(portfolioListProvider.notifier).fetchPortfolios(),
-                ref.read(experienceListProvider.notifier).fetchExperiences(),
-                ref.read(projectListProvider.notifier).fetchProjects(),
-                ref.read(educationListProvider.notifier).fetchEducations(),
-                ref.read(educationListProvider.notifier).fetchEducations(),
-              ],
-            );
+    return RefreshIndicator(
+      key: UniqueKey(), // Force rebuild to pick up card changes
+      onRefresh: () async {
+        try {
+          await Future.wait<void>(
+            [
+              ref.read(authProvider.notifier).refreshUser(),
+              ref.read(portfolioListProvider.notifier).fetchPortfolios(),
+              ref.read(experienceListProvider.notifier).fetchExperiences(),
+              ref.read(projectListProvider.notifier).fetchProjects(),
+              ref.read(educationListProvider.notifier).fetchEducations(),
+              ref.read(educationListProvider.notifier).fetchEducations(),
+            ],
+          );
 
-            // Sync integration state with fresh user data
-            final currentUser = ref.read(currentUserProvider);
-            if (currentUser != null) {
-              ref
-                  .read(integrationListProvider.notifier)
-                  .syncWithUser(currentUser);
-            }
-          } catch (e) {
-            print('Error refreshing profile: $e');
+          // Sync integration state with fresh user data
+          final currentUser = ref.read(currentUserProvider);
+          if (currentUser != null) {
+            ref
+                .read(integrationListProvider.notifier)
+                .syncWithUser(currentUser);
           }
-        },
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ProfileHeader(user: user),
-                const SizedBox(height: 24),
+        } catch (e) {
+          print('Error refreshing profile: $e');
+        }
+      },
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ProfileHeader(user: user),
+              const SizedBox(height: 24),
 
-                // Roles Section
-                _SectionHeader(
-                  title: 'NAVIGATE ROLES',
-                  icon: Icons.auto_awesome_rounded,
-                  color: Colors.white,
+              // Roles Section
+              _SectionHeader(
+                title: 'NAVIGATE ROLES',
+                icon: Icons.auto_awesome_rounded,
+                color: Colors.white,
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 130,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  itemCount: portfolios.length + 1,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    if (index == portfolios.length) {
+                      return _buildAddPortfolioButton();
+                    }
+                    return RolePortfolioCard(
+                      portfolio: portfolios[index],
+                      isSelected: index == selectedIndex,
+                      isDefault: user.defaultRoleId == portfolios[index].id,
+                      onSetDefault: () async {
+                        final notifier =
+                            ref.read(portfolioListProvider.notifier);
+                        await notifier
+                            .setDefaultPortfolio(portfolios[index].id);
+                        await ref.read(authProvider.notifier).refreshUser();
+                      },
+                      onTap: () => setState(() => selectedIndex = index),
+                      onEdit: () =>
+                          _showAddPortfolioDialog(portfolio: portfolios[index]),
+                    );
+                  },
                 ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 130,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    itemCount: portfolios.length + 1,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      if (index == portfolios.length) {
-                        return _buildAddPortfolioButton();
-                      }
-                      return RolePortfolioCard(
-                        portfolio: portfolios[index],
-                        isSelected: index == selectedIndex,
-                        isDefault: user.defaultRoleId == portfolios[index].id,
-                        onSetDefault: () async {
-                          final notifier =
-                              ref.read(portfolioListProvider.notifier);
-                          await notifier
-                              .setDefaultPortfolio(portfolios[index].id);
-                          await ref.read(authProvider.notifier).refreshUser();
-                        },
-                        onTap: () => setState(() => selectedIndex = index),
-                        onEdit: () => _showAddPortfolioDialog(
-                            portfolio: portfolios[index]),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 32),
+              ),
+              const SizedBox(height: 32),
 
-                // Experience Section
-                _SectionHeader(
-                  title: 'EXPERIENCE',
-                  icon: Icons.work_rounded,
-                  color: Colors.white,
-                  action: _buildAddButton(
-                    context,
-                    label: 'Add New',
-                    color: kLime,
-                    onTap: () {
-                      _showAuroraDialog(
-                        context,
-                        child: AddExperienceForm(
-                            onCancel: () => Navigator.pop(context)),
-                      );
-                    },
-                  ),
+              // Experience Section
+              _SectionHeader(
+                title: 'EXPERIENCE',
+                icon: Icons.work_rounded,
+                color: Colors.white,
+                action: _buildAddButton(
+                  context,
+                  label: 'Add New',
+                  color: kLime,
+                  onTap: () {
+                    _showAuroraDialog(
+                      context,
+                      child: AddExperienceForm(
+                          onCancel: () => Navigator.pop(context)),
+                    );
+                  },
                 ),
-                const SizedBox(height: 12),
-                ...displayExperiences.map((exp) => Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: ExperienceCard(
-                        experience: exp,
-                        isInPortfolio: isItemInPortfolio(exp.id, 'experience'),
+              ),
+              const SizedBox(height: 12),
+              ...displayExperiences.map((exp) => Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: ExperienceCard(
+                      experience: exp,
+                      isInPortfolio: isItemInPortfolio(exp.id, 'experience'),
+                      onVisibilityToggle: () =>
+                          toggleItem(exp.id, 'experience'),
+                      onTap: () => _showItemDetails(exp),
+                    ),
+                  )),
+              if (experiences.length > 2)
+                _buildViewMoreButton(
+                  label:
+                      _showAllExperience ? "View Less" : "View All Experience",
+                  onTap: () =>
+                      setState(() => _showAllExperience = !_showAllExperience),
+                  isExpanded: _showAllExperience,
+                  color: Colors.white70,
+                ),
+              const SizedBox(height: 32),
+
+              // Projects Section
+              _SectionHeader(
+                title: 'KEY PROJECTS',
+                icon: Icons.rocket_launch_rounded,
+                color: Colors.white,
+                action: _buildAddButton(
+                  context,
+                  label: 'Add New',
+                  color: kLime,
+                  onTap: () {
+                    _showAuroraDialog(
+                      context,
+                      child: AddProjectForm(
+                          onCancel: () => Navigator.pop(context)),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 250,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  itemCount: projects.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 14),
+                  itemBuilder: (context, index) {
+                    return SizedBox(
+                      width: 280,
+                      child: ProjectCard(
+                        project: projects[index],
+                        isSelected: false,
+                        isInPortfolio:
+                            isItemInPortfolio(projects[index].id, 'project'),
                         onVisibilityToggle: () =>
-                            toggleItem(exp.id, 'experience'),
-                        onTap: () => _showItemDetails(exp),
+                            toggleItem(projects[index].id, 'project'),
+                        onTap: () => _showItemDetails(projects[index]),
                       ),
-                    )),
-                if (experiences.length > 2)
-                  _buildViewMoreButton(
-                    label: _showAllExperience
-                        ? "View Less"
-                        : "View All Experience",
-                    onTap: () => setState(
-                        () => _showAllExperience = !_showAllExperience),
-                    isExpanded: _showAllExperience,
-                    color: Colors.white70,
-                  ),
-                const SizedBox(height: 32),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 32),
 
-                // Projects Section
-                _SectionHeader(
-                  title: 'KEY PROJECTS',
-                  icon: Icons.rocket_launch_rounded,
-                  color: Colors.white,
-                  action: _buildAddButton(
-                    context,
-                    label: 'Add New',
-                    color: kLime,
-                    onTap: () {
-                      _showAuroraDialog(
-                        context,
-                        child: AddProjectForm(
-                            onCancel: () => Navigator.pop(context)),
-                      );
-                    },
-                  ),
+              // Education Section
+              _SectionHeader(
+                title: 'EDUCATION',
+                icon: Icons.school_rounded,
+                color: Colors.white,
+                action: _buildAddButton(
+                  context,
+                  label: 'Add New',
+                  color: kLime,
+                  onTap: () {
+                    _showAuroraDialog(
+                      context,
+                      child: AddEducationForm(
+                          onCancel: () => Navigator.pop(context)),
+                    );
+                  },
                 ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 250,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    itemCount: projects.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 14),
-                    itemBuilder: (context, index) {
-                      return SizedBox(
-                        width: 280,
-                        child: ProjectCard(
-                          project: projects[index],
-                          isSelected: false,
-                          isInPortfolio:
-                              isItemInPortfolio(projects[index].id, 'project'),
-                          onVisibilityToggle: () =>
-                              toggleItem(projects[index].id, 'project'),
-                          onTap: () => _showItemDetails(projects[index]),
-                        ),
-                      );
-                    },
-                  ),
+              ),
+              const SizedBox(height: 12),
+              ...displayEducation.map((edu) => Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: EducationCard(
+                      education: edu,
+                      isInPortfolio: isItemInPortfolio(edu.id, 'education'),
+                      onVisibilityToggle: () => toggleItem(edu.id, 'education'),
+                      onTap: () => _showItemDetails(edu),
+                    ),
+                  )),
+              if (education.length > 2)
+                _buildViewMoreButton(
+                  label: _showAllEducation ? "View Less" : "View All Education",
+                  onTap: () =>
+                      setState(() => _showAllEducation = !_showAllEducation),
+                  isExpanded: _showAllEducation,
+                  color: Colors.white70,
                 ),
-                const SizedBox(height: 32),
 
-                // Education Section
-                _SectionHeader(
-                  title: 'EDUCATION',
-                  icon: Icons.school_rounded,
-                  color: Colors.white,
-                  action: _buildAddButton(
-                    context,
-                    label: 'Add New',
-                    color: kLime,
-                    onTap: () {
-                      _showAuroraDialog(
-                        context,
-                        child: AddEducationForm(
-                            onCancel: () => Navigator.pop(context)),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ...displayEducation.map((edu) => Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: EducationCard(
-                        education: edu,
-                        isInPortfolio: isItemInPortfolio(edu.id, 'education'),
-                        onVisibilityToggle: () =>
-                            toggleItem(edu.id, 'education'),
-                        onTap: () => _showItemDetails(edu),
+              const SizedBox(height: 48),
+              Center(
+                child: Column(
+                  children: [
+                    Text(
+                      'CONNECTED APPS',
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white38,
+                        letterSpacing: 1.5,
                       ),
-                    )),
-                if (education.length > 2)
-                  _buildViewMoreButton(
-                    label:
-                        _showAllEducation ? "View Less" : "View All Education",
-                    onTap: () =>
-                        setState(() => _showAllEducation = !_showAllEducation),
-                    isExpanded: _showAllEducation,
-                    color: Colors.white70,
-                  ),
+                    ),
+                    const SizedBox(height: 16),
 
-                const SizedBox(height: 48),
-                Center(
-                  child: Column(
-                    children: [
-                      Text(
-                        'CONNECTED APPS',
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white38,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
+                    // Wrap this section in Consumer to watch user changes
+                    Consumer(
+                      builder: (context, ref, child) {
+                        final currentUser = ref.watch(currentUserProvider);
 
-                      // Wrap this section in Consumer to watch user changes
-                      Consumer(
-                        builder: (context, ref, child) {
-                          final currentUser = ref.watch(currentUserProvider);
+                        return Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 24,
+                          runSpacing: 16,
+                          children: [
+                            ...integrations.map((integration) {
+                              final providerId = integration.id.toLowerCase();
 
-                          return Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: 24,
-                            runSpacing: 16,
-                            children: [
-                              ...integrations.map((integration) {
-                                final providerId = integration.id.toLowerCase();
+                              // Get the full URL from socialLinks
+                              String? fullUrl;
+                              if (currentUser?.socialLinks != null) {
+                                final linksMap =
+                                    currentUser!.socialLinks!.toJson();
+                                fullUrl = linksMap[providerId] as String?;
 
-                                // Get the full URL from socialLinks
-                                String? fullUrl;
-                                if (currentUser?.socialLinks != null) {
-                                  final linksMap =
-                                      currentUser!.socialLinks!.toJson();
-                                  fullUrl = linksMap[providerId] as String?;
-
-                                  // Clean up the URL if it exists
-                                  if (fullUrl != null && fullUrl.isNotEmpty) {
-                                    fullUrl = fullUrl.trim();
-                                  }
+                                // Clean up the URL if it exists
+                                if (fullUrl != null && fullUrl.isNotEmpty) {
+                                  fullUrl = fullUrl.trim();
                                 }
+                              }
 
-                                // Determine if this integration is live
-                                final bool isConnected = integration.status ==
-                                        IntegrationStatus.connected ||
-                                    (fullUrl != null && fullUrl.isNotEmpty);
+                              // Determine if this integration is live
+                              final bool isConnected = integration.status ==
+                                      IntegrationStatus.connected ||
+                                  (fullUrl != null && fullUrl.isNotEmpty);
 
+                              return IntegrationIcon(
+                                name: integration.name,
+                                isLive: isConnected,
+                                displayId:
+                                    fullUrl, // Pass full URL as displayId
+                                customUrl:
+                                    null, // Don't use customUrl for regular integrations
+                              );
+                            }),
+
+                            // Display custom links from user.customLinks
+                            if (currentUser?.customLinks != null)
+                              ...currentUser!.customLinks!.map((customLink) {
                                 return IntegrationIcon(
-                                  name: integration.name,
-                                  isLive: isConnected,
-                                  displayId:
-                                      fullUrl, // Pass full URL as displayId
-                                  customUrl:
-                                      null, // Don't use customUrl for regular integrations
+                                  name: customLink.name,
+                                  isLive: true,
+                                  displayId: null,
+                                  customUrl: customLink.url,
                                 );
                               }),
 
-                              // Display custom links from user.customLinks
-                              if (currentUser?.customLinks != null)
-                                ...currentUser!.customLinks!.map((customLink) {
-                                  return IntegrationIcon(
-                                    name: customLink.name,
-                                    isLive: true,
-                                    displayId: null,
-                                    customUrl: customLink.url,
-                                  );
-                                }),
+                            // Add Custom Link Button
+                            _buildAddCustomLinkButton(),
+                          ],
+                        );
+                      },
+                    ),
 
-                              // Add Custom Link Button
-                              _buildAddCustomLinkButton(),
-                            ],
-                          );
-                        },
-                      ),
-
-                      const SizedBox(height: 16),
-                    ],
-                  ),
+                    const SizedBox(height: 16),
+                  ],
                 ),
-                const SizedBox(height: 40),
-              ],
-            ),
+              ),
+              const SizedBox(height: 40),
+            ],
           ),
         ),
       ),

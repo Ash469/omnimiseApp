@@ -11,7 +11,8 @@ import '../../providers/user_provider.dart';
 import '../../providers/posts_provider.dart';
 import '../../providers/follow_provider.dart';
 import '../../utils/colors.dart';
-import '../../widgets/posts/full_screen_image_viewer.dart' hide FullScreenImageViewer;
+import '../../widgets/posts/full_screen_image_viewer.dart'
+    hide FullScreenImageViewer;
 import './company_view_widget.dart';
 import '../../widgets/highlights/highlights_screen.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -25,6 +26,8 @@ import '../../widgets/common/item_detail_dialog.dart';
 import '../../widgets/common/full_screen_image_viewer.dart';
 import '../../widgets/portfolio/social_post_card.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../services/contact_service.dart';
+import '../../services/background_check_service.dart';
 
 class PublicPortfolioScreen extends ConsumerStatefulWidget {
   final String username;
@@ -519,6 +522,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
             children: [
               _buildFollowAction(user.id, kLime, kMidnight),
               const SizedBox(width: 12),
+              _buildRequestInfoAction(user, kLime, kMidnight),
             ],
           ),
         ],
@@ -584,6 +588,196 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
         );
       },
     );
+  }
+
+  Widget _buildRequestInfoAction(UserModel user, Color kLime, Color kMidnight) {
+    return GestureDetector(
+      onTap: () => _showRequestInfoDialog(user),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.05),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: kLime.withOpacity(0.2)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.info_outline_rounded, color: kLime, size: 18),
+            const SizedBox(width: 8),
+            Text(
+              'Request Info',
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: kLime,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showRequestInfoDialog(UserModel user) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFF0A0F1C),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white24,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'Request Information',
+              style: GoogleFonts.inter(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Choose the type of information you need from ${user.name}.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                color: Colors.white54,
+              ),
+            ),
+            const SizedBox(height: 32),
+            _buildRequestTypeCard(
+              icon: Icons.contact_mail_rounded,
+              title: 'Contact Details',
+              description: 'Request WhatsApp, Email, and Phone number.',
+              onTap: () async {
+                Navigator.pop(context);
+                await _handleContactRequest(user.id);
+              },
+            ),
+            const SizedBox(height: 16),
+            _buildRequestTypeCard(
+              icon: Icons.badge_rounded,
+              title: 'Background Check',
+              description:
+                  'Request HR/Manager details for professional verification.',
+              onTap: () async {
+                Navigator.pop(context);
+                await _handleBackgroundCheckRequest(user.id);
+              },
+            ),
+            const SizedBox(height: 32),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRequestTypeCard({
+    required IconData icon,
+    required String title,
+    required String description,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.05),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withOpacity(0.1)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFDFFF00).withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: const Color(0xFFDFFF00), size: 24),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      color: Colors.white54,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: Colors.white24),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleContactRequest(String targetUserId) async {
+    try {
+      final service = ContactService();
+      await service.createContactRequest(targetUserId);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Contact request sent successfully!')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to send request: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _handleBackgroundCheckRequest(String targetUserId) async {
+    try {
+      final service = BackgroundCheckService();
+      await service.createRequest(targetUserId: targetUserId);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Background check request sent successfully!')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to send request: $e')),
+        );
+      }
+    }
   }
 
   Widget _buildCategoryIcons(
@@ -988,7 +1182,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
               icon = FontAwesomeIcons.hackerrank;
               break;
             case 'facebook':
-              icon =  FontAwesomeIcons.facebook;
+              icon = FontAwesomeIcons.facebook;
               break;
             case 'behance':
               icon = FontAwesomeIcons.behance;
@@ -1116,7 +1310,6 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
   }
 
   Future<void> _showProof(String itemId) async {
-
     try {
       showDialog(
         context: context,

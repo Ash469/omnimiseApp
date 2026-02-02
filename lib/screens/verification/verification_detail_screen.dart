@@ -10,17 +10,21 @@ import '../../providers/verification_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/colors.dart';
+import '../../providers/service_providers.dart';
+import '../../services/verification_service.dart';
 import '../../widgets/common/custom_app_bar.dart';
 
 class VerificationDetailScreen extends ConsumerStatefulWidget {
-  final VerificationRequestModel request;
+  final VerificationRequestModel? request;
+  final String? requestId;
   final bool isOrgView;
 
   const VerificationDetailScreen({
     super.key,
-    required this.request,
+    this.request,
+    this.requestId,
     this.isOrgView = false,
-  });
+  }) : assert(request != null || requestId != null);
 
   @override
   ConsumerState<VerificationDetailScreen> createState() =>
@@ -32,21 +36,53 @@ class _VerificationDetailScreenState
   final TextEditingController _noteController = TextEditingController();
   final TextEditingController _messageEditController = TextEditingController();
   bool _isEditingMessage = false;
+  VerificationRequestModel? _loadedRequest;
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final currentUser = ref.read(currentUserProvider);
-      final bool isOutgoing = widget.request.requesterId == currentUser?.id;
-      final bool isPending =
-          widget.request.status == VerificationStatus.pending;
+    if (widget.request == null && widget.requestId != null) {
+      _loadRequest();
+    } else if (widget.request != null) {
+      _loadedRequest = widget.request;
+      _setupInitialValues();
+    }
+  }
 
-      // Pre-fill message edit controller for outgoing requests
-      if (isOutgoing && isPending && !widget.isOrgView) {
-        _messageEditController.text = widget.request.message;
+  Future<void> _loadRequest() async {
+    setState(() => _isLoading = true);
+    try {
+      // Direct fetch by ID is more reliable for deep links
+      final request =
+          await VerificationService().getVerificationRequest(widget.requestId!);
+
+      if (mounted) {
+        setState(() {
+          _loadedRequest = request;
+          _isLoading = false;
+        });
+        _setupInitialValues();
       }
-    });
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error loading request details: $e')),
+        );
+      }
+    }
+  }
+
+  void _setupInitialValues() {
+    final currentUser = ref.read(currentUserProvider);
+    final bool isOutgoing = _loadedRequest?.requesterId == currentUser?.id;
+    final bool isPending = _loadedRequest?.status == VerificationStatus.pending;
+
+    // Pre-fill message edit controller for outgoing requests
+    if (isOutgoing && isPending && !widget.isOrgView) {
+      _messageEditController.text = _loadedRequest?.message ?? '';
+    }
   }
 
   @override
@@ -76,24 +112,70 @@ class _VerificationDetailScreenState
     final verificationState = ref.watch(verificationProvider);
     final currentUser = ref.watch(currentUserProvider);
 
-    // Watch the request from provider to get live updates
-    final request = [
-      ...verificationState.incomingRequests,
-      ...verificationState.outgoingRequests
-    ].firstWhere(
-      (r) => r.id == widget.request.id,
-      orElse: () => widget.request,
-    );
-
-    final bool isOutgoing = request.requesterId == currentUser?.id;
-    final bool isPending = request.status == VerificationStatus.pending;
-    final bool showActions = (widget.isOrgView || !isOutgoing) && isPending;
-
     // FORCED DARK THEME VALUES
     const bgColor = Color(0xFF0A0F1C);
     const cardColor = Color(0xFF111827);
     const textColor = Colors.white;
     final subtextColor = Colors.grey.shade400;
+
+    if (_isLoading || _loadedRequest == null) {
+      return Scaffold(
+        backgroundColor: bgColor,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ),
+        body: Center(
+          child: _isLoading
+              ? const CircularProgressIndicator(color: AppColors.vibrantPurple)
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.error_outline,
+                        size: 48, color: Colors.red.withOpacity(0.5)),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Request not found or failed to load',
+                      style: GoogleFonts.outfit(color: subtextColor),
+                    ),
+                    const SizedBox(height: 24),
+                    ElevatedButton(
+                      onPressed: () {
+                        // Navigate to main verification screen via provider
+                        ref.read(navigationProvider.notifier).state = 1;
+                        Navigator.pop(context);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.vibrantPurple,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text('Go to Verification Board'),
+                    ),
+                  ],
+                ),
+        ),
+      );
+    }
+
+    // Watch the request from provider to get live updates
+    final request = [
+      ...verificationState.incomingRequests,
+      ...verificationState.outgoingRequests
+    ].firstWhere(
+      (r) => r.id == _loadedRequest?.id,
+      orElse: () => _loadedRequest!,
+    );
+
+    final bool isOutgoing = request.requesterId == currentUser?.id;
+    final bool isPending = request.status == VerificationStatus.pending;
+    final bool showActions = (widget.isOrgView || !isOutgoing) && isPending;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -491,8 +573,8 @@ class _VerificationDetailScreenState
                                           ScaffoldMessenger.of(context)
                                               .showSnackBar(
                                             const SnackBar(
-                                              content: Text(
-                                                  'Could not open Media'),
+                                              content:
+                                                  Text('Could not open Media'),
                                             ),
                                           );
                                         }
@@ -502,8 +584,8 @@ class _VerificationDetailScreenState
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           SnackBar(
-                                            content: Text(
-                                                'Error opening Media: $e'),
+                                            content:
+                                                Text('Error opening Media: $e'),
                                           ),
                                         );
                                       }

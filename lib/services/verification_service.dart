@@ -5,6 +5,15 @@ import 'api_client.dart';
 class VerificationService {
   final Dio _dio = ApiClient().dio;
 
+  Future<VerificationRequestModel> getVerificationRequest(String id) async {
+    try {
+      final response = await _dio.get('verification-requests/$id');
+      return VerificationRequestModel.fromJson(response.data);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<List<VerificationRequestModel>> getVerificationRequests(
       {String type = 'incoming'}) async {
     try {

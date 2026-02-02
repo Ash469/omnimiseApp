@@ -4,6 +4,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
 import '../services/firebase_auth_service.dart';
+import '../services/notification_service.dart';
+import 'dart:io';
 
 final authProvider = StateNotifierProvider<AuthNotifier, UserModel?>((ref) {
   return AuthNotifier();
@@ -37,6 +39,7 @@ class AuthNotifier extends StateNotifier<UserModel?> {
         try {
           final userData = await _api.getMe();
           state = userData;
+          _registerFCMToken();
         } catch (e) {
           if (!_isSigningUp) {
             await _syncUserToBackend(user);
@@ -56,6 +59,7 @@ class AuthNotifier extends StateNotifier<UserModel?> {
       if (token != null) {
         final user = await _api.getMe();
         state = user;
+        _registerFCMToken();
         return;
       }
 
@@ -63,6 +67,7 @@ class AuthNotifier extends StateNotifier<UserModel?> {
       if (_firebaseAuth.isSignedIn()) {
         final user = await _api.getMe();
         state = user;
+        _registerFCMToken();
       }
     } catch (e) {
       print("Check Auth Error: $e");
@@ -108,6 +113,7 @@ class AuthNotifier extends StateNotifier<UserModel?> {
       // Token is saved by AuthService/ApiService. Now fetch user.
       final user = await _api.getMe();
       state = user;
+      _registerFCMToken();
     } catch (e) {
       throw e.toString();
     }
@@ -129,6 +135,7 @@ class AuthNotifier extends StateNotifier<UserModel?> {
 
       final userData = await _api.getMe();
       state = userData;
+      _registerFCMToken();
     } catch (e) {
       throw e.toString();
     }
@@ -183,11 +190,31 @@ class AuthNotifier extends StateNotifier<UserModel?> {
   // Sign Out
   Future<void> signOut() async {
     try {
+      final token = await NotificationService().getToken();
+      if (token != null) {
+        await _api.deleteFCMToken(token);
+      }
+    } catch (e) {
+      print('Error deleting FCM token: $e');
+    }
+
+    try {
       await _firebaseAuth.signOut();
       await _api.logout();
       state = null;
     } catch (e) {
       state = null;
+    }
+  }
+
+  Future<void> _registerFCMToken() async {
+    try {
+      final token = await NotificationService().getToken();
+      if (token != null) {
+        await _api.updateFCMToken(token, Platform.isIOS ? 'ios' : 'android');
+      }
+    } catch (e) {
+      print('Register FCM Token error: $e');
     }
   }
 }

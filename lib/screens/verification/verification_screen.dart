@@ -27,69 +27,59 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
         ? verificationState.incomingRequests
         : verificationState.outgoingRequests;
 
-    // FORCED DARK THEME
-    const bgColor = Color(0xFF0A0F1C);
-
-    return Scaffold(
-      backgroundColor: bgColor,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: _TabSelector(
-                selectedTab: _selectedTab,
-                onTabChange: (tab) => setState(() => _selectedTab = tab),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: () =>
-                    ref.read(verificationProvider.notifier).fetchRequests(),
-                color: AppColors.vibrantPurple,
-                backgroundColor: const Color(0xFF1E293B),
-                child: verificationState.error != null
-                    ? _buildErrorState(verificationState.error!)
-                    : verificationState.isLoading && requests.isEmpty
-                        ? _buildLoadingState()
-                        : requests.isEmpty
-                            ? _buildEmptyState()
-                            : ListView.separated(
-                                padding:
-                                    const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                                itemCount: requests.length,
-                                separatorBuilder: (context, index) =>
-                                    const SizedBox(height: 12),
-                                itemBuilder: (context, index) {
-                                  final request = requests[index];
-                                  return _RequestCard(
-                                    request: request,
-                                    isOutgoing: _selectedTab == 'outgoing',
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) =>
-                                              VerificationDetailScreen(
-                                                  request: request),
-                                        ),
-                                      );
-                                    },
-                                    onApprove: () => ref
-                                        .read(verificationProvider.notifier)
-                                        .approveRequest(request.id),
-                                    onDeny: () => ref
-                                        .read(verificationProvider.notifier)
-                                        .denyRequest(request.id),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+          child: _TabSelector(
+            selectedTab: _selectedTab,
+            onTabChange: (tab) => setState(() => _selectedTab = tab),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () =>
+                ref.read(verificationProvider.notifier).fetchRequests(),
+            color: AppColors.vibrantPurple,
+            backgroundColor: const Color(0xFF1E293B),
+            child: verificationState.error != null
+                ? _buildErrorState(verificationState.error!)
+                : verificationState.isLoading && requests.isEmpty
+                    ? _buildLoadingState()
+                    : requests.isEmpty
+                        ? _buildEmptyState()
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                            itemCount: requests.length,
+                            separatorBuilder: (context, index) =>
+                                const SizedBox(height: 12),
+                            itemBuilder: (context, index) {
+                              final request = requests[index];
+                              return _RequestCard(
+                                request: request,
+                                isOutgoing: _selectedTab == 'outgoing',
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => VerificationDetailScreen(
+                                          request: request),
+                                    ),
                                   );
                                 },
-                              ),
-              ),
-            ),
-          ],
+                                onApprove: () => ref
+                                    .read(verificationProvider.notifier)
+                                    .approveRequest(request.id),
+                                onDeny: () => ref
+                                    .read(verificationProvider.notifier)
+                                    .denyRequest(request.id),
+                              );
+                            },
+                          ),
+          ),
         ),
-      ),
+      ],
     );
   }
 
@@ -366,10 +356,12 @@ class _RequestCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color.fromARGB(153, 160, 32, 240).withOpacity(0.1),
+                              color: const Color.fromARGB(153, 160, 32, 240)
+                                  .withOpacity(0.1),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: const Color.fromARGB(206, 160, 32, 240).withOpacity(0.3),
+                                color: const Color.fromARGB(206, 160, 32, 240)
+                                    .withOpacity(0.3),
                               ),
                             ),
                             child: Text(

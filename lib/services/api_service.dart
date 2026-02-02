@@ -83,6 +83,12 @@ class ApiService {
   Future<List<Map<String, dynamic>>> globalSearch(String query) =>
       _userService.globalSearch(query);
 
+  Future<void> updateFCMToken(String token, String deviceType) =>
+      _userService.updateFCMToken(token, deviceType);
+
+  Future<void> deleteFCMToken(String token) =>
+      _userService.deleteFCMToken(token);
+
   Future<String> uploadAvatar(dynamic file) => _userService.uploadAvatar(file);
 
   // --- Education Endpoints ---

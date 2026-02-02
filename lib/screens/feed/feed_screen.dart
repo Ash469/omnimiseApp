@@ -23,27 +23,24 @@ class FeedScreen extends ConsumerWidget {
     const bool isDarkMode = true;
     final feed = ref.watch(globalFeedProvider);
 
-    return Scaffold(
-      backgroundColor: kMidnight,
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(globalFeedProvider);
-          return ref.read(globalFeedProvider.future);
-        },
-        color: FeedScreen.kLime,
-        backgroundColor: FeedScreen.kMidnight,
-        child: feed.when(
-          data: (posts) => posts.isEmpty
-              ? const _EmptyState(isDarkMode)
-              : ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 100, top: 12),
-                  itemCount: posts.length,
-                  itemBuilder: (context, index) =>
-                      _PostCard(post: posts, index: index),
-                ),
-          loading: () => const _LoadingState(isDarkMode),
-          error: (error, _) => _ErrorState(error.toString(), isDarkMode, ref),
-        ),
+    return RefreshIndicator(
+      onRefresh: () async {
+        ref.invalidate(globalFeedProvider);
+        return ref.read(globalFeedProvider.future);
+      },
+      color: FeedScreen.kLime,
+      backgroundColor: FeedScreen.kMidnight,
+      child: feed.when(
+        data: (posts) => posts.isEmpty
+            ? const _EmptyState(isDarkMode)
+            : ListView.builder(
+                padding: const EdgeInsets.only(bottom: 100, top: 12),
+                itemCount: posts.length,
+                itemBuilder: (context, index) =>
+                    _PostCard(post: posts, index: index),
+              ),
+        loading: () => const _LoadingState(isDarkMode),
+        error: (error, _) => _ErrorState(error.toString(), isDarkMode, ref),
       ),
     );
   }

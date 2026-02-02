@@ -31,9 +31,16 @@ class IntegrationIcon extends ConsumerWidget {
     if (customUrl != null && customUrl!.isNotEmpty) {
       url = customUrl!;
     }
-    // Priority 2: Use handle directly (which should be the full URL from socialLinks)
+    // Priority 2: Build full URL from username
     else if (handle.isNotEmpty) {
-      url = handle;
+      // Check if handle is already a full URL
+      if (handle.toLowerCase().startsWith('http://') ||
+          handle.toLowerCase().startsWith('https://')) {
+        url = handle;
+      } else {
+        // Build full URL from username
+        url = _buildFullUrl(platform.toLowerCase(), handle);
+      }
     }
 
     try {
@@ -46,6 +53,41 @@ class IntegrationIcon extends ConsumerWidget {
       }
     } catch (e) {
       debugPrint('❌ Error launching URL: $e');
+    }
+  }
+
+// Add this new helper method
+  String _buildFullUrl(String platform, String username) {
+    switch (platform) {
+      case 'github':
+        return 'https://github.com/$username';
+      case 'linkedin':
+        return 'https://linkedin.com/in/$username';
+      case 'twitter':
+      case 'x':
+        return 'https://x.com/$username';
+      case 'dribbble':
+        return 'https://dribbble.com/$username';
+      case 'leetcode':
+        return 'https://leetcode.com/$username';
+      case 'codeforces':
+        return 'https://codeforces.com/profile/$username';
+      case 'hackerrank':
+        return 'https://hackerrank.com/$username';
+      case 'instagram':
+        return 'https://instagram.com/$username';
+      case 'facebook':
+        return 'https://facebook.com/$username';
+      case 'behance':
+        return 'https://behance.com/$username';
+      case 'resume':
+        return username; // Resume might be a direct URL
+      default:
+      // If unknown platform, check if it's already a URL
+        if (username.toLowerCase().startsWith('http')) {
+          return username;
+        }
+        return 'https://$username';
     }
   }
 

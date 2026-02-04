@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:omnimise/screens/portfolio/my_portfolio_screen.dart';
 import 'package:omnimise/screens/profile/profile_screen.dart';
+import '../../models/Achievement_model.dart';
 import '../../models/user_model.dart';
 import '../../models/experience_model.dart';
 import '../../models/education_model.dart';
 import '../../models/project_model.dart';
+import '../../providers/achievement_provider.dart';
 import '../../providers/education_provider.dart';
 import '../../providers/experience_provider.dart';
 import '../../providers/project_provider.dart';
@@ -125,6 +127,7 @@ class _PublicProfileViewScreenState
     final educations = ref.watch(educationListProvider);
     final experiences = ref.watch(experienceListProvider);
     final projects = ref.watch(projectListProvider);
+    final achievements = ref.watch(achievementListProvider);
 
     return SingleChildScrollView(
       child: Column(
@@ -136,15 +139,15 @@ class _PublicProfileViewScreenState
           if (!isSocialViewSelected) ViewToggle(),
           if (!isSocialViewSelected) const SizedBox(height: 10),
           if (!isSocialViewSelected)
-            _buildCategoryIcons(educations, experiences, projects),
+            _buildCategoryIcons(educations, experiences, projects, achievements),
           if (isSocialViewSelected) const SizedBox(height: 5),
           if (isSocialViewSelected)
-            _buildCategoryIcons(educations, experiences, projects),
+            _buildCategoryIcons(educations, experiences, projects, achievements),
           Divider(color: Color(0x71ACA8A8)),
           const SizedBox(height: 5),
           _buildTabBar(),
           const SizedBox(height: 16),
-          _buildTabContent(educations, experiences, projects),
+          _buildTabContent(educations, experiences, projects, achievements),
           const SizedBox(height: 60),
         ],
       ),
@@ -281,8 +284,12 @@ class _PublicProfileViewScreenState
   }
 
 
-  Widget _buildCategoryIcons(List<EducationModel> educations,
-      List<ExperienceModel> experiences, List<ProjectModel> projects) {
+  Widget _buildCategoryIcons(
+      List<EducationModel> educations,
+      List<ExperienceModel> experiences,
+      List<ProjectModel> projects,
+  List<AchievementModel> achievements)
+  {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: SingleChildScrollView(
@@ -293,32 +300,42 @@ class _PublicProfileViewScreenState
                 Icons.school,
                 'Education',
                 () => _showHighlights(
-                    context, 'Education', educations, experiences, projects)),
+                    context, 'Education', educations,
+                    experiences, projects, achievements)),
             _buildCategoryIcon(
                 Icons.work_outline,
                 'Experience',
                 () => _showHighlights(
-                    context, 'Experience', educations, experiences, projects)),
+                    context, 'Experience', educations,
+                    experiences, projects, achievements)),
+            _buildCategoryIcon(
+                Icons.emoji_events,
+                'Achievements',
+                    () => _showHighlights(context, 'Achievements', educations,
+                    experiences, projects, achievements)),
             _buildCategoryIcon(
                 Icons.person_pin_outlined,
                 'Projects',
                 () => _showHighlights(
-                    context, 'Projects', educations, experiences, projects)),
+                    context, 'Projects', educations,
+                    experiences, projects, achievements)),
             _buildCategoryIcon(
                 Icons.star_border,
                 'Skills',
                 () => _showHighlights(
-                    context, 'Skills', educations, experiences, projects)),
+                    context, 'Skills', educations,
+                    experiences, projects, achievements)),
             _buildCategoryIcon(
                 Icons.workspace_premium_outlined,
                 'Certs',
                 () => _showHighlights(
-                    context, 'Certs', educations, experiences, projects)),
+                    context, 'Certs', educations,
+                    experiences, projects, achievements)),
             _buildCategoryIcon(
                 Icons.public,
                 'Pub',
                 () => _showHighlights(context, 'Publications', educations,
-                    experiences, projects)),
+                    experiences, projects, achievements)),
           ],
         ),
       ),
@@ -366,6 +383,7 @@ class _PublicProfileViewScreenState
           _buildTab(Icons.work_outline, 'EXPERIENCE', 0),
           _buildTab(Icons.perm_contact_cal_sharp, 'PROJECTS', 1),
           _buildTab(Icons.school, 'EDUCATION', 2),
+          _buildTab(Icons.emoji_events, 'ACHIEVEMENTS', 3),
         ],
       ),
     );
@@ -398,8 +416,13 @@ class _PublicProfileViewScreenState
     );
   }
 
-  Widget _buildTabContent(List<EducationModel> educations,
-      List<ExperienceModel> experiences, List<ProjectModel> projects) {
+
+
+  Widget _buildTabContent(
+      List<EducationModel> educations,
+      List<ExperienceModel> experiences,
+      List<ProjectModel> projects,
+      List<AchievementModel> achievements) {
     switch (_selectedTab) {
       case 0:
         return _buildExperienceTab(experiences);
@@ -407,9 +430,153 @@ class _PublicProfileViewScreenState
         return _buildProjectsTab(projects);
       case 2:
         return _buildEducationTab(educations);
+      case 3:
+        return _buildAchievementsTab(achievements);
       default:
         return _buildExperienceTab(experiences);
     }
+  }
+
+  Widget _buildAchievementsTab(List<AchievementModel> achievements) {
+    if (achievements.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            'No achievements added yet',
+            style: GoogleFonts.inter(
+              fontSize: 16,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: achievements.map((achievement) => _buildAchievementCard(achievement)).toList(),
+      ),
+    );
+  }
+
+  Widget _buildAchievementCard(AchievementModel achievement) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppColors.lightGreen,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: achievement.media.isNotEmpty
+                  ? CachedNetworkImage(
+                imageUrl: achievement.media[0],
+                fit: BoxFit.cover,
+                errorWidget: (_, __, ___) => const Icon(
+                  Icons.emoji_events,
+                  color: AppColors.primary,
+                  size: 24,
+                ),
+                placeholder: (_, __) => Container(color: Colors.white10),
+              )
+                  : const Icon(
+                Icons.emoji_events,
+                color: AppColors.primary,
+                size: 24,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  achievement.title,
+                  style: GoogleFonts.inter(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  achievement.issuer,
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${achievement.issueMonth ?? ''} ${achievement.issueYear ?? ''}',
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                if (achievement.description != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    achievement.description!,
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      color: AppColors.textPrimary,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+                if (achievement.url != null) ...[
+                  const SizedBox(height: 12),
+                  GestureDetector(
+                    onTap: () {
+                      // Open URL
+                    },
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.link,
+                          size: 16,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            achievement.url!,
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildExperienceTab(List<ExperienceModel> experiences) {
@@ -903,7 +1070,8 @@ class _PublicProfileViewScreenState
       String category,
       List<EducationModel> educations,
       List<ExperienceModel> experiences,
-      List<ProjectModel> projects) {
+      List<ProjectModel> projects,
+      List<AchievementModel> achievements) {
     List<dynamic> items = [];
     IconData categoryIcon = Icons.school;
 
@@ -915,6 +1083,10 @@ class _PublicProfileViewScreenState
       case 'Experience':
         items = experiences;
         categoryIcon = Icons.work_outline;
+        break;
+      case 'Achievement':
+        items = achievements;
+        categoryIcon = Icons.emoji_events;
         break;
       case 'Skills':
         items = _dummySkills; // Skills not migrated

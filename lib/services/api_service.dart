@@ -1,10 +1,12 @@
 import 'package:dio/dio.dart';
+import '../models/Achievement_model.dart';
 import '../models/user_model.dart';
 import '../models/education_model.dart';
 import '../models/experience_model.dart';
 import '../models/project_model.dart';
 import '../models/portfolio_model.dart';
 import '../models/verification_request_model.dart';
+import 'achievement_service.dart';
 import 'api_client.dart';
 import 'auth_service.dart';
 import 'user_service.dart';
@@ -28,6 +30,7 @@ class ApiService {
   final AuthService _authService = AuthService();
   final UserService _userService = UserService();
   final ExperienceService _experienceService = ExperienceService();
+  final AchievementService _achievementService = AchievementService();
   final EducationService _educationService = EducationService();
   final ProjectService _projectService = ProjectService();
   final PortfolioService _portfolioService = PortfolioService();
@@ -118,6 +121,20 @@ class ApiService {
 
   Future<void> deleteExperience(String id) =>
       _experienceService.deleteExperience(id);
+
+  // --- Achievement Endpoints ---
+  Future<List<AchievementModel>> getAchievements() =>
+      _achievementService.getAchievements();
+
+  Future<AchievementModel> addAchievement(Map<String, dynamic> data) =>
+      _achievementService.addAchievement(data);
+
+  Future<AchievementModel> updateAchievement(
+      String id, Map<String, dynamic> data) =>
+      _achievementService.updateAchievement(id, data);
+
+  Future<void> deleteAchievement(String id) =>
+      _achievementService.deleteAchievement(id);
 
   // --- Project Endpoints ---
   Future<List<ProjectModel>> getProjects() => _projectService.getProjects();

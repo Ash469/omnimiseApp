@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/integration_model.dart';
 import '../../models/portfolio_model.dart';
+import '../../providers/achievement_provider.dart';
 import '../../providers/education_provider.dart';
 import '../../providers/experience_provider.dart';
 import '../../providers/integration_provider.dart';
@@ -13,6 +14,8 @@ import '../../providers/auth_provider.dart';
 import '../../utils/colors.dart';
 import '../../utils/input_formatters.dart';
 import '../../providers/portfolio_provider.dart';
+import '../../widgets/forms/add_achievement_screen.dart';
+import '../../widgets/profile_screen/achievement_card.dart';
 import '../../widgets/profile_screen/add_custom_link_bottom_sheet.dart';
 import '../../widgets/profile_screen/education_card.dart';
 import '../../widgets/profile_screen/experience_card.dart';
@@ -40,6 +43,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool get isDarkMode => ref.watch(themeProvider);
   bool _showAllExperience = false;
   bool _showAllEducation = false;
+  bool _showAllAchievement = false;
 
   void _showItemDetails(dynamic item) {
     showDialog(
@@ -63,12 +67,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
     final portfolios = ref.watch(portfolioListProvider);
     final experiences = ref.watch(experienceListProvider);
+    final achievement = ref.watch(achievementListProvider);
     final projects = ref.watch(projectListProvider);
     final integrations = ref.watch(integrationListProvider);
     final education = ref.watch(educationListProvider);
     final displayExperiences =
         _showAllExperience ? experiences : experiences.take(2).toList();
-
+    final displayAchievement =
+    _showAllAchievement ? achievement : achievement.take(2).toList();
     final displayEducation =
         _showAllEducation ? education : education.take(2).toList();
 
@@ -84,6 +90,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         return selectedPortfolio.experienceIds.contains(id);
       } else if (type == 'project') {
         return selectedPortfolio.projectIds.contains(id);
+      } else if (type == 'achievement') {
+        return selectedPortfolio.achievementIds.contains(id);
       } else if (type == 'education') {
         return selectedPortfolio.educationIds.contains(id);
       }
@@ -142,7 +150,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ref.read(experienceListProvider.notifier).fetchExperiences(),
               ref.read(projectListProvider.notifier).fetchProjects(),
               ref.read(educationListProvider.notifier).fetchEducations(),
-              ref.read(educationListProvider.notifier).fetchEducations(),
+              ref.read(achievementListProvider.notifier).fetchAchievements(),
             ],
           );
 
@@ -325,7 +333,44 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   isExpanded: _showAllEducation,
                   color: Colors.white70,
                 ),
+              const SizedBox(height: 32),
 
+              // Achievements Section
+              _SectionHeader(
+                title: 'ACHIEVEMENTS',
+                icon: Icons.emoji_events_rounded,
+                color: Colors.white,
+                action: _buildAddButton(
+                  context,
+                  label: 'Add New',
+                  color: kLime,
+                  onTap: () {
+                    _showAuroraDialog(
+                      context,
+                      child: AddAchievementForm(
+                          onCancel: () => Navigator.pop(context)),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              ...displayAchievement.map((achievement) => Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: AchievementCard(
+                  achievement: achievement,
+                  isInPortfolio: isItemInPortfolio(achievement.id, 'achievement'),
+                  onVisibilityToggle: () => toggleItem(achievement.id, 'achievement'),
+                  onTap: () => _showItemDetails(achievement),
+                ),
+              )),
+              if (achievement.length > 2)
+                _buildViewMoreButton(
+                  label: _showAllAchievement ? "View Less" : "View All Achievements",
+                  onTap: () =>
+                      setState(() => _showAllAchievement = !_showAllAchievement),
+                  isExpanded: _showAllAchievement,
+                  color: Colors.white70,
+                ),
               const SizedBox(height: 48),
               Center(
                 child: Column(

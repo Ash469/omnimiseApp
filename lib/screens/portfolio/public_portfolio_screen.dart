@@ -11,6 +11,7 @@ import '../../providers/user_provider.dart';
 import '../../providers/posts_provider.dart';
 import '../../providers/follow_provider.dart';
 import '../../utils/colors.dart';
+import '../../widgets/chat_screen.dart';
 import '../../widgets/posts/full_screen_image_viewer.dart'
     hide FullScreenImageViewer;
 import './company_view_widget.dart';
@@ -523,12 +524,71 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
               _buildFollowAction(user.id, kLime, kMidnight),
               const SizedBox(width: 12),
               _buildRequestInfoAction(user, kLime, kMidnight),
+              const SizedBox(width: 12),
+              _buildChatAction(user.id, kLime, kMidnight),
             ],
           ),
         ],
       ),
     );
   }
+
+  Widget _buildChatAction(String userId, Color kLime, Color kMidnight) {
+    return Consumer(
+      builder: (context, ref, _) {
+        final followState =
+        ref.watch(followProvider((targetId: userId, targetType: 'User')));
+
+        final isEnabled = followState.isFollowing;
+
+        return GestureDetector(
+          onTap: isEnabled
+              ? () {
+            // 👉 Navigate to chat screen
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ChatScreen(receiverId: userId),
+              ),
+            );
+          }
+              : null,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: isEnabled
+                  ? kLime
+                  : Colors.grey.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: isEnabled ? kLime : Colors.grey.withOpacity(0.4),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.chat_outlined,
+                  size: 18,
+                  color: isEnabled ? kMidnight : AppColors.background,
+                ),
+                // const SizedBox(width: 8),
+                // Text(
+                //   'Chat',
+                //   style: GoogleFonts.inter(
+                //     fontSize: 14,
+                //     fontWeight: FontWeight.w600,
+                //     color: isEnabled ? kMidnight : Colors.grey,
+                //   ),
+                // ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
 
   Widget _buildFollowAction(String userId, Color kLime, Color kMidnight) {
     return Consumer(

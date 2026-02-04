@@ -7,6 +7,7 @@ class PortfolioModel {
   final List<String> educationIds;
   final List<String> experienceIds;
   final List<String> projectIds;
+  final List<String> achievementIds;
   final DateTime createdAt;
 
   PortfolioModel({
@@ -18,6 +19,7 @@ class PortfolioModel {
     this.educationIds = const [],
     this.experienceIds = const [],
     this.projectIds = const [],
+    this.achievementIds = const[],
     required this.createdAt,
   });
 
@@ -31,6 +33,9 @@ class PortfolioModel {
     final projectIds = json['projectIds'] != null
         ? List<String>.from(json['projectIds'])
         : <String>[];
+    final achievementIds = json['achievementIds'] != null
+        ? List<String>.from(json['achievementIds'])
+        : <String>[];
 
     return PortfolioModel(
       id: json['_id'] ?? '',
@@ -41,6 +46,7 @@ class PortfolioModel {
       educationIds: educationIds,
       experienceIds: experienceIds,
       projectIds: projectIds,
+        achievementIds:achievementIds,
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'])
           : DateTime.now(),
@@ -57,6 +63,7 @@ class PortfolioModel {
       'educationIds': educationIds,
       'experienceIds': experienceIds,
       'projectIds': projectIds,
+      'achievementIds': achievementIds,
       'createdAt': createdAt.toIso8601String(),
     };
   }
@@ -70,6 +77,7 @@ class PortfolioModel {
     List<String>? educationIds,
     List<String>? experienceIds,
     List<String>? projectIds,
+  List<String>? achievementIds,
     DateTime? createdAt,
   }) {
     return PortfolioModel(
@@ -81,6 +89,7 @@ class PortfolioModel {
       educationIds: educationIds ?? this.educationIds,
       experienceIds: experienceIds ?? this.experienceIds,
       projectIds: projectIds ?? this.projectIds,
+      achievementIds: achievementIds ?? this.achievementIds,
       createdAt: createdAt ?? this.createdAt,
     );
   }

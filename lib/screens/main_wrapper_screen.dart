@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../providers/feed_provider.dart';
 import '../providers/service_providers.dart';
 
 import 'feed/feed_screen.dart';
@@ -17,6 +18,9 @@ import '../screens/inbox/inbox_screen.dart';
 
 class MainWrapperScreen extends ConsumerWidget {
   const MainWrapperScreen({Key? key}) : super(key: key);
+
+  static int _homeTapCount = 0;
+  static DateTime? _lastTapTime;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -110,20 +114,67 @@ class MainWrapperScreen extends ConsumerWidget {
       ),
       drawer: const AppDrawer(),
       body: SafeArea(child: _getScreen(currentIndex)),
+      // bottomNavigationBar: CustomBottomNavBar(
+      //   currentIndex: currentIndex,
+      //   onTap: (index) {
+      //     // Handle center add button separately
+      //     if (index == 4) {
+      //       // Show add post dialog
+      //       showDialog(
+      //         context: context,
+      //         builder: (context) => const AddPostDialog(),
+      //       );
+      //     } else {
+      //       // Update navigation state for other tabs
+      //       ref.read(navigationProvider.notifier).state = index;
+      //     }
+      //   },
+      // ),
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: currentIndex,
         onTap: (index) {
-          // Handle center add button separately
+          // CENTER BUTTON
           if (index == 4) {
-            // Show add post dialog
             showDialog(
               context: context,
-              builder: (context) => const AddPostDialog(),
+              builder: (_) => const AddPostDialog(),
             );
-          } else {
-            // Update navigation state for other tabs
-            ref.read(navigationProvider.notifier).state = index;
+            return;
           }
+
+          // HOME TAB LOGIC
+          if (index == 0 && currentIndex == 0) {
+            final now = DateTime.now();
+
+            if (_lastTapTime == null ||
+                now.difference(_lastTapTime!) > const Duration(seconds: 2)) {
+              _homeTapCount = 0;
+            }
+
+            _homeTapCount++;
+            _lastTapTime = now;
+
+            final controller =
+            ref.read(feedScrollControllerProvider);
+
+            if (_homeTapCount == 1) {
+              // 🔼 Scroll to top
+              controller.animateTo(
+                0,
+                duration: const Duration(milliseconds: 400),
+                curve: Curves.easeOut,
+              );
+            } else if (_homeTapCount >= 2) {
+              // 🔄 Refresh feed
+              ref.invalidate(globalFeedProvider);
+              _homeTapCount = 0;
+            }
+
+            return;
+          }
+
+          // NORMAL NAVIGATION
+          ref.read(navigationProvider.notifier).state = index;
         },
       ),
     );

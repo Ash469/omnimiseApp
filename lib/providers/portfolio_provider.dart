@@ -38,6 +38,7 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
         'slug': generatedSlug,
         'description': description ?? '',
         'experienceIds': [],
+        'achievementIds': [],
         'educationIds': [],
         'projectIds': [],
       });
@@ -118,6 +119,16 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
           newIds.add(itemId);
           action = 'add';
         }
+      } else if (type == 'achievement') {
+        payloadType = 'achievementIds';
+        newIds = List.from(portfolio.achievementIds);
+        if (newIds.contains(itemId)) {
+          newIds.remove(itemId);
+          action = 'remove';
+        } else {
+          newIds.add(itemId);
+          action = 'add';
+        }
       } else if (type == 'project') {
         payloadType = 'projectIds';
         newIds = List.from(portfolio.projectIds);
@@ -137,6 +148,7 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
         experienceIds: type == 'experience' ? newIds : null,
         educationIds: type == 'education' ? newIds : null,
         projectIds: type == 'project' ? newIds : null,
+        achievementIds: type == 'achievement' ? newIds : null,
       );
 
       state = [

@@ -8,6 +8,7 @@ import '../../models/user_model.dart';
 import '../../services/api_service.dart';
 import '../cards_widget.dart';
 import '../../providers/auth_provider.dart';
+import 'edit_profile_dialog.dart';
 
 class ProfileHeader extends ConsumerWidget {
   final UserModel user;
@@ -126,49 +127,102 @@ class ProfileHeader extends ConsumerWidget {
           ),
 
           const SizedBox(width: 16),
-          // User Info
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        user.username,
-                        style: GoogleFonts.inter(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
+            child: GestureDetector(
+              onTap: () => _openEditProfile(context, ref),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          user.username,
+                          style: GoogleFonts.inter(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    user.name,
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white70,
                     ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  user.name,
-                  style: GoogleFonts.inter(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white70,
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  user.email,
-                  style: GoogleFonts.inter(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white54,
+                  const SizedBox(height: 2),
+                  Text(
+                    user.email,
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white54,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
+
+          // User Info
+          // Expanded(
+          //   child: Column(
+          //     crossAxisAlignment: CrossAxisAlignment.start,
+          //     children: [
+          //       Row(
+          //         children: [
+          //           Flexible(
+          //             child: Text(
+          //               user.username,
+          //               style: GoogleFonts.inter(
+          //                 fontSize: 20,
+          //                 fontWeight: FontWeight.w800,
+          //                 color: Colors.white,
+          //               ),
+          //             ),
+          //           ),
+          //         ],
+          //       ),
+          //       const SizedBox(height: 4),
+          //       Text(
+          //         user.name,
+          //         style: GoogleFonts.inter(
+          //           fontSize: 14,
+          //           fontWeight: FontWeight.w600,
+          //           color: Colors.white70,
+          //         ),
+          //       ),
+          //       const SizedBox(height: 2),
+          //       Text(
+          //         user.email,
+          //         style: GoogleFonts.inter(
+          //           fontSize: 12,
+          //           fontWeight: FontWeight.w500,
+          //           color: Colors.white54,
+          //         ),
+          //         overflow: TextOverflow.ellipsis,
+          //       ),
+          //     ],
+          //   ),
+          // ),
         ],
       ),
     );
   }
+  void _openEditProfile(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black.withOpacity(0.4),
+      builder: (_) => EditProfileDialog(user: user),
+    );
+  }
+
 }

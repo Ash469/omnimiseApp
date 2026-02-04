@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import '../../models/Achievement_model.dart';
+import '../../models/achievement_model.dart';
 import '../../providers/achievement_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../models/user_model.dart';
@@ -60,11 +60,11 @@ class _AddAchievementFormState extends ConsumerState<AddAchievementForm> {
     if (user == null) return;
 
     final titleError =
-    Validators.validateRequired(_titleController.text, 'Achievement title');
+        Validators.validateRequired(_titleController.text, 'Achievement title');
     final issuerError =
-    Validators.validateRequired(_issuerController.text, 'Issuer');
+        Validators.validateRequired(_issuerController.text, 'Issuer');
     final descriptionError =
-    Validators.validateRequired(_descriptionController.text, 'Description');
+        Validators.validateRequired(_descriptionController.text, 'Description');
 
     String? dateError;
     if (_issueMonth == null || _issueYear == null) {

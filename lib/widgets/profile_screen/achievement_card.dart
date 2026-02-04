@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../../models/Achievement_model.dart';
+import '../../models/achievement_model.dart';
 import '../../services/api_service.dart';
 import '../../widgets/common/proof_dialog.dart';
 import '../forms/edit_achievement_screen.dart';
@@ -77,13 +77,13 @@ class _AchievementCardState extends State<AchievementCard> {
                 color: Colors.blueGrey.withOpacity(0.1),
                 child: widget.achievement.media.isNotEmpty
                     ? CachedNetworkImage(
-                  imageUrl: widget.achievement.media[0],
-                  width: double.infinity,
-                  height: double.infinity,
-                  fit: BoxFit.cover,
-                  placeholder: (_, __) =>
-                      Container(color: Colors.white10),
-                )
+                        imageUrl: widget.achievement.media[0],
+                        width: double.infinity,
+                        height: double.infinity,
+                        fit: BoxFit.cover,
+                        placeholder: (_, __) =>
+                            Container(color: Colors.white10),
+                      )
                     : _buildPlaceholderIcon(),
               ),
 
@@ -213,7 +213,7 @@ class _AchievementCardState extends State<AchievementCard> {
       children: [
         GestureDetector(
           onTap: widget.onVisibilityToggle ??
-                  () async {
+              () async {
                 setState(() => isVisible = !isVisible);
                 try {
                   await ApiService().updateAchievement(
@@ -241,8 +241,8 @@ class _AchievementCardState extends State<AchievementCard> {
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (_) =>
-                          EditAchievementScreen(achievement: widget.achievement)));
+                      builder: (_) => EditAchievementScreen(
+                          achievement: widget.achievement)));
             },
             child: const Icon(Icons.edit_outlined,
                 size: 20, color: Colors.white30),

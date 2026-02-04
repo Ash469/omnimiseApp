@@ -6,6 +6,7 @@ import '../../models/experience_model.dart';
 import '../../models/education_model.dart';
 import '../../models/project_model.dart';
 import '../../models/post_model.dart';
+import '../../models/achievement_model.dart';
 import '../../providers/public_profile_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../providers/posts_provider.dart';
@@ -56,7 +57,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: 6, vsync: this);
     _activeRoleSlug = widget.roleSlug;
     if (widget.initialIndex != null) {
       _currentIndex = widget.initialIndex!;
@@ -255,6 +256,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
                                   educations,
                                   experiences,
                                   projects,
+                                  data.portfolioData.achievements,
                                   kMidnight,
                                   kLime,
                                   kPurple),
@@ -274,6 +276,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
                               experiences,
                               projects,
                               educations,
+                              data.portfolioData.achievements,
                               kMidnight,
                               kLime,
                               kPurple,
@@ -285,6 +288,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
                                 experiences: experiences,
                                 projects: projects,
                                 educations: educations,
+                                achievements: data.portfolioData.achievements,
                                 isDarkMode: true,
                                 roleTitle: roleTitle,
                                 roleDescription: roleDescription,
@@ -523,8 +527,8 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
             children: [
               _buildFollowAction(user.id, kLime, kMidnight),
               const SizedBox(width: 12),
-              _buildRequestInfoAction(user, kLime, kMidnight),
-              const SizedBox(width: 12),
+              // _buildRequestInfoAction(user, kLime, kMidnight),
+              // const SizedBox(width: 12),
               _buildChatAction(user.id, kLime, kMidnight),
             ],
           ),
@@ -537,28 +541,26 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
     return Consumer(
       builder: (context, ref, _) {
         final followState =
-        ref.watch(followProvider((targetId: userId, targetType: 'User')));
+            ref.watch(followProvider((targetId: userId, targetType: 'User')));
 
         final isEnabled = followState.isFollowing;
 
         return GestureDetector(
           onTap: isEnabled
               ? () {
-            // 👉 Navigate to chat screen
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => ChatScreen(receiverId: userId),
-              ),
-            );
-          }
+                  // 👉 Navigate to chat screen
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ChatScreen(receiverId: userId),
+                    ),
+                  );
+                }
               : null,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: isEnabled
-                  ? kLime
-                  : Colors.grey.withOpacity(0.15),
+              color: isEnabled ? kLime : Colors.grey.withOpacity(0.15),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: isEnabled ? kLime : Colors.grey.withOpacity(0.4),
@@ -588,7 +590,6 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
       },
     );
   }
-
 
   Widget _buildFollowAction(String userId, Color kLime, Color kMidnight) {
     return Consumer(
@@ -650,34 +651,34 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
     );
   }
 
-  Widget _buildRequestInfoAction(UserModel user, Color kLime, Color kMidnight) {
-    return GestureDetector(
-      onTap: () => _showRequestInfoDialog(user),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: kLime.withOpacity(0.2)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.info_outline_rounded, color: kLime, size: 18),
-            const SizedBox(width: 8),
-            Text(
-              'Request Info',
-              style: GoogleFonts.inter(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: kLime,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  // Widget _buildRequestInfoAction(UserModel user, Color kLime, Color kMidnight) {
+  //   return GestureDetector(
+  //     onTap: () => _showRequestInfoDialog(user),
+  //     child: Container(
+  //       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+  //       decoration: BoxDecoration(
+  //         color: Colors.white.withOpacity(0.05),
+  //         borderRadius: BorderRadius.circular(10),
+  //         border: Border.all(color: kLime.withOpacity(0.2)),
+  //       ),
+  //       // child: Row(
+  //       //   mainAxisSize: MainAxisSize.min,
+  //       //   children: [
+  //       //     Icon(Icons.info_outline_rounded, color: kLime, size: 18),
+  //       //     const SizedBox(width: 8),
+  //       //     Text(
+  //       //       'Request Info',
+  //       //       style: GoogleFonts.inter(
+  //       //         fontSize: 14,
+  //       //         fontWeight: FontWeight.w600,
+  //       //         color: kLime,
+  //       //       ),
+  //       //     ),
+  //       //   ],
+  //       // ),
+  //     ),
+  //   );
+  // }
 
   void _showRequestInfoDialog(UserModel user) {
     showModalBottomSheet(
@@ -845,6 +846,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
       List<EducationModel> educations,
       List<ExperienceModel> experiences,
       List<ProjectModel> projects,
+      List<AchievementModel> achievements,
       Color kMidnight,
       Color kLime,
       Color kPurple) {
@@ -869,6 +871,13 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
                 kLime,
                 () => _showHighlights(context, 'Experience', experiences,
                     Icons.work_rounded, user)),
+            _buildCategoryIcon(
+                Icons.emoji_events_outlined,
+                'Achievements',
+                kMidnight,
+                kLime,
+                () => _showHighlights(context, 'Achievements', achievements,
+                    Icons.emoji_events_rounded, user)),
             _buildCategoryIcon(
                 Icons.rocket_launch_outlined,
                 'Projects',
@@ -1009,6 +1018,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
                 Tab(text: 'EXPERIENCE'),
                 Tab(text: 'PROJECTS'),
                 Tab(text: 'EDUCATION'),
+                Tab(text: 'ACHIEVEMENTS'),
                 Tab(text: 'INTEGRATION'),
               ],
             ),
@@ -1028,6 +1038,7 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
     List<ExperienceModel> experiences,
     List<ProjectModel> projects,
     List<EducationModel> educations,
+    List<AchievementModel> achievements,
     Color kMidnight,
     Color kLime,
     Color kPurple,
@@ -1044,6 +1055,8 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
         _buildProjectsTab(projects),
         // EDUCATION
         _buildEducationTab(educations),
+        // ACHIEVEMENTS
+        _buildAchievementsTab(achievements),
         // CONNECTIONS
         _buildConnectionsTab(user, kLime),
       ],
@@ -1091,6 +1104,36 @@ class _PublicPortfolioScreenState extends ConsumerState<PublicPortfolioScreen>
           child:
               Text('Error: $err', style: const TextStyle(color: Colors.white))),
     );
+  }
+
+  Widget _buildAchievementsTab(List<AchievementModel> achievements) {
+    return achievements.isEmpty
+        ? _buildEmptyTab('No achievements added.')
+        : GridView.builder(
+            padding: const EdgeInsets.all(16),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: 0.75,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+            ),
+            itemCount: achievements.length,
+            itemBuilder: (context, index) {
+              final ach = achievements[index];
+              return _buildGridCard(
+                context: context,
+                id: ach.id,
+                title: ach.title,
+                subtitle: ach.issuer,
+                image: ach.media.isNotEmpty ? ach.media[0] : null,
+                fallbackIcon: Icons.emoji_events_outlined,
+                verificationStatus: ach.verificationStatus,
+                start: ach.issueYear ?? "",
+                end: "",
+                onTap: () => _showDetailPopup(context, ach, 'Achievement'),
+              );
+            },
+          );
   }
 
   Widget _buildExperienceTab(List<ExperienceModel> experiences) {

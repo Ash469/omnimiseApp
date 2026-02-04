@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import '../models/Achievement_model.dart';
+import '../models/achievement_model.dart';
 import 'api_client.dart';
 
 class AchievementService {

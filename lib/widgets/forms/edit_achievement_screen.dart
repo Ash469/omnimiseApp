@@ -7,7 +7,7 @@ import '../../../services/api_service.dart';
 import '../../../services/upload_service.dart';
 import '../../../utils/colors.dart';
 import '../../../utils/validators.dart';
-import '../../models/Achievement_model.dart';
+import '../../models/achievement_model.dart';
 import '../documents_upload.dart';
 import 'form_components.dart';
 
@@ -65,11 +65,11 @@ class _EditAchievementScreenState extends ConsumerState<EditAchievementScreen> {
 
   Future<void> _saveChanges() async {
     final titleError =
-    Validators.validateRequired(_titleController.text, 'Achievement title');
+        Validators.validateRequired(_titleController.text, 'Achievement title');
     final issuerError =
-    Validators.validateRequired(_issuerController.text, 'Issuer');
+        Validators.validateRequired(_issuerController.text, 'Issuer');
     final descriptionError =
-    Validators.validateRequired(_descriptionController.text, 'Description');
+        Validators.validateRequired(_descriptionController.text, 'Description');
 
     String? dateError;
     if (_issueMonth == null || _issueYear == null) {
@@ -113,9 +113,7 @@ class _EditAchievementScreenState extends ConsumerState<EditAchievementScreen> {
             ? _descriptionController.text
             : null,
         url: _urlController.text.isNotEmpty ? _urlController.text : null,
-        media: mediaUrl != null
-            ? [mediaUrl]
-            : widget.achievement.media,
+        media: mediaUrl != null ? [mediaUrl] : widget.achievement.media,
         verificationStatus: widget.achievement.verificationStatus,
         verificationId: widget.achievement.verificationId,
         createdAt: widget.achievement.createdAt,
@@ -286,7 +284,7 @@ class _EditAchievementScreenState extends ConsumerState<EditAchievementScreen> {
             icon: const Icon(Icons.delete_outline, color: Colors.red),
             label: const Text('Delete Achievement',
                 style:
-                TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                    TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
           ),
         ),
       ],

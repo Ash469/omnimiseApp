@@ -4,6 +4,7 @@ import '../../models/user_model.dart';
 import '../../models/experience_model.dart';
 import '../../models/project_model.dart';
 import '../../models/education_model.dart';
+import '../../models/achievement_model.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../services/verification_service.dart';
 import '../../widgets/proof_certificate_widget.dart';
@@ -18,6 +19,7 @@ class CompanyView extends StatefulWidget {
   final List<ExperienceModel> experiences;
   final List<ProjectModel> projects;
   final List<EducationModel> educations;
+  final List<AchievementModel> achievements;
   final bool isDarkMode;
   final String roleTitle;
   final String roleDescription;
@@ -31,6 +33,7 @@ class CompanyView extends StatefulWidget {
     required this.experiences,
     required this.projects,
     required this.educations,
+    this.achievements = const [],
     required this.isDarkMode,
     required this.roleTitle,
     required this.roleDescription,
@@ -47,6 +50,7 @@ class _CompanyViewState extends State<CompanyView> {
   bool _showAllExperience = false;
   bool _showAllProjects = false;
   bool _showAllEducation = false;
+  bool _showAllAchievements = false;
 
   Future<void> _showProof(String itemId) async {
     try {
@@ -115,6 +119,11 @@ class _CompanyViewState extends State<CompanyView> {
         if (widget.educations.isNotEmpty) ...[
           _buildSectionTitle(Icons.school_outlined, "Education"),
           _buildProfessionalEducation(widget.educations),
+        ],
+        if (widget.achievements.isNotEmpty) ...[
+          _buildSectionTitle(
+              Icons.emoji_events_outlined, "Honors & Achievements"),
+          _buildProfessionalAchievements(widget.achievements),
         ],
       ],
     );
@@ -348,7 +357,7 @@ class _CompanyViewState extends State<CompanyView> {
                     icon = FontAwesomeIcons.hackerrank;
                     break;
                   case 'facebook':
-                    icon =  FontAwesomeIcons.facebook;
+                    icon = FontAwesomeIcons.facebook;
                     break;
                   case 'behance':
                     icon = FontAwesomeIcons.behance;
@@ -545,8 +554,8 @@ class _CompanyViewState extends State<CompanyView> {
                     shape: BoxShape.circle, // Circular shape for softer feel
                   ),
                   child: const ClipOval(
-                    child: Icon(Icons.business,
-                        color: Colors.white38, size: 20),
+                    child:
+                        Icon(Icons.business, color: Colors.white38, size: 20),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -824,6 +833,45 @@ class _CompanyViewState extends State<CompanyView> {
             _buildToggleButton(
               _showAllEducation,
               () => setState(() => _showAllEducation = !_showAllEducation),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfessionalAchievements(List<AchievementModel> achievements) {
+    if (achievements.isEmpty) return const SizedBox.shrink();
+    const int initialLimit = 2;
+    final displayAchievements = _showAllAchievements
+        ? achievements
+        : achievements.take(initialLimit).toList();
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF161b28),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          ...displayAchievements.map((ach) => _buildStyledProfessionalItem(
+                context,
+                ach.title,
+                ach.issuer,
+                ach.issueYear ?? "",
+                "",
+                ach.description ?? "",
+                imageUrl: ach.media.isNotEmpty ? ach.media[0] : null,
+                isVerifiedStatus: ach.verificationStatus == 'verified',
+                onVerifyTap: () => _showProof(ach.id),
+                onTap: () => _showDetailPopup(context, ach, 'Achievement'),
+              )),
+          if (achievements.length > initialLimit)
+            _buildToggleButton(
+              _showAllAchievements,
+              () =>
+                  setState(() => _showAllAchievements = !_showAllAchievements),
             ),
         ],
       ),

@@ -84,7 +84,8 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
   Future<void> toggleItemInPortfolio({
     required String portfolioId,
     required String itemId,
-    required String type, // 'experience', 'education', 'project'
+    required String
+        type, // 'experience', 'education', 'project', 'achievement', 'certification', 'hiddenSocials', 'activeCustomLinkIds'
   }) async {
     try {
       final portfolioIndex = state.indexWhere((p) => p.id == portfolioId);
@@ -98,6 +99,7 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
 
       String action;
       String payloadType;
+      bool targetVisibility = true;
 
       if (type == 'experience') {
         payloadType = 'experienceIds';
@@ -105,9 +107,11 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
         if (newIds.contains(itemId)) {
           newIds.remove(itemId);
           action = 'remove';
+          targetVisibility = false;
         } else {
           newIds.add(itemId);
           action = 'add';
+          targetVisibility = true;
         }
       } else if (type == 'education') {
         payloadType = 'educationIds';
@@ -115,9 +119,11 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
         if (newIds.contains(itemId)) {
           newIds.remove(itemId);
           action = 'remove';
+          targetVisibility = false;
         } else {
           newIds.add(itemId);
           action = 'add';
+          targetVisibility = true;
         }
       } else if (type == 'achievement') {
         payloadType = 'achievementIds';
@@ -125,13 +131,49 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
         if (newIds.contains(itemId)) {
           newIds.remove(itemId);
           action = 'remove';
+          targetVisibility = false;
         } else {
           newIds.add(itemId);
           action = 'add';
+          targetVisibility = true;
         }
       } else if (type == 'project') {
         payloadType = 'projectIds';
         newIds = List.from(portfolio.projectIds);
+        if (newIds.contains(itemId)) {
+          newIds.remove(itemId);
+          action = 'remove';
+          targetVisibility = false;
+        } else {
+          newIds.add(itemId);
+          action = 'add';
+          targetVisibility = true;
+        }
+      } else if (type == 'certification') {
+        payloadType = 'certificationIds';
+        newIds = List.from(portfolio.certificationIds);
+        if (newIds.contains(itemId)) {
+          newIds.remove(itemId);
+          action = 'remove';
+          targetVisibility = false;
+        } else {
+          newIds.add(itemId);
+          action = 'add';
+          targetVisibility = true;
+        }
+      } else if (type == 'hiddenSocials') {
+        payloadType = 'hiddenSocials';
+        newIds = List.from(portfolio.hiddenSocials);
+        if (newIds.contains(itemId)) {
+          newIds.remove(itemId);
+          action = 'remove'; // remove from blacklist = show
+        } else {
+          newIds.add(itemId);
+          action = 'add'; // add to blacklist = hide
+        }
+      } else if (type == 'activeCustomLinkIds') {
+        payloadType = 'activeCustomLinkIds';
+        newIds = List.from(portfolio.activeCustomLinkIds);
         if (newIds.contains(itemId)) {
           newIds.remove(itemId);
           action = 'remove';
@@ -149,6 +191,9 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
         educationIds: type == 'education' ? newIds : null,
         projectIds: type == 'project' ? newIds : null,
         achievementIds: type == 'achievement' ? newIds : null,
+        certificationIds: type == 'certification' ? newIds : null,
+        hiddenSocials: type == 'hiddenSocials' ? newIds : null,
+        activeCustomLinkIds: type == 'activeCustomLinkIds' ? newIds : null,
       );
 
       state = [
@@ -166,8 +211,22 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
       print(
           'Sending PATCH request to update portfolio: $portfolioId with data: $patchData');
       try {
+        // Update Portfolio Role
         await _api.updatePortfolioRole(portfolioId, patchData);
-        print('PATCH success');
+        print('Portfolio update success');
+
+        // FALLBACK/SYNC: Also update the global isVisible prop on the item itself
+        // This ensures the main user profile (non-role-based) also reflects the change.
+        if (type == 'experience') {
+          await _api.updateExperience(itemId, {'isVisible': targetVisibility});
+        } else if (type == 'education') {
+          await _api.updateEducation(itemId, {'isVisible': targetVisibility});
+        } else if (type == 'project') {
+          await _api.updateProject(itemId, {'isVisible': targetVisibility});
+        } else if (type == 'achievement') {
+          await _api.updateAchievement(itemId, {'isVisible': targetVisibility});
+        }
+        print('Global item visibility update success');
       } catch (e) {
         print('PATCH failed: $e');
         await fetchPortfolios();

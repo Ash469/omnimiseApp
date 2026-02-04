@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import '../models/Achievement_model.dart';
+import '../models/achievement_model.dart';
 import '../models/user_model.dart';
 import '../models/education_model.dart';
 import '../models/experience_model.dart';
@@ -130,7 +130,7 @@ class ApiService {
       _achievementService.addAchievement(data);
 
   Future<AchievementModel> updateAchievement(
-      String id, Map<String, dynamic> data) =>
+          String id, Map<String, dynamic> data) =>
       _achievementService.updateAchievement(id, data);
 
   Future<void> deleteAchievement(String id) =>

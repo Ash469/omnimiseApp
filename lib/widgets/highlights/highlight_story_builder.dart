@@ -10,6 +10,7 @@ import '../../models/experience_model.dart';
 import '../../models/project_model.dart';
 import '../../models/connection_story_model.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import '../../models/achievement_model.dart';
 
 class HighlightStoryBuilder {
   final IconData categoryIcon;
@@ -30,6 +31,7 @@ class HighlightStoryBuilder {
     if (item is CertificationModel) return _buildCertStory(item);
     if (item is PublicationModel) return _buildPublicationStory(item);
     if (item is ConnectionStoryModel) return _buildConnectionStory(item);
+    if (item is AchievementModel) return _buildAchievementStory(item);
     return const SizedBox();
   }
 
@@ -714,6 +716,141 @@ class HighlightStoryBuilder {
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAchievementStory(AchievementModel ach) {
+    final date = ach.issueDate ??
+        (ach.issueYear != null
+            ? '${ach.issueMonth ?? ''} ${ach.issueYear}'
+            : '');
+    final hasMedia = ach.media.isNotEmpty;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 200,
+              height: 200,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.2),
+                  width: 1.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: hasMedia
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: CachedNetworkImage(
+                        imageUrl: ach.media.first,
+                        fit: BoxFit.cover,
+                        errorWidget: (_, __, ___) => Icon(
+                          categoryIcon,
+                          size: 90,
+                          color: AppColors.primary,
+                        ),
+                        placeholder: (_, __) =>
+                            Container(color: Colors.white10),
+                      ),
+                    )
+                  : Icon(
+                      categoryIcon,
+                      size: 90,
+                      color: AppColors.primary,
+                    ),
+            ),
+            const SizedBox(height: 32),
+            Text(
+              ach.title,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                fontSize: 28,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              ach.issuer,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+                color: Colors.white,
+              ),
+            ),
+            if (date.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                date,
+                style: GoogleFonts.inter(
+                  fontSize: 14,
+                  color: Colors.white60,
+                ),
+              ),
+            ],
+            if (ach.description != null && ach.description!.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text(
+                ach.description!,
+                textAlign: TextAlign.center,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.inter(
+                  fontSize: 16,
+                  color: Colors.white70,
+                ),
+              ),
+            ],
+            if (ach.url != null && ach.url!.isNotEmpty) ...[
+              const SizedBox(height: 32),
+              GestureDetector(
+                onTap: () async {
+                  final uri = Uri.parse(ach.url!);
+                  if (await canLaunchUrl(uri)) {
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  }
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.link, color: Colors.white, size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        'View Credential',
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

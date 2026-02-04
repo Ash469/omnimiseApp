@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../models/achievement_model.dart';
 import '../../models/education_model.dart';
 import '../../models/experience_model.dart';
 import '../../models/project_model.dart';
@@ -38,6 +39,10 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
           item.verificationStatus == 'approved';
       itemId = item.id;
     } else if (item is EducationModel) {
+      isVerified = item.verificationStatus == 'verified' ||
+          item.verificationStatus == 'approved';
+      itemId = item.id;
+    } else if (item is AchievementModel) {
       isVerified = item.verificationStatus == 'verified' ||
           item.verificationStatus == 'approved';
       itemId = item.id;
@@ -459,6 +464,8 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
       imageUrl = item.media.isNotEmpty ? item.media[0] : item.logo;
     } else if (item is EducationModel) {
       imageUrl = item.media.isNotEmpty ? item.media[0] : item.logo;
+    } else if (item is AchievementModel) {
+      imageUrl = item.media.isNotEmpty ? item.media[0] : null;
     } else if (item is PostModel) {
       imageUrl = item.imageUrl;
     }
@@ -491,6 +498,7 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
       return title;
     }
     if (item is PostModel) return "Post";
+    if (item is AchievementModel) return item.title;
     return '';
   }
 
@@ -525,12 +533,19 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
     if (item is PostModel) {
       return "${item.createdAt.day}/${item.createdAt.month}/${item.createdAt.year}";
     }
+    if (item is AchievementModel) {
+      if (item.issueDate != null && item.issueDate!.isNotEmpty) {
+        return item.issueDate!;
+      }
+      return formatDate(item.issueMonth, item.issueYear);
+    }
     return '';
   }
 
   String _getItemDescription(dynamic item) {
     if (item is ProjectModel) return item.description ?? '';
     if (item is ExperienceModel) return item.description ?? '';
+    if (item is AchievementModel) return item.description ?? '';
     if (item is PostModel) return '';
     return '';
   }
@@ -553,6 +568,7 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
 
   String? _getItemUrl(dynamic item) {
     if (item is ProjectModel) return item.url;
+    if (item is AchievementModel) return item.url;
     return null;
   }
 
@@ -566,6 +582,10 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
           item.verificationStatus == 'approved';
     }
     if (item is EducationModel) {
+      return item.verificationStatus == 'verified' ||
+          item.verificationStatus == 'approved';
+    }
+    if (item is AchievementModel) {
       return item.verificationStatus == 'verified' ||
           item.verificationStatus == 'approved';
     }
@@ -592,6 +612,7 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
   String _getItemSubtitle(dynamic item) {
     if (item is ExperienceModel) return item.company;
     if (item is EducationModel) return item.school;
+    if (item is AchievementModel) return item.issuer;
     return '';
   }
 

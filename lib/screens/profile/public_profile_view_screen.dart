@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:omnimise/screens/portfolio/my_portfolio_screen.dart';
 import 'package:omnimise/screens/profile/profile_screen.dart';
-import '../../models/Achievement_model.dart';
+import '../../models/achievement_model.dart';
 import '../../models/user_model.dart';
 import '../../models/experience_model.dart';
 import '../../models/education_model.dart';
@@ -139,10 +139,12 @@ class _PublicProfileViewScreenState
           if (!isSocialViewSelected) ViewToggle(),
           if (!isSocialViewSelected) const SizedBox(height: 10),
           if (!isSocialViewSelected)
-            _buildCategoryIcons(educations, experiences, projects, achievements),
+            _buildCategoryIcons(
+                educations, experiences, projects, achievements),
           if (isSocialViewSelected) const SizedBox(height: 5),
           if (isSocialViewSelected)
-            _buildCategoryIcons(educations, experiences, projects, achievements),
+            _buildCategoryIcons(
+                educations, experiences, projects, achievements),
           Divider(color: Color(0x71ACA8A8)),
           const SizedBox(height: 5),
           _buildTabBar(),
@@ -283,13 +285,11 @@ class _PublicProfileViewScreenState
     );
   }
 
-
   Widget _buildCategoryIcons(
       List<EducationModel> educations,
       List<ExperienceModel> experiences,
       List<ProjectModel> projects,
-  List<AchievementModel> achievements)
-  {
+      List<AchievementModel> achievements) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: SingleChildScrollView(
@@ -299,38 +299,33 @@ class _PublicProfileViewScreenState
             _buildCategoryIcon(
                 Icons.school,
                 'Education',
-                () => _showHighlights(
-                    context, 'Education', educations,
+                () => _showHighlights(context, 'Education', educations,
                     experiences, projects, achievements)),
             _buildCategoryIcon(
                 Icons.work_outline,
                 'Experience',
-                () => _showHighlights(
-                    context, 'Experience', educations,
+                () => _showHighlights(context, 'Experience', educations,
                     experiences, projects, achievements)),
             _buildCategoryIcon(
                 Icons.emoji_events,
                 'Achievements',
-                    () => _showHighlights(context, 'Achievements', educations,
+                () => _showHighlights(context, 'Achievements', educations,
                     experiences, projects, achievements)),
             _buildCategoryIcon(
                 Icons.person_pin_outlined,
                 'Projects',
-                () => _showHighlights(
-                    context, 'Projects', educations,
+                () => _showHighlights(context, 'Projects', educations,
                     experiences, projects, achievements)),
             _buildCategoryIcon(
                 Icons.star_border,
                 'Skills',
-                () => _showHighlights(
-                    context, 'Skills', educations,
+                () => _showHighlights(context, 'Skills', educations,
                     experiences, projects, achievements)),
             _buildCategoryIcon(
                 Icons.workspace_premium_outlined,
                 'Certs',
-                () => _showHighlights(
-                    context, 'Certs', educations,
-                    experiences, projects, achievements)),
+                () => _showHighlights(context, 'Certs', educations, experiences,
+                    projects, achievements)),
             _buildCategoryIcon(
                 Icons.public,
                 'Pub',
@@ -416,8 +411,6 @@ class _PublicProfileViewScreenState
     );
   }
 
-
-
   Widget _buildTabContent(
       List<EducationModel> educations,
       List<ExperienceModel> experiences,
@@ -456,7 +449,9 @@ class _PublicProfileViewScreenState
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
-        children: achievements.map((achievement) => _buildAchievementCard(achievement)).toList(),
+        children: achievements
+            .map((achievement) => _buildAchievementCard(achievement))
+            .toList(),
       ),
     );
   }
@@ -484,20 +479,20 @@ class _PublicProfileViewScreenState
               borderRadius: BorderRadius.circular(8),
               child: achievement.media.isNotEmpty
                   ? CachedNetworkImage(
-                imageUrl: achievement.media[0],
-                fit: BoxFit.cover,
-                errorWidget: (_, __, ___) => const Icon(
-                  Icons.emoji_events,
-                  color: AppColors.primary,
-                  size: 24,
-                ),
-                placeholder: (_, __) => Container(color: Colors.white10),
-              )
+                      imageUrl: achievement.media[0],
+                      fit: BoxFit.cover,
+                      errorWidget: (_, __, ___) => const Icon(
+                        Icons.emoji_events,
+                        color: AppColors.primary,
+                        size: 24,
+                      ),
+                      placeholder: (_, __) => Container(color: Colors.white10),
+                    )
                   : const Icon(
-                Icons.emoji_events,
-                color: AppColors.primary,
-                size: 24,
-              ),
+                      Icons.emoji_events,
+                      color: AppColors.primary,
+                      size: 24,
+                    ),
             ),
           ),
           const SizedBox(width: 12),

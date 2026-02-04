@@ -2,6 +2,7 @@ import 'user_model.dart';
 import 'experience_model.dart';
 import 'project_model.dart';
 import 'education_model.dart';
+import 'achievement_model.dart';
 
 class PublicProfileData {
   final UserModel user;
@@ -51,6 +52,7 @@ class PortfolioDetailedData {
   final List<ExperienceModel> experience;
   final List<EducationModel> education;
   final List<ProjectModel> projects;
+  final List<AchievementModel> achievements;
   final Map<String, dynamic> stats;
 
   PortfolioDetailedData({
@@ -59,6 +61,7 @@ class PortfolioDetailedData {
     required this.experience,
     required this.education,
     required this.projects,
+    required this.achievements,
     required this.stats,
   });
 
@@ -74,6 +77,9 @@ class PortfolioDetailedData {
           .toList(),
       projects: (json['projects'] as List? ?? [])
           .map((e) => ProjectModel.fromJson(e))
+          .toList(),
+      achievements: (json['achievements'] as List? ?? [])
+          .map((e) => AchievementModel.fromJson(e))
           .toList(),
       stats: json['stats'] ?? {},
     );

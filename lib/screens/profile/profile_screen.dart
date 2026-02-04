@@ -40,6 +40,7 @@ class ProfileScreen extends ConsumerStatefulWidget {
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   int selectedIndex = 0;
+  bool _isFirstLoad = true;
   bool get isDarkMode => ref.watch(themeProvider);
   bool _showAllExperience = false;
   bool _showAllEducation = false;
@@ -66,6 +67,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       );
     }
     final portfolios = ref.watch(portfolioListProvider);
+
+    // Automatically select the default role on first load
+    if (_isFirstLoad && portfolios.isNotEmpty) {
+      final defaultIdx =
+          portfolios.indexWhere((p) => p.id == user.defaultRoleId);
+      if (defaultIdx != -1) {
+        selectedIndex = defaultIdx;
+      }
+      _isFirstLoad = false;
+    }
     final experiences = ref.watch(experienceListProvider);
     final achievement = ref.watch(achievementListProvider);
     final projects = ref.watch(projectListProvider);
@@ -74,7 +85,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final displayExperiences =
         _showAllExperience ? experiences : experiences.take(2).toList();
     final displayAchievement =
-    _showAllAchievement ? achievement : achievement.take(2).toList();
+        _showAllAchievement ? achievement : achievement.take(2).toList();
     final displayEducation =
         _showAllEducation ? education : education.take(2).toList();
 
@@ -94,6 +105,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         return selectedPortfolio.achievementIds.contains(id);
       } else if (type == 'education') {
         return selectedPortfolio.educationIds.contains(id);
+      } else if (type == 'hiddenSocials') {
+        // For socials, it's a blacklist: if it's NOT in hiddenSocials, it's visible (active)
+        return !selectedPortfolio.hiddenSocials.contains(id);
+      } else if (type == 'activeCustomLinkIds') {
+        return selectedPortfolio.activeCustomLinkIds.contains(id);
       }
       return false;
     }
@@ -355,19 +371,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               ...displayAchievement.map((achievement) => Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: AchievementCard(
-                  achievement: achievement,
-                  isInPortfolio: isItemInPortfolio(achievement.id, 'achievement'),
-                  onVisibilityToggle: () => toggleItem(achievement.id, 'achievement'),
-                  onTap: () => _showItemDetails(achievement),
-                ),
-              )),
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: AchievementCard(
+                      achievement: achievement,
+                      isInPortfolio:
+                          isItemInPortfolio(achievement.id, 'achievement'),
+                      onVisibilityToggle: () =>
+                          toggleItem(achievement.id, 'achievement'),
+                      onTap: () => _showItemDetails(achievement),
+                    ),
+                  )),
               if (achievement.length > 2)
                 _buildViewMoreButton(
-                  label: _showAllAchievement ? "View Less" : "View All Achievements",
-                  onTap: () =>
-                      setState(() => _showAllAchievement = !_showAllAchievement),
+                  label: _showAllAchievement
+                      ? "View Less"
+                      : "View All Achievements",
+                  onTap: () => setState(
+                      () => _showAllAchievement = !_showAllAchievement),
                   isExpanded: _showAllAchievement,
                   color: Colors.white70,
                 ),
@@ -424,17 +444,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     fullUrl, // Pass full URL as displayId
                                 customUrl:
                                     null, // Don't use customUrl for regular integrations
+                                isInPortfolio: isItemInPortfolio(
+                                    providerId, 'hiddenSocials'),
+                                onVisibilityToggle: isConnected
+                                    ? () =>
+                                        toggleItem(providerId, 'hiddenSocials')
+                                    : null,
                               );
                             }),
 
                             // Display custom links from user.customLinks
                             if (currentUser?.customLinks != null)
-                              ...currentUser!.customLinks!.map((customLink) {
+                              ...currentUser!.customLinks!
+                                  .asMap()
+                                  .entries
+                                  .map((entry) {
+                                final customLink = entry.value;
+                                // Assuming we use name or index as ID if real ID is missing
+                                final linkId = customLink.name;
+
                                 return IntegrationIcon(
                                   name: customLink.name,
                                   isLive: true,
                                   displayId: null,
                                   customUrl: customLink.url,
+                                  isInPortfolio: isItemInPortfolio(
+                                      linkId, 'activeCustomLinkIds'),
+                                  onVisibilityToggle: () =>
+                                      toggleItem(linkId, 'activeCustomLinkIds'),
                                 );
                               }),
 

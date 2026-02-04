@@ -1,12 +1,12 @@
-
-import '../models/Achievement_model.dart';
+import '../models/achievement_model.dart';
 import '../services/api_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'auth_provider.dart';
 import 'portfolio_provider.dart';
 
 final achievementListProvider =
-StateNotifierProvider<AchievementListNotifier, List<AchievementModel>>((ref) {
+    StateNotifierProvider<AchievementListNotifier, List<AchievementModel>>(
+        (ref) {
   final user = ref.watch(authProvider);
   final notifier = AchievementListNotifier(ref);
   if (user != null) {

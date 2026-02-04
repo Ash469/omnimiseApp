@@ -17,7 +17,6 @@ import '../../models/user_model.dart';
 import '../../models/experience_model.dart';
 import '../../models/education_model.dart';
 import '../../models/project_model.dart';
-import '../../models/post_model.dart';
 import '../../providers/user_provider.dart';
 import '../../providers/portfolio_provider.dart';
 import '../../models/connection_story_model.dart';
@@ -26,6 +25,8 @@ import '../../providers/experience_provider.dart';
 import '../../providers/project_provider.dart';
 import '../../providers/education_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/achievement_provider.dart';
+import '../../models/achievement_model.dart';
 import '../../widgets/highlights/highlights_screen.dart';
 import '../../widgets/forms/add_education_screen.dart';
 import '../../widgets/forms/add_experience_screen.dart';
@@ -56,7 +57,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: 6, vsync: this);
     _activeRoleSlug = widget.roleSlug;
   }
 
@@ -92,6 +93,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
     final allExperiences = ref.watch(experienceListProvider);
     final allProjects = ref.watch(projectListProvider);
     final allEducation = ref.watch(educationListProvider);
+    final allAchievements = ref.watch(achievementListProvider);
     if (portfolios.isEmpty) {
       return Scaffold(
         backgroundColor: kMidnight,
@@ -136,6 +138,9 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
         .toList();
     final filteredEducation = allEducation
         .where((edu) => activePortfolio.educationIds.contains(edu.id))
+        .toList();
+    final filteredAchievements = allAchievements
+        .where((ach) => activePortfolio.achievementIds.contains(ach.id))
         .toList();
 
     return RefreshIndicator(
@@ -183,6 +188,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                           filteredEducation,
                           filteredExperience,
                           filteredProjects,
+                          filteredAchievements,
                           kMidnight,
                           kLime),
                     ),
@@ -200,6 +206,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                       filteredEducation,
                       filteredExperience,
                       filteredProjects,
+                      filteredAchievements,
                       kMidnight,
                       kLime,
                       AppColors.accent,
@@ -211,6 +218,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                         experiences: filteredExperience,
                         projects: filteredProjects,
                         educations: filteredEducation,
+                        achievements: filteredAchievements,
                         isDarkMode:
                             true, // Force dark mode for theme consistency
                         roleTitle: activePortfolio.title,
@@ -476,6 +484,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
     List<EducationModel> educations,
     List<ExperienceModel> experiences,
     List<ProjectModel> projects,
+    List<AchievementModel> achievements,
     Color kMidnight,
     Color kLime,
   ) {
@@ -501,6 +510,13 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                 kLime,
                 () => _showHighlights(
                     context, 'Experience', experiences, Icons.work_rounded)),
+            _buildCategoryIcon(
+                Icons.emoji_events_outlined,
+                'Achievements',
+                kMidnight,
+                kLime,
+                () => _showHighlights(context, 'Achievements', achievements,
+                    Icons.emoji_events_rounded)),
             _buildCategoryIcon(
                 Icons.rocket_launch_outlined,
                 'Projects',
@@ -641,6 +657,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                 Tab(text: 'EXPERIENCE'),
                 Tab(text: 'PROJECTS'),
                 Tab(text: 'EDUCATION'),
+                Tab(text: 'ACHIEVEMENTS'),
                 Tab(text: 'INTEGRATION'),
               ],
             ),
@@ -659,6 +676,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
     List<EducationModel> educations,
     List<ExperienceModel> experiences,
     List<ProjectModel> projects,
+    List<AchievementModel> achievements,
     Color kMidnight,
     Color kLime,
     Color kPurple,
@@ -675,6 +693,8 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
         _buildProjectsTab(projects),
         // EDUCATION
         _buildEducationTab(educations),
+        // ACHIEVEMENTS
+        _buildAchievementsTab(achievements),
         // CONNECTIONS
         _buildConnectionsTab(kLime),
       ],
@@ -811,6 +831,36 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                 start: edu.startYear,
                 end: edu.endYear ?? "N/A",
                 onTap: () => _showDetailPopup(context, edu, 'Education'),
+              );
+            },
+          );
+  }
+
+  Widget _buildAchievementsTab(List<AchievementModel> achievements) {
+    return achievements.isEmpty
+        ? _buildEmptyTab('No achievements added.')
+        : GridView.builder(
+            padding: const EdgeInsets.all(16),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: 0.75,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+            ),
+            itemCount: achievements.length,
+            itemBuilder: (context, index) {
+              final ach = achievements[index];
+              return _buildGridCard(
+                context: context,
+                id: ach.id,
+                title: ach.title,
+                subtitle: ach.issuer,
+                image: ach.media.isNotEmpty ? ach.media[0] : null,
+                fallbackIcon: Icons.emoji_events_outlined,
+                verificationStatus: ach.verificationStatus,
+                start: ach.issueYear ?? "",
+                end: "",
+                onTap: () => _showDetailPopup(context, ach, 'Achievement'),
               );
             },
           );

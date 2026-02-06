@@ -18,6 +18,8 @@ class EditProfileDialog extends ConsumerStatefulWidget {
 class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
   late TextEditingController nameCtrl;
   late TextEditingController usernameCtrl;
+  late TextEditingController phoneCtrl;
+
 
   bool loading = false;
 
@@ -26,23 +28,37 @@ class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
     super.initState();
     nameCtrl = TextEditingController(text: widget.user.name);
     usernameCtrl = TextEditingController(text: widget.user.username);
+    phoneCtrl = TextEditingController(text: widget.user.phoneNumber ?? "");
   }
 
   Future<void> _save() async {
     setState(() => loading = true);
     try {
+      final phoneNumber = phoneCtrl.text.trim();
+
       await UserService().updateMe({
         'name': nameCtrl.text.trim(),
         'username': usernameCtrl.text.trim(),
+        'mobile': phoneNumber.isEmpty ? null : phoneNumber,
       });
 
       await ref.read(authProvider.notifier).refreshUser();
-      Navigator.pop(context);
+
+      if (mounted) {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Profile updated successfully!')),
+        );
+      }
     } catch (e) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.toString())));
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
+      }
     } finally {
-      setState(() => loading = false);
+      if (mounted) {
+        setState(() => loading = false);
+      }
     }
   }
 
@@ -121,6 +137,35 @@ class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
               ),
               const SizedBox(height: 12),
 
+// Phone Number
+              TextField(
+                controller: phoneCtrl,
+                keyboardType: TextInputType.phone,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly, // ✅ only numbers
+                  LengthLimitingTextInputFormatter(10),   // ✅ max 10 digits (optional)
+                ],
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Phone Number',
+                  labelStyle: TextStyle(
+                    color: AppColors.textTertiary,
+                    fontSize: 16,
+                  ),
+                  enabledBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(color: Colors.white54),
+                  ),
+                  focusedBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(color: Colors.white),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+
               // Email (read-only)
               TextField(
                 enabled: false,
@@ -144,7 +189,6 @@ class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
                   ),
                 ),
               ),
-
 
               const SizedBox(height: 20),
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../../models/Achievement_model.dart';
+import '../../models/achievement_model.dart';
 import '../../services/api_service.dart';
 import '../../widgets/common/proof_dialog.dart';
 import '../forms/edit_achievement_screen.dart';

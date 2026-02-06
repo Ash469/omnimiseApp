@@ -2,12 +2,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/user_model.dart';
-import '../../../providers/achievement_provider.dart';
 import '../../../services/api_service.dart';
 import '../../../services/upload_service.dart';
 import '../../../utils/colors.dart';
 import '../../../utils/validators.dart';
-import '../../models/Achievement_model.dart';
+import '../../models/achievement_model.dart';
+import '../../providers/achievement_provider.dart';
 import '../documents_upload.dart';
 import 'form_components.dart';
 

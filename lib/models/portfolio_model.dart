@@ -8,6 +8,9 @@ class PortfolioModel {
   final List<String> experienceIds;
   final List<String> projectIds;
   final List<String> achievementIds;
+  final List<String> certificationIds;
+  final List<String> hiddenSocials;
+  final List<String> activeCustomLinkIds;
   final DateTime createdAt;
 
   PortfolioModel({
@@ -19,7 +22,10 @@ class PortfolioModel {
     this.educationIds = const [],
     this.experienceIds = const [],
     this.projectIds = const [],
-    this.achievementIds = const[],
+    this.achievementIds = const [],
+    this.certificationIds = const [],
+    this.hiddenSocials = const [],
+    this.activeCustomLinkIds = const [],
     required this.createdAt,
   });
 
@@ -36,6 +42,15 @@ class PortfolioModel {
     final achievementIds = json['achievementIds'] != null
         ? List<String>.from(json['achievementIds'])
         : <String>[];
+    final certificationIds = json['certificationIds'] != null
+        ? List<String>.from(json['certificationIds'])
+        : <String>[];
+    final hiddenSocials = json['hiddenSocials'] != null
+        ? List<String>.from(json['hiddenSocials'])
+        : <String>[];
+    final activeCustomLinkIds = json['activeCustomLinkIds'] != null
+        ? List<String>.from(json['activeCustomLinkIds'])
+        : <String>[];
 
     return PortfolioModel(
       id: json['_id'] ?? '',
@@ -46,7 +61,10 @@ class PortfolioModel {
       educationIds: educationIds,
       experienceIds: experienceIds,
       projectIds: projectIds,
-        achievementIds:achievementIds,
+      achievementIds: achievementIds,
+      certificationIds: certificationIds,
+      hiddenSocials: hiddenSocials,
+      activeCustomLinkIds: activeCustomLinkIds,
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'])
           : DateTime.now(),
@@ -64,6 +82,9 @@ class PortfolioModel {
       'experienceIds': experienceIds,
       'projectIds': projectIds,
       'achievementIds': achievementIds,
+      'certificationIds': certificationIds,
+      'hiddenSocials': hiddenSocials,
+      'activeCustomLinkIds': activeCustomLinkIds,
       'createdAt': createdAt.toIso8601String(),
     };
   }
@@ -77,7 +98,10 @@ class PortfolioModel {
     List<String>? educationIds,
     List<String>? experienceIds,
     List<String>? projectIds,
-  List<String>? achievementIds,
+    List<String>? achievementIds,
+    List<String>? certificationIds,
+    List<String>? hiddenSocials,
+    List<String>? activeCustomLinkIds,
     DateTime? createdAt,
   }) {
     return PortfolioModel(
@@ -90,6 +114,9 @@ class PortfolioModel {
       experienceIds: experienceIds ?? this.experienceIds,
       projectIds: projectIds ?? this.projectIds,
       achievementIds: achievementIds ?? this.achievementIds,
+      certificationIds: certificationIds ?? this.certificationIds,
+      hiddenSocials: hiddenSocials ?? this.hiddenSocials,
+      activeCustomLinkIds: activeCustomLinkIds ?? this.activeCustomLinkIds,
       createdAt: createdAt ?? this.createdAt,
     );
   }

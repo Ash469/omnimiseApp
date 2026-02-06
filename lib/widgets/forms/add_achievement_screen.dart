@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import '../../models/Achievement_model.dart';
+import '../../models/achievement_model.dart';
 import '../../providers/achievement_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../models/user_model.dart';

@@ -13,6 +13,8 @@ class IntegrationIcon extends ConsumerWidget {
   final bool isLive;
   final String? displayId;
   final String? customUrl;
+  final bool? isInPortfolio;
+  final VoidCallback? onVisibilityToggle;
 
   const IntegrationIcon({
     super.key,
@@ -20,6 +22,8 @@ class IntegrationIcon extends ConsumerWidget {
     required this.isLive,
     this.displayId,
     this.customUrl,
+    this.isInPortfolio,
+    this.onVisibilityToggle,
   });
 
   Future<void> _launchUrl(String platform, String? handle) async {
@@ -213,18 +217,55 @@ class IntegrationIcon extends ConsumerWidget {
                   ),
                   boxShadow: isLive
                       ? [
-                          BoxShadow(
-                            color: activeColor.withOpacity(0.2),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          )
-                        ]
+                    BoxShadow(
+                      color: activeColor.withOpacity(0.2),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    )
+                  ]
                       : [],
                 ),
-                child: Icon(
-                  _getIcon(),
-                  size: 28,
-                  color: isLive ? activeColor : Colors.white24,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      _getIcon(),
+                      size: 28,
+                      color: isLive
+                          ? (isInPortfolio ?? true)
+                          ? activeColor
+                          : activeColor.withOpacity(0.2)
+                          : Colors.white24,
+                    ),
+                    if (isLive && onVisibilityToggle != null)
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: onVisibilityToggle,
+                          customBorder: const CircleBorder(),
+                          child: Container(
+                            width: 50,
+                            height: 50,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: (isInPortfolio ?? true)
+                                  ? Colors.transparent
+                                  : Colors.black.withOpacity(0.4),
+                            ),
+                            child: Icon(
+                              (isInPortfolio ?? true)
+                                  ? Icons.visibility_rounded
+                                  : Icons.visibility_off_rounded,
+                              size: 20,
+                              color: (isInPortfolio ?? true)
+                                  ? Colors.white.withOpacity(0.1) // Subtle hint
+                                  : const Color(0xFFDFFF00),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               const SizedBox(height: 8),
@@ -284,7 +325,7 @@ class IntegrationIcon extends ConsumerWidget {
           TextButton(
             onPressed: () => Navigator.pop(context, false),
             child:
-                Text('Cancel', style: GoogleFonts.inter(color: Colors.white38)),
+            Text('Cancel', style: GoogleFonts.inter(color: Colors.white38)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),

@@ -139,7 +139,7 @@ class Validators {
     }
 
     String url = value.trim();
-    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+    if (!url.startsWith('http://') && !url.startsWith('Http://') && !url.startsWith('Https://') &&!url.startsWith('https://')) {
       url = 'https://$url';
     }
 

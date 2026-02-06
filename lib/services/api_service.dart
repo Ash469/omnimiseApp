@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
-import '../models/Achievement_model.dart';
+import '../models/achievement_model.dart';
+import '../models/certification_model.dart';
 import '../models/user_model.dart';
 import '../models/education_model.dart';
 import '../models/experience_model.dart';
@@ -9,6 +10,7 @@ import '../models/verification_request_model.dart';
 import 'achievement_service.dart';
 import 'api_client.dart';
 import 'auth_service.dart';
+import 'certification_service.dart';
 import 'user_service.dart';
 import 'experience_service.dart';
 import 'education_service.dart';
@@ -31,6 +33,7 @@ class ApiService {
   final UserService _userService = UserService();
   final ExperienceService _experienceService = ExperienceService();
   final AchievementService _achievementService = AchievementService();
+  final CertificationService _certificationService = CertificationService();
   final EducationService _educationService = EducationService();
   final ProjectService _projectService = ProjectService();
   final PortfolioService _portfolioService = PortfolioService();
@@ -135,6 +138,20 @@ class ApiService {
 
   Future<void> deleteAchievement(String id) =>
       _achievementService.deleteAchievement(id);
+
+  // --- Certification Endpoints ---
+  Future<List<CertificationModel>> getCertification() =>
+      _certificationService.getCertifications();
+
+  Future<CertificationModel> addCertification(Map<String, dynamic> data) =>
+      _certificationService.addCertification(data);
+
+  Future<CertificationModel> updateCertification(
+      String id, Map<String, dynamic> data) =>
+      _certificationService.updateCertification(id, data);
+
+  Future<void> deleteCertification(String id) =>
+      _certificationService.deleteCertification(id);
 
   // --- Project Endpoints ---
   Future<List<ProjectModel>> getProjects() => _projectService.getProjects();

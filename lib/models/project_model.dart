@@ -3,7 +3,8 @@ class ProjectModel {
   final String userId;
   final String title;
   final String? description;
-  final String? url;
+  final String? url; // Legacy - keep for backward compatibility
+  final List<String> urls; // New: multiple URLs
   final List<String> skills;
   final bool currentlyWorking;
   final String? startMonth;
@@ -17,6 +18,8 @@ class ProjectModel {
   final String verificationStatus;
   final bool isVisible;
   final String? image;
+  final String projectType; // New field
+  final String? customProjectType; // New field for "Other" option
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -26,6 +29,7 @@ class ProjectModel {
     required this.title,
     this.description,
     this.url,
+    this.urls = const [],
     this.skills = const [],
     this.currentlyWorking = false,
     this.startMonth,
@@ -39,6 +43,8 @@ class ProjectModel {
     this.verificationStatus = 'unverified',
     this.isVisible = true,
     this.image,
+    this.projectType = 'Personal',
+    this.customProjectType,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -50,6 +56,7 @@ class ProjectModel {
       title: json['title'] ?? '',
       description: json['description'],
       url: json['url'],
+      urls: json['urls'] != null ? List<String>.from(json['urls']) : [],
       skills: json['skills'] != null ? List<String>.from(json['skills']) : [],
       currentlyWorking: json['currentlyWorking'] ?? false,
       startMonth: json['startMonth'],
@@ -65,6 +72,8 @@ class ProjectModel {
       verificationStatus: json['verificationStatus'] ?? 'unverified',
       isVisible: json['isVisible'] ?? true,
       image: json['image'],
+      projectType: json['projectType'] ?? 'Personal',
+      customProjectType: json['customProjectType'],
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'])
           : DateTime.now(),
@@ -81,6 +90,7 @@ class ProjectModel {
       'title': title,
       'description': description,
       'url': url,
+      'urls': urls,
       'skills': skills,
       'currentlyWorking': currentlyWorking,
       'startMonth': startMonth,
@@ -94,6 +104,8 @@ class ProjectModel {
       'verificationStatus': verificationStatus,
       'isVisible': isVisible,
       'image': image,
+      'projectType': projectType,
+      'customProjectType': customProjectType,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
@@ -105,6 +117,7 @@ class ProjectModel {
     String? title,
     String? description,
     String? url,
+    List<String>? urls,
     List<String>? skills,
     bool? currentlyWorking,
     String? startMonth,
@@ -118,6 +131,8 @@ class ProjectModel {
     String? verificationStatus,
     bool? isVisible,
     String? image,
+    String? projectType,
+    String? customProjectType,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -127,6 +142,7 @@ class ProjectModel {
       title: title ?? this.title,
       description: description ?? this.description,
       url: url ?? this.url,
+      urls: urls ?? this.urls,
       skills: skills ?? this.skills,
       currentlyWorking: currentlyWorking ?? this.currentlyWorking,
       startMonth: startMonth ?? this.startMonth,
@@ -140,6 +156,8 @@ class ProjectModel {
       verificationStatus: verificationStatus ?? this.verificationStatus,
       isVisible: isVisible ?? this.isVisible,
       image: image ?? this.image,
+      projectType: projectType ?? this.projectType,
+      customProjectType: customProjectType ?? this.customProjectType,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

@@ -15,6 +15,36 @@ class UserService {
     }
   }
 
+  Future<void> updateProfile({
+    String? location,
+    List<String>? languages,
+  }) async {
+    try {
+      final Map<String, dynamic> updateData = {};
+
+      if (location != null) {
+        updateData['location'] = location;
+      }
+
+      if (languages != null) {
+        updateData['languages'] = languages;
+      }
+
+      // ✅ FIXED: Use _dio directly (already initialized)
+      final response = await _dio.patch(
+        'users/me',  // ✅ Correct endpoint (no /api/v1)
+        data: updateData,
+      );
+
+      if (response.statusCode == 200) {
+        print('✅ Profile updated successfully');
+      }
+    } catch (e) {
+      print('Error updating profile: $e');
+      rethrow;
+    }
+  }
+
   Future<UserModel?> getUserById(String idOrUsername) async {
     try {
       final response = await _dio.get('users/$idOrUsername');

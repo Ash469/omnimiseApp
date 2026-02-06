@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:image_cropper/image_cropper.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../models/user_model.dart';
 import '../../services/api_service.dart';
 import '../cards_widget.dart';
@@ -128,88 +129,187 @@ class ProfileHeader extends ConsumerWidget {
 
           const SizedBox(width: 16),
           Expanded(
-            child: GestureDetector(
-              onTap: () => _openEditProfile(context, ref),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          user.username,
-                          style: GoogleFonts.inter(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Name and Edit Icon Row
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        user.name,
+                        style: GoogleFonts.inter(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: () => _openEditProfile(context, ref),
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+
+                        child: const Icon(
+                          Icons.edit,
+                          size: 16,
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 25),
+
+                    // Resume Button
+                    if (user.showResume == true)
+                      GestureDetector(
+                        onTap: () async {
+                          final url = Uri.parse("https://omnimise.com/resume/${user.username}");
+
+                          if (await canLaunchUrl(url)) {
+                            await launchUrl(url, mode: LaunchMode.externalApplication);
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text("Could not open resume link")),
+                            );
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.white24),
+                            color: Colors.white.withOpacity(0.04),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: const [
+                              Icon(Icons.description_outlined, size: 12, color: Colors.white),
+                              SizedBox(width: 6),
+                              Text(
+                                "Resume",
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    user.name,
-                    style: GoogleFonts.inter(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white70,
+                  ],
+                ),
+
+
+                const SizedBox(height: 8),
+
+                // Username
+                Row(
+                  children: [
+                    const Icon(Icons.alternate_email, size: 12, color: Colors.white54),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        user.username,
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white70,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    user.email,
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white54,
+                  ],
+                ),
+
+                const SizedBox(height: 4),
+
+                // Location
+                Row(
+                  children: [
+                    const Icon(Icons.location_on, size: 12, color: Colors.white54),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        user.location ?? "No location",
+                        style: GoogleFonts.inter(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white54,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
+                  ],
+                ),
+
+                const SizedBox(height: 4),
+
+                // Phone Number
+                Row(
+                  children: [
+                    const Icon(Icons.phone, size: 12, color: Colors.white54),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        user.phoneNumber ?? "No phone",
+                        style: GoogleFonts.inter(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white54,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-
-          // User Info
           // Expanded(
-          //   child: Column(
-          //     crossAxisAlignment: CrossAxisAlignment.start,
-          //     children: [
-          //       Row(
-          //         children: [
-          //           Flexible(
-          //             child: Text(
-          //               user.username,
-          //               style: GoogleFonts.inter(
-          //                 fontSize: 20,
-          //                 fontWeight: FontWeight.w800,
-          //                 color: Colors.white,
+          //   child: GestureDetector(
+          //     onTap: () => _openEditProfile(context, ref),
+          //     child: Column(
+          //       crossAxisAlignment: CrossAxisAlignment.start,
+          //       children: [
+          //         Row(
+          //           children: [
+          //             Flexible(
+          //               child: Text(
+          //                 user.username,
+          //                 style: GoogleFonts.inter(
+          //                   fontSize: 20,
+          //                   fontWeight: FontWeight.w800,
+          //                   color: Colors.white,
+          //                 ),
           //               ),
           //             ),
+          //           ],
+          //         ),
+          //         const SizedBox(height: 4),
+          //         Text(
+          //           user.name,
+          //           style: GoogleFonts.inter(
+          //             fontSize: 14,
+          //             fontWeight: FontWeight.w600,
+          //             color: Colors.white70,
           //           ),
-          //         ],
-          //       ),
-          //       const SizedBox(height: 4),
-          //       Text(
-          //         user.name,
-          //         style: GoogleFonts.inter(
-          //           fontSize: 14,
-          //           fontWeight: FontWeight.w600,
-          //           color: Colors.white70,
           //         ),
-          //       ),
-          //       const SizedBox(height: 2),
-          //       Text(
-          //         user.email,
-          //         style: GoogleFonts.inter(
-          //           fontSize: 12,
-          //           fontWeight: FontWeight.w500,
-          //           color: Colors.white54,
+          //         const SizedBox(height: 2),
+          //         Text(
+          //           user.email,
+          //           style: GoogleFonts.inter(
+          //             fontSize: 12,
+          //             fontWeight: FontWeight.w500,
+          //             color: Colors.white54,
+          //           ),
+          //           overflow: TextOverflow.ellipsis,
           //         ),
-          //         overflow: TextOverflow.ellipsis,
-          //       ),
-          //     ],
+          //       ],
+          //     ),
           //   ),
           // ),
         ],
@@ -224,5 +324,4 @@ class ProfileHeader extends ConsumerWidget {
       builder: (_) => EditProfileDialog(user: user),
     );
   }
-
 }

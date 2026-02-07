@@ -5,7 +5,7 @@ import 'auth_provider.dart';
 
 // Portfolio Provider
 final portfolioListProvider =
-    StateNotifierProvider<PortfolioListNotifier, List<PortfolioModel>>((ref) {
+StateNotifierProvider<PortfolioListNotifier, List<PortfolioModel>>((ref) {
   final user = ref.watch(authProvider);
   final notifier = PortfolioListNotifier();
   if (user != null) {
@@ -39,6 +39,7 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
         'description': description ?? '',
         'experienceIds': [],
         'achievementIds': [],
+        'certificationIds': [],
         'educationIds': [],
         'projectIds': [],
       });
@@ -85,7 +86,7 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
     required String portfolioId,
     required String itemId,
     required String
-        type, // 'experience', 'education', 'project', 'achievement', 'certification', 'hiddenSocials', 'activeCustomLinkIds'
+    type, // 'experience', 'education', 'project', 'achievement', 'certification', 'hiddenSocials', 'activeCustomLinkIds'
   }) async {
     try {
       final portfolioIndex = state.indexWhere((p) => p.id == portfolioId);
@@ -223,7 +224,9 @@ class PortfolioListNotifier extends StateNotifier<List<PortfolioModel>> {
           await _api.updateEducation(itemId, {'isVisible': targetVisibility});
         } else if (type == 'project') {
           await _api.updateProject(itemId, {'isVisible': targetVisibility});
-        } else if (type == 'achievement') {
+        } else if (type == 'certification') {
+          await _api.updateCertification(itemId, {'isVisible': targetVisibility});
+        }  else if (type == 'achievement') {
           await _api.updateAchievement(itemId, {'isVisible': targetVisibility});
         }
         print('Global item visibility update success');

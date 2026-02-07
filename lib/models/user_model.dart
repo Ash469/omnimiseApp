@@ -158,6 +158,11 @@ class UserModel {
   final int followersCount;
   final int followingCount;
   final String? type; // 'user' or 'organization'
+  final String? location;          // ✅ ADD THIS
+  final List<String>? languages;   // ✅ ADD THIS
+  final String? phoneNumber;
+  final bool showResume;
+
 
   UserModel({
     required this.id,
@@ -175,6 +180,11 @@ class UserModel {
     this.followersCount = 0,
     this.followingCount = 0,
     this.type,
+    this.location,        // ✅ ADD THIS
+    this.languages,       // ✅ ADD THIS
+    this.phoneNumber,
+    this.showResume = true,
+
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -207,6 +217,13 @@ class UserModel {
       type: json['onModel'] == 'Organization'
           ? 'organization'
           : (json['type'] ?? json['userType'] ?? 'user'),
+      location: json['location'],                              // ✅ ADD THIS
+      languages: json['languages'] != null
+          ? List<String>.from(json['languages'])
+          : null,                                               // ✅ ADD THIS
+      phoneNumber: json['mobile']?.toString(),
+      showResume: json['showResume'] ?? true,
+
     );
   }
 
@@ -227,6 +244,11 @@ class UserModel {
       'followersCount': followersCount,
       'followingCount': followingCount,
       'type': type,
+      'location': location,         // ✅ ADD THIS
+      'languages': languages,       // ✅ ADD THIS
+      'mobile': phoneNumber,
+      'showResume': showResume,
+
     };
   }
 
@@ -245,6 +267,11 @@ class UserModel {
     DateTime? createdAt,
     int? followersCount,
     int? followingCount,
+    String? location,               // ✅ ADD THIS
+    List<String>? languages,        // ✅ ADD THIS
+    String? phoneNumber,
+    bool? showResume,
+
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -262,6 +289,11 @@ class UserModel {
       followersCount: followersCount ?? this.followersCount,
       followingCount: followingCount ?? this.followingCount,
       type: type ?? this.type,
+      location: location ?? this.location,          // ✅ ADD THIS
+      languages: languages ?? this.languages,       // ✅ ADD THIS
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      showResume: showResume ?? this.showResume,
+
     );
   }
 }

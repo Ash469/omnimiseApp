@@ -1,3 +1,5 @@
+import 'package:omnimise/models/certification_model.dart';
+
 import 'user_model.dart';
 import 'experience_model.dart';
 import 'project_model.dart';
@@ -53,6 +55,7 @@ class PortfolioDetailedData {
   final List<EducationModel> education;
   final List<ProjectModel> projects;
   final List<AchievementModel> achievements;
+  final List<CertificationModel> certifications;
   final Map<String, dynamic> stats;
 
   PortfolioDetailedData({
@@ -62,6 +65,7 @@ class PortfolioDetailedData {
     required this.education,
     required this.projects,
     required this.achievements,
+    required this.certifications,
     required this.stats,
   });
 
@@ -80,6 +84,9 @@ class PortfolioDetailedData {
           .toList(),
       achievements: (json['achievements'] as List? ?? [])
           .map((e) => AchievementModel.fromJson(e))
+          .toList(),
+      certifications: (json['certifications'] as List? ?? [])
+          .map((e) =>CertificationModel.fromJson(e))
           .toList(),
       stats: json['stats'] ?? {},
     );

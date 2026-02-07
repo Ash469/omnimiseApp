@@ -217,12 +217,12 @@ class IntegrationIcon extends ConsumerWidget {
                   ),
                   boxShadow: isLive
                       ? [
-                          BoxShadow(
-                            color: activeColor.withOpacity(0.2),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          )
-                        ]
+                    BoxShadow(
+                      color: activeColor.withOpacity(0.2),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    )
+                  ]
                       : [],
                 ),
                 child: Stack(
@@ -233,8 +233,13 @@ class IntegrationIcon extends ConsumerWidget {
                       size: 28,
                       color: isLive
                           ? (isInPortfolio ?? true)
+<<<<<<< HEAD
                               ? activeColor
                               : activeColor.withOpacity(0.2)
+=======
+                          ? activeColor
+                          : activeColor.withOpacity(0.2)
+>>>>>>> c664b9c2abcfd0854aeaf8a4cf7a428b56215fd3
                           : Colors.white24,
                     ),
                     if (isLive && onVisibilityToggle != null)
@@ -325,7 +330,7 @@ class IntegrationIcon extends ConsumerWidget {
           TextButton(
             onPressed: () => Navigator.pop(context, false),
             child:
-                Text('Cancel', style: GoogleFonts.inter(color: Colors.white38)),
+            Text('Cancel', style: GoogleFonts.inter(color: Colors.white38)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../models/project_model.dart';
 import '../../../models/user_model.dart';
 import '../../../providers/project_provider.dart';
@@ -30,6 +31,8 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
   final _messageController = TextEditingController();
   final _techController = TextEditingController();
   final _contributorsController = TextEditingController();
+  final _urlInputController = TextEditingController(); // For adding URLs
+  final _customProjectTypeController = TextEditingController();
 
   late String? _startMonth;
   late String? _startYear;
@@ -38,11 +41,24 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
   late bool _currentlyWorking;
   late List<String> _skills;
   late List<String> _contributors;
+  late List<String> _urls; // New
+  late String _projectType; // New
 
   int _selectedVerificationTab = 0;
   UserModel? _selectedVerifierUser;
   File? _selectedDocument;
   bool _isLoading = false;
+
+  // Project type options
+  final List<String> _projectTypes = [
+    'Personal',
+    'Research',
+    'Corporate',
+    'Academic',
+    'Open Source',
+    'Hackathon',
+    'Other',
+  ];
 
   @override
   void initState() {
@@ -61,6 +77,13 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
     _currentlyWorking = widget.project.currentlyWorking;
     _skills = List.from(widget.project.skills);
     _contributors = List.from(widget.project.contributors);
+    _urls = List.from(widget.project.urls); // New
+    _projectType = widget.project.projectType; // New
+
+    // Load custom project type if exists
+    if (_projectType == 'Other' && widget.project.customProjectType != null) {
+      _customProjectTypeController.text = widget.project.customProjectType!;
+    }
   }
 
   @override
@@ -74,14 +97,16 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
     _messageController.dispose();
     _techController.dispose();
     _contributorsController.dispose();
+    _urlInputController.dispose();
+    _customProjectTypeController.dispose();
     super.dispose();
   }
 
   Future<void> _saveChanges() async {
     final titleError =
-        Validators.validateRequired(_titleController.text, 'Project Name');
+    Validators.validateRequired(_titleController.text, 'Project Name');
     final descriptionError =
-        Validators.validateRequired(_descriptionController.text, 'Description');
+    Validators.validateRequired(_descriptionController.text, 'Description');
 
     final urlError = _urlController.text.isNotEmpty
         ? Validators.validateUrl(_urlController.text)
@@ -92,14 +117,21 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
       dateError = 'Start Date is required';
     }
 
+    // Validate custom project type if "Other" is selected
+    String? projectTypeError;
+    if (_projectType == 'Other' && _customProjectTypeController.text.trim().isEmpty) {
+      projectTypeError = 'Please specify project type';
+    }
+
     if (titleError != null ||
         descriptionError != null ||
         urlError != null ||
-        dateError != null) {
+        dateError != null ||
+        projectTypeError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content:
-                Text(titleError ?? descriptionError ?? urlError ?? dateError!)),
+            Text(titleError ?? descriptionError ?? urlError ?? dateError ?? projectTypeError!)),
       );
       return;
     }
@@ -126,6 +158,11 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
             ? _descriptionController.text
             : null,
         url: _urlController.text.isNotEmpty ? _urlController.text : null,
+        urls: _urls, // New
+        projectType: _projectType, // New
+        customProjectType: _projectType == 'Other'
+            ? _customProjectTypeController.text.trim()
+            : null, // New
         associatedWith: _associatedWithController.text.isNotEmpty
             ? _associatedWithController.text
             : null,
@@ -230,6 +267,23 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
     );
   }
 
+  void _addUrl(String url) {
+    final urlError = Validators.validateUrl(url);
+    if (urlError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(urlError)),
+      );
+      return;
+    }
+
+    if (url.isNotEmpty && !_urls.contains(url)) {
+      setState(() {
+        _urls.add(url);
+        _urlInputController.clear();
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AuroraFormContainer(
@@ -244,7 +298,66 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
           controller: _titleController,
           icon: Icons.rocket_launch_rounded,
         ),
+
         const SizedBox(height: 20),
+
+        // PROJECT TYPE SECTION
+        AuroraSection(
+          title: 'Project Type',
+          icon: Icons.category_rounded,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DropdownButtonFormField<String>(
+                value: _projectType,
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: Colors.white.withOpacity(0.05),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: AppColors.accent),
+                  ),
+                ),
+                dropdownColor: AppColors.background,
+                style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
+                items: _projectTypes.map((type) {
+                  return DropdownMenuItem(
+                    value: type,
+                    child: Text(type),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  setState(() {
+                    _projectType = value!;
+                    if (_projectType != 'Other') {
+                      _customProjectTypeController.clear();
+                    }
+                  });
+                },
+              ),
+              if (_projectType == 'Other') ...[
+                const SizedBox(height: 12),
+                AuroraTextField(
+                  label: 'Specify Project Type*',
+                  hint: 'Ex: Freelance, Client Work',
+                  controller: _customProjectTypeController,
+                  icon: Icons.edit_rounded,
+                ),
+              ],
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 20),
+
         AuroraCheckbox(
           value: _currentlyWorking,
           label: 'I am currently working on this project',
@@ -256,7 +369,9 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
             }
           }),
         ),
+
         const SizedBox(height: 30),
+
         AuroraSection(
           title: 'Duration',
           icon: Icons.calendar_month_rounded,
@@ -285,28 +400,116 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
             ],
           ),
         ),
+
         const SizedBox(height: 30),
+
         AuroraTextField(
           label: 'Contributors',
           hint: 'Add connections (comma separated)',
           controller: _contributorsController,
           icon: Icons.people_outline_rounded,
         ),
+
         const SizedBox(height: 20),
+
         AuroraTextField(
           label: 'Associated With',
           hint: 'Ex: Stripe Hackathon',
           controller: _associatedWithController,
           icon: Icons.business_rounded,
         ),
-        const SizedBox(height: 20),
-        AuroraTextField(
-          label: 'Project URL (Optional)',
-          hint: 'https://',
-          controller: _urlController,
+
+        const SizedBox(height: 30),
+
+        // PROJECT LINKS SECTION
+        AuroraSection(
+          title: 'Project Links (${_urls.length}/3)',
           icon: Icons.link_rounded,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: AuroraTextField(
+                      label: '',
+                      hint: 'https://example.com',
+                      controller: _urlInputController,
+                      icon: Icons.link,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: _urls.length >= 3
+                          ? Colors.grey.withOpacity(0.3)
+                          : AppColors.accent.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: IconButton(
+                      onPressed: _urls.length >= 3
+                          ? null
+                          : () => _addUrl(_urlInputController.text),
+                      icon: Icon(
+                        Icons.add_rounded,
+                        color: _urls.length >= 3 ? Colors.grey : AppColors.accent,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (_urls.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                ..._urls.asMap().entries.map((entry) {
+                  final index = entry.key;
+                  final url = entry.value;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.1),
+                        ),
+                      ),
+                      child: ListTile(
+                        dense: true,
+                        leading: Icon(
+                          Icons.link_rounded,
+                          size: 18,
+                          color: AppColors.accent,
+                        ),
+                        title: Text(
+                          url,
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            color: Colors.white70,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: IconButton(
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            size: 18,
+                            color: Colors.red,
+                          ),
+                          onPressed: () {
+                            setState(() => _urls.removeAt(index));
+                          },
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ],
+            ],
+          ),
         ),
+
         const SizedBox(height: 20),
+
         AuroraTextField(
           label: 'Description*',
           hint: 'Describe what you built...',
@@ -314,9 +517,13 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
           maxLines: 5,
           icon: Icons.description_rounded,
         ),
+
         const SizedBox(height: 30),
+
         _buildTechStackSection(),
+
         const SizedBox(height: 30),
+
         AuroraSection(
           title: 'Verification',
           icon: Icons.verified_rounded,
@@ -331,7 +538,9 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
             messageController: _messageController,
           ),
         ),
+
         const SizedBox(height: 30),
+
         AuroraSection(
           title: 'Media',
           icon: Icons.upload_file_rounded,
@@ -339,14 +548,16 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
             onFileSelected: (file) => setState(() => _selectedDocument = file),
           ),
         ),
+
         const SizedBox(height: 40),
+
         Center(
           child: TextButton.icon(
             onPressed: _deleteProject,
             icon: const Icon(Icons.delete_outline, color: Colors.red),
             label: const Text('Delete Project',
                 style:
-                    TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
           ),
         ),
       ],
@@ -375,7 +586,7 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
                 onPressed: () => _addTech(_techController.text),
                 style: IconButton.styleFrom(
                   backgroundColor:
-                      Theme.of(context).primaryColor.withOpacity(0.1),
+                  Theme.of(context).primaryColor.withOpacity(0.1),
                   padding: const EdgeInsets.all(12),
                 ),
                 icon: const Icon(Icons.add_rounded),
@@ -387,10 +598,10 @@ class _EditProjectScreenState extends ConsumerState<EditProjectScreen> {
             spacing: 8,
             children: _skills
                 .map((tech) => Chip(
-                      label: Text(tech),
-                      onDeleted: () => setState(() => _skills.remove(tech)),
-                      deleteIconColor: Colors.red,
-                    ))
+              label: Text(tech),
+              onDeleted: () => setState(() => _skills.remove(tech)),
+              deleteIconColor: Colors.red,
+            ))
                 .toList(),
           ),
         ],

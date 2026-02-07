@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../models/achievement_model.dart';
+import '../../models/certification_model.dart';
 import '../../models/education_model.dart';
 import '../../models/experience_model.dart';
 import '../../models/project_model.dart';
@@ -46,6 +47,10 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
       isVerified = item.verificationStatus == 'verified' ||
           item.verificationStatus == 'approved';
       itemId = item.id;
+    }else if (item is CertificationModel) {
+      isVerified = item.verificationStatus == 'verified' ||
+          item.verificationStatus == 'approved';
+      itemId = item.id;
     }
 
     return Dialog(
@@ -64,7 +69,7 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
                   height: 200,
                   child: ClipRRect(
                     borderRadius:
-                        const BorderRadius.vertical(top: Radius.circular(20)),
+                    const BorderRadius.vertical(top: Radius.circular(20)),
                     child: _buildDetailImage(item),
                   ),
                 ),
@@ -281,10 +286,10 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
                         const SizedBox(height: 8),
                         Wrap(
                           children:
-                              _getItemContributors(item).map((contributor) {
+                          _getItemContributors(item).map((contributor) {
                             return Padding(
                               padding:
-                                  const EdgeInsets.only(right: 8, bottom: 8),
+                              const EdgeInsets.only(right: 8, bottom: 8),
                               child: Text(
                                 contributor,
                                 style: GoogleFonts.inter(
@@ -310,7 +315,7 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
                             icon: const Icon(Icons.arrow_outward_rounded,
                                 size: 16, color: Colors.black),
                             label: Text(
-                              "Visit Live Project",
+                              "Visit Live",
                               style: GoogleFonts.inter(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -466,6 +471,8 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
       imageUrl = item.media.isNotEmpty ? item.media[0] : item.logo;
     } else if (item is AchievementModel) {
       imageUrl = item.media.isNotEmpty ? item.media[0] : null;
+    } else if (item is CertificationModel) { // ⬅️ ADD THIS
+      imageUrl = item.media.isNotEmpty ? item.media[0] : null;
     } else if (item is PostModel) {
       imageUrl = item.imageUrl;
     }
@@ -499,6 +506,7 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
     }
     if (item is PostModel) return "Post";
     if (item is AchievementModel) return item.title;
+    if (item is CertificationModel) return item.title;
     return '';
   }
 
@@ -527,7 +535,7 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
       String end = formatDate(item.endMonth, item.endYear);
       if (end.isEmpty)
         end =
-            'Present'; // Or 'N/A', assuming education might be ongoing if end is missing
+        'Present'; // Or 'N/A', assuming education might be ongoing if end is missing
       return "$start - $end";
     }
     if (item is PostModel) {
@@ -539,6 +547,12 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
       }
       return formatDate(item.issueMonth, item.issueYear);
     }
+    if (item is CertificationModel) {  // ⬅️ ADD THIS
+      if (item.issueYear != null && item.issueYear!.isNotEmpty) {
+        return item.issueYear!;
+      }
+      return formatDate(item.issueMonth, item.issueYear);
+    }
     return '';
   }
 
@@ -546,6 +560,7 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
     if (item is ProjectModel) return item.description ?? '';
     if (item is ExperienceModel) return item.description ?? '';
     if (item is AchievementModel) return item.description ?? '';
+    if (item is CertificationModel) return item.description ?? '';
     if (item is PostModel) return '';
     return '';
   }
@@ -569,8 +584,10 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
   String? _getItemUrl(dynamic item) {
     if (item is ProjectModel) return item.url;
     if (item is AchievementModel) return item.url;
+    if (item is CertificationModel) return item.url;
     return null;
   }
+
 
   bool _isVerified(dynamic item) {
     if (item is ExperienceModel) {
@@ -586,6 +603,10 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
           item.verificationStatus == 'approved';
     }
     if (item is AchievementModel) {
+      return item.verificationStatus == 'verified' ||
+          item.verificationStatus == 'approved';
+    }
+    if (item is CertificationModel) {
       return item.verificationStatus == 'verified' ||
           item.verificationStatus == 'approved';
     }
@@ -613,6 +634,7 @@ class _ItemDetailDialogState extends State<ItemDetailDialog> {
     if (item is ExperienceModel) return item.company;
     if (item is EducationModel) return item.school;
     if (item is AchievementModel) return item.issuer;
+    if (item is CertificationModel) return item.issuer;
     return '';
   }
 

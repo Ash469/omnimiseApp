@@ -2,6 +2,7 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:omnimise/providers/certification_provider.dart';
 import '../../models/integration_model.dart';
 import '../../models/portfolio_model.dart';
 import '../../providers/achievement_provider.dart';
@@ -11,12 +12,15 @@ import '../../providers/integration_provider.dart';
 import '../../providers/project_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/user_service.dart';
 import '../../utils/colors.dart';
 import '../../utils/input_formatters.dart';
 import '../../providers/portfolio_provider.dart';
 import '../../widgets/forms/add_achievement_screen.dart';
+import '../../widgets/forms/add_certification_screen.dart';
 import '../../widgets/profile_screen/achievement_card.dart';
 import '../../widgets/profile_screen/add_custom_link_bottom_sheet.dart';
+import '../../widgets/profile_screen/certification_card.dart';
 import '../../widgets/profile_screen/education_card.dart';
 import '../../widgets/profile_screen/experience_card.dart';
 import '../../widgets/profile_screen/integration_card.dart';
@@ -45,7 +49,97 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _showAllExperience = false;
   bool _showAllEducation = false;
   bool _showAllAchievement = false;
+  bool _showAllCertification = false;
+  final TextEditingController _locationController = TextEditingController();
+  final TextEditingController _languageController = TextEditingController();
+  List<String> _languages = [];
+  String? _location;
 
+  // ✅ ADD initState TO LOAD USER DATA
+  @override
+  void initState() {
+    super.initState();
+    // Initialize from user data after first build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final user = ref.read(currentUserProvider);
+      if (user != null) {
+        setState(() {
+          _location = user.location;
+          _locationController.text = user.location ?? '';
+          _languages = List.from(user.languages ?? []);
+        });
+      }
+    });
+  }
+
+  // ✅ ADD dispose TO CLEAN UP CONTROLLERS
+  @override
+  void dispose() {
+    _locationController.dispose();
+    _languageController.dispose();
+    super.dispose();
+  }
+
+  // ✅ ADD: Language management methods
+  void _addLanguage() {
+    final language = _languageController.text.trim();
+    if (language.isNotEmpty && !_languages.contains(language)) {
+      setState(() {
+        _languages.add(language);
+        _languageController.clear();
+      });
+      _updateProfile();
+    }
+  }
+
+  void _removeLanguage(String language) {
+    setState(() {
+      _languages.remove(language);
+    });
+    _updateProfile();
+  }
+
+  // ✅ ADD: Location update method
+  void _updateLocation() {
+    final location = _locationController.text.trim();
+    if (location.isNotEmpty) {
+      setState(() {
+        _location = location;
+      });
+      _updateProfile();
+    }
+  }
+
+  // ✅ ADD: API call to update profile
+  Future<void> _updateProfile() async {
+    try {
+      await UserService().updateProfile(
+        location: _location,
+        languages: _languages.isNotEmpty ? _languages : null,
+      );
+
+      // Refresh user data
+      await ref.read(authProvider.notifier).refreshUser();
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Profile updated successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error updating profile: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
   void _showItemDetails(dynamic item) {
     showDialog(
       context: context,
@@ -71,7 +165,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // Automatically select the default role on first load
     if (_isFirstLoad && portfolios.isNotEmpty) {
       final defaultIdx =
-          portfolios.indexWhere((p) => p.id == user.defaultRoleId);
+      portfolios.indexWhere((p) => p.id == user.defaultRoleId);
       if (defaultIdx != -1) {
         selectedIndex = defaultIdx;
       }
@@ -79,21 +173,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
     final experiences = ref.watch(experienceListProvider);
     final achievement = ref.watch(achievementListProvider);
+    final certification = ref.watch(certificationListProvider);
     final projects = ref.watch(projectListProvider);
     final integrations = ref.watch(integrationListProvider);
     final education = ref.watch(educationListProvider);
     final displayExperiences =
-        _showAllExperience ? experiences : experiences.take(2).toList();
+    _showAllExperience ? experiences : experiences.take(2).toList();
     final displayAchievement =
-        _showAllAchievement ? achievement : achievement.take(2).toList();
+    _showAllAchievement ? achievement : achievement.take(2).toList();
+    final displayCertification =
+    _showAllCertification ? certification : certification.take(2).toList();
     final displayEducation =
-        _showAllEducation ? education : education.take(2).toList();
+    _showAllEducation ? education : education.take(2).toList();
 
     // Helper to check if item is in portfolio
     final selectedPortfolio =
-        portfolios.isNotEmpty && selectedIndex < portfolios.length
-            ? portfolios[selectedIndex]
-            : null;
+    portfolios.isNotEmpty && selectedIndex < portfolios.length
+        ? portfolios[selectedIndex]
+        : null;
 
     bool isItemInPortfolio(String id, String type) {
       if (selectedPortfolio == null) return true;
@@ -101,6 +198,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         return selectedPortfolio.experienceIds.contains(id);
       } else if (type == 'project') {
         return selectedPortfolio.projectIds.contains(id);
+      } else if (type == 'certification') {
+        return selectedPortfolio.certificationIds.contains(id);
       } else if (type == 'achievement') {
         return selectedPortfolio.achievementIds.contains(id);
       } else if (type == 'education') {
@@ -120,10 +219,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       }
       try {
         await ref.read(portfolioListProvider.notifier).toggleItemInPortfolio(
-              portfolioId: selectedPortfolio.id,
-              itemId: id,
-              type: type,
-            );
+          portfolioId: selectedPortfolio.id,
+          itemId: id,
+          type: type,
+        );
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -167,6 +266,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ref.read(projectListProvider.notifier).fetchProjects(),
               ref.read(educationListProvider.notifier).fetchEducations(),
               ref.read(achievementListProvider.notifier).fetchAchievements(),
+              ref.read(certificationListProvider.notifier).fetchCertifications(),
             ],
           );
 
@@ -215,7 +315,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       isDefault: user.defaultRoleId == portfolios[index].id,
                       onSetDefault: () async {
                         final notifier =
-                            ref.read(portfolioListProvider.notifier);
+                        ref.read(portfolioListProvider.notifier);
                         await notifier
                             .setDefaultPortfolio(portfolios[index].id);
                         await ref.read(authProvider.notifier).refreshUser();
@@ -227,7 +327,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   },
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 30),
 
               // Experience Section
               _SectionHeader(
@@ -249,25 +349,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               ...displayExperiences.map((exp) => Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: ExperienceCard(
-                      experience: exp,
-                      isInPortfolio: isItemInPortfolio(exp.id, 'experience'),
-                      onVisibilityToggle: () =>
-                          toggleItem(exp.id, 'experience'),
-                      onTap: () => _showItemDetails(exp),
-                    ),
-                  )),
+                padding: const EdgeInsets.only(bottom: 16),
+                child: ExperienceCard(
+                  experience: exp,
+                  isInPortfolio: isItemInPortfolio(exp.id, 'experience'),
+                  onVisibilityToggle: () =>
+                      toggleItem(exp.id, 'experience'),
+                  onTap: () => _showItemDetails(exp),
+                ),
+              )),
               if (experiences.length > 2)
                 _buildViewMoreButton(
                   label:
-                      _showAllExperience ? "View Less" : "View All Experience",
+                  _showAllExperience ? "View Less" : "View All Experience",
                   onTap: () =>
                       setState(() => _showAllExperience = !_showAllExperience),
                   isExpanded: _showAllExperience,
                   color: Colors.white70,
                 ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 30),
 
               // Projects Section
               _SectionHeader(
@@ -302,7 +402,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         project: projects[index],
                         isSelected: false,
                         isInPortfolio:
-                            isItemInPortfolio(projects[index].id, 'project'),
+                        isItemInPortfolio(projects[index].id, 'project'),
                         onVisibilityToggle: () =>
                             toggleItem(projects[index].id, 'project'),
                         onTap: () => _showItemDetails(projects[index]),
@@ -311,7 +411,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   },
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 30),
 
               // Education Section
               _SectionHeader(
@@ -333,14 +433,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               ...displayEducation.map((edu) => Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: EducationCard(
-                      education: edu,
-                      isInPortfolio: isItemInPortfolio(edu.id, 'education'),
-                      onVisibilityToggle: () => toggleItem(edu.id, 'education'),
-                      onTap: () => _showItemDetails(edu),
-                    ),
-                  )),
+                padding: const EdgeInsets.only(bottom: 16),
+                child: EducationCard(
+                  education: edu,
+                  isInPortfolio: isItemInPortfolio(edu.id, 'education'),
+                  onVisibilityToggle: () => toggleItem(edu.id, 'education'),
+                  onTap: () => _showItemDetails(edu),
+                ),
+              )),
               if (education.length > 2)
                 _buildViewMoreButton(
                   label: _showAllEducation ? "View Less" : "View All Education",
@@ -349,7 +449,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   isExpanded: _showAllEducation,
                   color: Colors.white70,
                 ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 30),
 
               // Achievements Section
               _SectionHeader(
@@ -371,27 +471,213 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               ...displayAchievement.map((achievement) => Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: AchievementCard(
-                      achievement: achievement,
-                      isInPortfolio:
-                          isItemInPortfolio(achievement.id, 'achievement'),
-                      onVisibilityToggle: () =>
-                          toggleItem(achievement.id, 'achievement'),
-                      onTap: () => _showItemDetails(achievement),
-                    ),
-                  )),
+                padding: const EdgeInsets.only(bottom: 16),
+                child: AchievementCard(
+                  achievement: achievement,
+                  isInPortfolio:
+                  isItemInPortfolio(achievement.id, 'achievement'),
+                  onVisibilityToggle: () =>
+                      toggleItem(achievement.id, 'achievement'),
+                  onTap: () => _showItemDetails(achievement),
+                ),
+              )),
               if (achievement.length > 2)
                 _buildViewMoreButton(
                   label: _showAllAchievement
                       ? "View Less"
                       : "View All Achievements",
                   onTap: () => setState(
-                      () => _showAllAchievement = !_showAllAchievement),
+                          () => _showAllAchievement = !_showAllAchievement),
                   isExpanded: _showAllAchievement,
                   color: Colors.white70,
                 ),
-              const SizedBox(height: 48),
+              const SizedBox(height: 30),
+
+              // Certifications Section
+              _SectionHeader(
+                title: 'CERTIFICATIONS',
+                icon: Icons.workspace_premium_outlined,
+                color: Colors.white,
+                action: _buildAddButton(
+                  context,
+                  label: 'Add New',
+                  color: kLime,
+                  onTap: () {
+                    _showAuroraDialog(
+                      context,
+                      child: AddCertificationForm(
+                          onCancel: () => Navigator.pop(context)),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              ...displayCertification.map((certification) => Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: CertificationCard(
+                  certification: certification,
+                  isInPortfolio: isItemInPortfolio(certification.id, 'certification'),
+                  onVisibilityToggle: () => toggleItem(certification.id, 'certification'),
+                  onTap: () => _showItemDetails(certification),
+                ),
+              )),
+              if (certification.length > 2)
+                _buildViewMoreButton(
+                  label: _showAllCertification ? "View Less" : "View All Achievements",
+                  onTap: () =>
+                      setState(() => _showAllCertification = !_showAllCertification),
+                  isExpanded: _showAllCertification,
+                  color: Colors.white70,
+                ),
+              const SizedBox(height: 20),
+
+              // Location Section
+              AuroraSection(
+                title: 'Location',
+                icon: Icons.location_on_rounded,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: AuroraTextField(
+                        label: '',
+                        hint: 'City, Country',
+                        controller: _locationController,
+                        icon: Icons.place_rounded,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: _updateLocation,
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFDFFF00).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: const Color(0xFFDFFF00).withOpacity(0.3),
+                              width: 1,
+                            ),
+                          ),
+                          child: Text(
+                            'Update',
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFFDFFF00),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+// Languages Section
+              const SizedBox(height: 30),
+              AuroraSection(
+                title: 'Languages',
+                icon: Icons.language_rounded,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Add new language input
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AuroraTextField(
+                            label: '',
+                            hint: 'Add a language...',
+                            controller: _languageController,
+                            icon: Icons.add_rounded,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: _addLanguage,
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFDFFF00).withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: const Color(0xFFDFFF00).withOpacity(0.3),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Text(
+                                'Add',
+                                style: GoogleFonts.inter(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFFDFFF00),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    // Display existing languages
+                    if (_languages.isNotEmpty) ...[
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: _languages
+                            .map((language) => Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFDFFF00).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: const Color(0xFFDFFF00).withOpacity(0.3),
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                language,
+                                style: GoogleFonts.inter(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white.withOpacity(0.9),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              GestureDetector(
+                                onTap: () => _removeLanguage(language),
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 16,
+                                  color: Colors.white.withOpacity(0.6),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ))
+                            .toList(),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 30),
               Center(
                 child: Column(
                   children: [
@@ -423,7 +709,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               String? fullUrl;
                               if (currentUser?.socialLinks != null) {
                                 final linksMap =
-                                    currentUser!.socialLinks!.toJson();
+                                currentUser!.socialLinks!.toJson();
                                 fullUrl = linksMap[providerId] as String?;
 
                                 // Clean up the URL if it exists
@@ -434,21 +720,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
                               // Determine if this integration is live
                               final bool isConnected = integration.status ==
-                                      IntegrationStatus.connected ||
+                                  IntegrationStatus.connected ||
                                   (fullUrl != null && fullUrl.isNotEmpty);
 
                               return IntegrationIcon(
                                 name: integration.name,
                                 isLive: isConnected,
                                 displayId:
-                                    fullUrl, // Pass full URL as displayId
+                                fullUrl, // Pass full URL as displayId
                                 customUrl:
-                                    null, // Don't use customUrl for regular integrations
+                                null, // Don't use customUrl for regular integrations
                                 isInPortfolio: isItemInPortfolio(
                                     providerId, 'hiddenSocials'),
                                 onVisibilityToggle: isConnected
                                     ? () =>
-                                        toggleItem(providerId, 'hiddenSocials')
+                                    toggleItem(providerId, 'hiddenSocials')
                                     : null,
                               );
                             }),
@@ -646,7 +932,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final nameController = TextEditingController(text: portfolio?.title ?? '');
     final slugController = TextEditingController(text: portfolio?.slug ?? '');
     final descController =
-        TextEditingController(text: portfolio?.description ?? '');
+    TextEditingController(text: portfolio?.description ?? '');
 
     final currentUser = ref.read(currentUserProvider);
     final isDefault = isEditing && currentUser?.defaultRoleId == portfolio.id;
@@ -732,8 +1018,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Widget _buildAddButton(BuildContext context,
       {required String label,
-      required VoidCallback onTap,
-      required Color color}) {
+        required VoidCallback onTap,
+        required Color color}) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -763,6 +1049,52 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class AuroraSection extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final Widget child;
+
+  const AuroraSection({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 20, color: Colors.white),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              title.toUpperCase(),
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1,
+                color: Colors.white.withOpacity(0.9),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        child,
+      ],
     );
   }
 }
@@ -808,3 +1140,5 @@ class _SectionHeader extends StatelessWidget {
     );
   }
 }
+
+

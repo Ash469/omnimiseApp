@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../models/certification_model.dart';
 import '../../models/user_model.dart';
 import '../../models/experience_model.dart';
 import '../../models/project_model.dart';
@@ -20,12 +21,14 @@ class CompanyView extends StatefulWidget {
   final List<ProjectModel> projects;
   final List<EducationModel> educations;
   final List<AchievementModel> achievements;
+  final List<CertificationModel> certifications;
   final bool isDarkMode;
   final String roleTitle;
   final String roleDescription;
   final VoidCallback onAddExperience;
   final VoidCallback onAddProject;
   final VoidCallback onAddEducation;
+  final bool showResume;
 
   const CompanyView({
     super.key,
@@ -34,12 +37,14 @@ class CompanyView extends StatefulWidget {
     required this.projects,
     required this.educations,
     this.achievements = const [],
+    this.certifications = const [],
     required this.isDarkMode,
     required this.roleTitle,
     required this.roleDescription,
     required this.onAddExperience,
     required this.onAddProject,
     required this.onAddEducation,
+    this.showResume = true,
   });
 
   @override
@@ -51,6 +56,7 @@ class _CompanyViewState extends State<CompanyView> {
   bool _showAllProjects = false;
   bool _showAllEducation = false;
   bool _showAllAchievements = false;
+  bool _showAllCertifications = false;
 
   Future<void> _showProof(String itemId) async {
     try {
@@ -71,7 +77,8 @@ class _CompanyViewState extends State<CompanyView> {
           builder: (c) => ProofCertificateWidget(record: record),
         );
       }
-    } catch (e) {
+    }
+    catch (e) {
       if (mounted) {
         Navigator.pop(context); // Close loading
         ScaffoldMessenger.of(context).showSnackBar(
@@ -125,6 +132,11 @@ class _CompanyViewState extends State<CompanyView> {
               Icons.emoji_events_outlined, "Honors & Achievements"),
           _buildProfessionalAchievements(widget.achievements),
         ],
+        if (widget.certifications.isNotEmpty) ...[
+          _buildSectionTitle(
+              Icons.workspace_premium_rounded, "Certifications"),
+          _buildProfessionalCertifications(widget.certifications),
+        ],
       ],
     );
   }
@@ -165,21 +177,21 @@ class _CompanyViewState extends State<CompanyView> {
                       radius: 32,
                       backgroundColor: const Color(0xFF0A0F1C),
                       backgroundImage: (widget.user.avatarUrl != null &&
-                              widget.user.avatarUrl!.isNotEmpty)
+                          widget.user.avatarUrl!.isNotEmpty)
                           ? CachedNetworkImageProvider(widget.user.avatarUrl!)
                           : null,
                       child: (widget.user.avatarUrl == null ||
-                              widget.user.avatarUrl!.isEmpty)
+                          widget.user.avatarUrl!.isEmpty)
                           ? Text(
-                              widget.user.name.isNotEmpty
-                                  ? widget.user.name[0].toUpperCase()
-                                  : '?',
-                              style: GoogleFonts.inter(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            )
+                        widget.user.name.isNotEmpty
+                            ? widget.user.name[0].toUpperCase()
+                            : '?',
+                        style: GoogleFonts.inter(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      )
                           : null,
                     ),
                   ),
@@ -196,7 +208,7 @@ class _CompanyViewState extends State<CompanyView> {
                       barrierColor: Colors.black.withOpacity(0.8),
                       builder: (context) => QRModal(
                         profileLink:
-                            'https://omnimise.com/portfolio/${widget.user.username}',
+                        'https://omnimise.com/portfolio/${widget.user.username}',
                         name: widget.user.name,
                         subtitle: '@${widget.user.username}',
                         avatarUrl: widget.user.avatarUrl,
@@ -240,7 +252,46 @@ class _CompanyViewState extends State<CompanyView> {
                         color: Colors.white,
                       ),
                     ),
+                    const SizedBox(width: 4),
+                    if (widget.user.showResume == true)
+                      GestureDetector(
+                        onTap: () async {
+                          final url = Uri.parse("https://omnimise.com/resume/${widget.user.username}");
+
+                          if (await canLaunchUrl(url)) {
+                            await launchUrl(url, mode: LaunchMode.externalApplication);
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text("Could not open resume link")),
+                            );
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.white24),
+                            color: Colors.white.withOpacity(0.04),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: const [
+                              Icon(Icons.description_outlined, size: 12, color: Colors.white),
+                              SizedBox(width: 6),
+                              Text(
+                                "Resume",
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                   ],
+
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -253,6 +304,7 @@ class _CompanyViewState extends State<CompanyView> {
                     color: Colors.white70,
                   ),
                 ),
+
                 if (widget.roleDescription.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
@@ -475,21 +527,21 @@ class _CompanyViewState extends State<CompanyView> {
       child: Column(
         children: [
           ...displayExperiences.map((exp) => _buildStyledProfessionalItem(
-                context,
-                exp.title,
-                exp.company,
-                exp.startYear ?? "",
-                exp.endYear ?? "",
-                exp.description ?? "",
-                imageUrl: exp.logo,
-                isVerifiedStatus: exp.verificationStatus == 'verified',
-                onVerifyTap: () => _showProof(exp.id),
-                onTap: () => _showDetailPopup(context, exp, 'Experience'),
-              )),
+            context,
+            exp.title,
+            exp.company,
+            exp.startYear ?? "",
+            exp.endYear ?? "",
+            exp.description ?? "",
+            imageUrl: exp.logo,
+            isVerifiedStatus: exp.verificationStatus == 'verified',
+            onVerifyTap: () => _showProof(exp.id),
+            onTap: () => _showDetailPopup(context, exp, 'Experience'),
+          )),
           if (experiences.length > initialLimit)
             _buildToggleButton(
               _showAllExperience,
-              () => setState(() => _showAllExperience = !_showAllExperience),
+                  () => setState(() => _showAllExperience = !_showAllExperience),
             ),
         ],
       ),
@@ -518,17 +570,17 @@ class _CompanyViewState extends State<CompanyView> {
 
   // Custom styled item for the "Cool and Calm" look - Minimal Card
   Widget _buildStyledProfessionalItem(
-    BuildContext context,
-    String title,
-    String subtitle,
-    String start,
-    String end,
-    String description, {
-    String? imageUrl,
-    bool isVerifiedStatus = false,
-    VoidCallback? onVerifyTap,
-    VoidCallback? onTap,
-  }) {
+      BuildContext context,
+      String title,
+      String subtitle,
+      String start,
+      String end,
+      String description, {
+        String? imageUrl,
+        bool isVerifiedStatus = false,
+        VoidCallback? onVerifyTap,
+        VoidCallback? onTap,
+      }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -555,7 +607,7 @@ class _CompanyViewState extends State<CompanyView> {
                   ),
                   child: const ClipOval(
                     child:
-                        Icon(Icons.business, color: Colors.white38, size: 20),
+                    Icon(Icons.business, color: Colors.white38, size: 20),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -607,7 +659,7 @@ class _CompanyViewState extends State<CompanyView> {
                             decoration: BoxDecoration(
                               border: Border.all(
                                   color:
-                                      const Color(0xFFFFF59D).withOpacity(0.5)),
+                                  const Color(0xFFFFF59D).withOpacity(0.5)),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Row(
@@ -656,7 +708,7 @@ class _CompanyViewState extends State<CompanyView> {
     if (projects.isEmpty) return const SizedBox.shrink();
     const int initialLimit = 4;
     final displayProjects =
-        _showAllProjects ? projects : projects.take(initialLimit).toList();
+    _showAllProjects ? projects : projects.take(initialLimit).toList();
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -687,7 +739,7 @@ class _CompanyViewState extends State<CompanyView> {
               padding: const EdgeInsets.only(top: 12),
               child: _buildToggleButton(
                 _showAllProjects,
-                () => setState(() => _showAllProjects = !_showAllProjects),
+                    () => setState(() => _showAllProjects = !_showAllProjects),
               ),
             ),
         ],
@@ -806,7 +858,7 @@ class _CompanyViewState extends State<CompanyView> {
     if (educations.isEmpty) return const SizedBox.shrink();
     const int initialLimit = 2;
     final displayEducations =
-        _showAllEducation ? educations : educations.take(initialLimit).toList();
+    _showAllEducation ? educations : educations.take(initialLimit).toList();
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -818,21 +870,21 @@ class _CompanyViewState extends State<CompanyView> {
       child: Column(
         children: [
           ...displayEducations.map((edu) => _buildStyledProfessionalItem(
-                context,
-                edu.degree ?? "Degree",
-                edu.school,
-                edu.startYear ?? "",
-                edu.endYear ?? "",
-                "", // Description often empty for education
-                imageUrl: edu.logo,
-                isVerifiedStatus: edu.verificationStatus == 'verified',
-                onVerifyTap: () => _showProof(edu.id),
-                onTap: () => _showDetailPopup(context, edu, 'Education'),
-              )),
+            context,
+            edu.degree ?? "Degree",
+            edu.school,
+            edu.startYear ?? "",
+            edu.endYear ?? "",
+            "", // Description often empty for education
+            imageUrl: edu.logo,
+            isVerifiedStatus: edu.verificationStatus == 'verified',
+            onVerifyTap: () => _showProof(edu.id),
+            onTap: () => _showDetailPopup(context, edu, 'Education'),
+          )),
           if (educations.length > initialLimit)
             _buildToggleButton(
               _showAllEducation,
-              () => setState(() => _showAllEducation = !_showAllEducation),
+                  () => setState(() => _showAllEducation = !_showAllEducation),
             ),
         ],
       ),
@@ -856,22 +908,61 @@ class _CompanyViewState extends State<CompanyView> {
       child: Column(
         children: [
           ...displayAchievements.map((ach) => _buildStyledProfessionalItem(
-                context,
-                ach.title,
-                ach.issuer,
-                ach.issueYear ?? "",
-                "",
-                ach.description ?? "",
-                imageUrl: ach.media.isNotEmpty ? ach.media[0] : null,
-                isVerifiedStatus: ach.verificationStatus == 'verified',
-                onVerifyTap: () => _showProof(ach.id),
-                onTap: () => _showDetailPopup(context, ach, 'Achievement'),
-              )),
+            context,
+            ach.title,
+            ach.issuer,
+            ach.issueYear ?? "",
+            "",
+            ach.description ?? "",
+            imageUrl: ach.media.isNotEmpty ? ach.media[0] : null,
+            isVerifiedStatus: ach.verificationStatus == 'verified',
+            onVerifyTap: () => _showProof(ach.id),
+            onTap: () => _showDetailPopup(context, ach, 'Achievement'),
+          )),
           if (achievements.length > initialLimit)
             _buildToggleButton(
               _showAllAchievements,
-              () =>
+                  () =>
                   setState(() => _showAllAchievements = !_showAllAchievements),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfessionalCertifications(List<CertificationModel> certifications) {
+    if (certifications.isEmpty) return const SizedBox.shrink();
+    const int initialLimit = 2;
+    final displayCertifications = _showAllCertifications
+        ? certifications
+        : certifications.take(initialLimit).toList();
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF161b28),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          ...displayCertifications.map((ach) => _buildStyledProfessionalItem(
+            context,
+            ach.title,
+            ach.issuer,
+            ach.issueYear ?? "",
+            "",
+            ach.description ?? "",
+            imageUrl: ach.media.isNotEmpty ? ach.media[0] : null,
+            isVerifiedStatus: ach.verificationStatus == 'verified',
+            onVerifyTap: () => _showProof(ach.id),
+            onTap: () => _showDetailPopup(context, ach, 'Certification'),
+          )),
+          if (certifications.length > initialLimit)
+            _buildToggleButton(
+              _showAllCertifications,
+                  () =>
+                  setState(() => _showAllCertifications = !_showAllCertifications),
             ),
         ],
       ),

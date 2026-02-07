@@ -39,6 +39,7 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
   final _techController = TextEditingController();
   final _associatedWithController = TextEditingController();
   final _contributorsController = TextEditingController();
+  final _urlInputController = TextEditingController(); // For adding URLs
 
   String? _startMonth;
   String? _startYear;
@@ -49,8 +50,22 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
   UserModel? _selectedVerifierUser;
   final List<String> _techStack = [];
   final List<String> _contributors = [];
+  final List<String> _urls = []; // New: List of URLs
+  String _projectType = 'Personal'; // New: Project Type
+  final _customProjectTypeController = TextEditingController(); // For "Other"
   File? _selectedDocument;
   bool _isLoading = false;
+
+  // Project type options
+  final List<String> _projectTypes = [
+    'Personal',
+    'Research',
+    'Corporate',
+    'Academic',
+    'Open Source',
+    'Hackathon',
+    'Other',
+  ];
 
   @override
   void dispose() {
@@ -63,6 +78,8 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
     _techController.dispose();
     _associatedWithController.dispose();
     _contributorsController.dispose();
+    _urlInputController.dispose();
+    _customProjectTypeController.dispose();
     super.dispose();
   }
 
@@ -71,18 +88,24 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
     if (user == null) return;
 
     final titleError =
-        Validators.validateRequired(_titleController.text, 'Project Name');
+    Validators.validateRequired(_titleController.text, 'Project Name');
     final descriptionError =
-        Validators.validateRequired(_descriptionController.text, 'Description');
+    Validators.validateRequired(_descriptionController.text, 'Description');
 
     String? dateError;
     if (_startMonth == null || _startYear == null) {
       dateError = 'Start Date is required';
     }
 
-    if (titleError != null || descriptionError != null || dateError != null) {
+    // Validate custom project type if "Other" is selected
+    String? projectTypeError;
+    if (_projectType == 'Other' && _customProjectTypeController.text.trim().isEmpty) {
+      projectTypeError = 'Please specify project type';
+    }
+
+    if (titleError != null || descriptionError != null || dateError != null || projectTypeError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(titleError ?? dateError ?? descriptionError!)),
+        SnackBar(content: Text(titleError ?? descriptionError ?? dateError ?? projectTypeError!)),
       );
       return;
     }
@@ -107,6 +130,11 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
             ? _descriptionController.text
             : null,
         url: _urlController.text.isNotEmpty ? _urlController.text : null,
+        urls: _urls, // New: multiple URLs
+        projectType: _projectType, // New
+        customProjectType: _projectType == 'Other'
+            ? _customProjectTypeController.text.trim()
+            : null, // New
         currentlyWorking: _currentlyWorking,
         startMonth: _startMonth,
         startYear: _startYear,
@@ -124,7 +152,7 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
       );
 
       final savedProj =
-          await ref.read(projectListProvider.notifier).addProject(project);
+      await ref.read(projectListProvider.notifier).addProject(project);
 
       bool verificationRequested = false;
 
@@ -199,14 +227,52 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
             }
           }
         }
-
-        // if (result['image'] != null && result['image'].toString().isNotEmpty) {
-        //   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        //       content: Text(
-        //           "Project details imported! Please upload a screenshot if needed.")));
-        // }
       });
     }
+  }
+
+  void _addUrl() {
+    String url = _urlInputController.text.trim();
+
+    if (url.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a URL')),
+      );
+      return;
+    }
+
+    // Auto-add https:// if no protocol
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      url = 'https://$url';
+    }
+
+    // Basic URL validation
+    final urlRegex = RegExp(
+      r'^https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)$',
+    );
+
+    if (!urlRegex.hasMatch(url)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid URL (e.g., github.com/username/repo)')),
+      );
+      return;
+    }
+
+    // Check for duplicates
+    if (_urls.contains(url)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This URL is already added')),
+      );
+      return;
+    }
+
+    setState(() {
+      _urls.add(url);
+      _urlInputController.clear();
+    });
+
+    // Dismiss keyboard
+    FocusScope.of(context).unfocus();
   }
 
   @override
@@ -230,13 +296,71 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
             ),
           ),
         ),
+
         AuroraTextField(
           label: 'Project Name*',
           hint: 'Ex: E-commerce App',
           controller: _titleController,
           icon: Icons.rocket_launch_rounded,
         ),
+
         const SizedBox(height: 20),
+
+        // PROJECT TYPE SECTION
+        AuroraSection(
+          title: 'Project Type',
+          icon: Icons.category_rounded,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.05),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.1),
+                  ),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: _projectType,
+                    isExpanded: true,
+                    icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                    dropdownColor: AppColors.background,
+                    style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
+                    items: _projectTypes.map((type) {
+                      return DropdownMenuItem(
+                        value: type,
+                        child: Text(type),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        _projectType = value!;
+                        if (_projectType != 'Other') {
+                          _customProjectTypeController.clear();
+                        }
+                      });
+                    },
+                  ),
+                ),
+              ),
+              if (_projectType == 'Other') ...[
+                const SizedBox(height: 12),
+                AuroraTextField(
+                  label: 'Specify Project Type*',
+                  hint: 'Ex: Freelance, Client Work',
+                  controller: _customProjectTypeController,
+                  icon: Icons.edit_rounded,
+                ),
+              ],
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 20),
+
         AuroraCheckbox(
           value: _currentlyWorking,
           label: 'I am currently working on this project',
@@ -248,7 +372,9 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
             }
           }),
         ),
+
         const SizedBox(height: 30),
+
         AuroraSection(
           title: 'Duration',
           icon: Icons.calendar_month_rounded,
@@ -277,28 +403,159 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
             ],
           ),
         ),
+
         const SizedBox(height: 30),
+
         AuroraTextField(
           label: 'Contributors',
           hint: 'Add connections (comma separated)',
           controller: _contributorsController,
           icon: Icons.people_outline_rounded,
         ),
+
         const SizedBox(height: 20),
+
         AuroraTextField(
           label: 'Associated With',
           hint: 'Ex: Stripe Hackathon',
           controller: _associatedWithController,
           icon: Icons.business_rounded,
         ),
-        const SizedBox(height: 20),
-        AuroraTextField(
-          label: 'Project URL (Optional)',
-          hint: 'https://',
-          controller: _urlController,
+
+        const SizedBox(height: 30),
+
+        // PROJECT LINKS SECTION
+        AuroraSection(
+          title: 'Project Links (${_urls.length}/3)',
           icon: Icons.link_rounded,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _urlInputController,
+                      style: GoogleFonts.inter(
+                        color: Colors.white,
+                        fontSize: 14,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: 'https://link-1.com',
+                        hintStyle: GoogleFonts.inter(
+                          color: Colors.white30,
+                          fontSize: 14,
+                        ),
+                        filled: true,
+                        fillColor: Colors.white.withOpacity(0.05),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(
+                            color: Colors.white.withOpacity(0.1),
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(
+                            color: Colors.white.withOpacity(0.1),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(
+                            color: AppColors.accent,
+                            width: 1.5,
+                          ),
+                        ),
+                        prefixIcon: Icon(
+                          Icons.link,
+                          color: Colors.white.withOpacity(0.5),
+                          size: 20,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                      ),
+                      keyboardType: TextInputType.url,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _addUrl(),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: _urls.length >= 3
+                          ? Colors.grey.withOpacity(0.3)
+                          : AppColors.accent.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: IconButton(
+                      onPressed: _urls.length >= 3 ? null : _addUrl,
+                      icon: Icon(
+                        Icons.add_rounded,
+                        color: _urls.length >= 3 ? Colors.grey : AppColors.accent,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (_urls.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                ..._urls.asMap().entries.map((entry) {
+                  final index = entry.key;
+                  final url = entry.value;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.1),
+                        ),
+                      ),
+                      child: ListTile(
+                        dense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        leading: Icon(
+                          Icons.link_rounded,
+                          size: 18,
+                          color: AppColors.accent,
+                        ),
+                        title: Text(
+                          url,
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            color: Colors.white70,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: IconButton(
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            size: 20,
+                            color: Colors.red,
+                          ),
+                          onPressed: () {
+                            setState(() => _urls.removeAt(index));
+                          },
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ],
+            ],
+          ),
         ),
+
         const SizedBox(height: 20),
+
         AuroraTextField(
           label: 'Description*',
           hint: 'Describe what you built...',
@@ -306,9 +563,13 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
           maxLines: 5,
           icon: Icons.description_rounded,
         ),
+
         const SizedBox(height: 30),
+
         _buildTechStackSection(),
+
         const SizedBox(height: 30),
+
         AuroraSection(
           title: 'Verification',
           icon: Icons.verified_rounded,
@@ -323,7 +584,9 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
             messageController: _messageController,
           ),
         ),
+
         const SizedBox(height: 30),
+
         AuroraSection(
           title: 'Media',
           icon: Icons.upload_file_rounded,
@@ -357,7 +620,7 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
                 onPressed: () => _addTech(_techController.text),
                 style: IconButton.styleFrom(
                   backgroundColor:
-                      Theme.of(context).primaryColor.withOpacity(0.1),
+                  Theme.of(context).primaryColor.withOpacity(0.1),
                   padding: const EdgeInsets.all(12),
                 ),
                 icon: const Icon(Icons.add_rounded),
@@ -369,10 +632,10 @@ class _AddProjectFormState extends ConsumerState<AddProjectForm> {
             spacing: 8,
             children: _techStack
                 .map((tech) => Chip(
-                      label: Text(tech),
-                      onDeleted: () => setState(() => _techStack.remove(tech)),
-                      deleteIconColor: Colors.red,
-                    ))
+              label: Text(tech),
+              onDeleted: () => setState(() => _techStack.remove(tech)),
+              deleteIconColor: Colors.red,
+            ))
                 .toList(),
           ),
         ],

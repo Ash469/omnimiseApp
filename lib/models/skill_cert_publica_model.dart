@@ -6,18 +6,6 @@ class SkillModel {
 }
 
 
-class CertificationModel {
-  final String title;
-  final String issuer;
-  final String? mediaUrls;
-
-  CertificationModel({
-    required this.title,
-    required this.issuer,
-    this.mediaUrls,
-  });
-}
-
 class PublicationModel {
   final String title;
   final String description;

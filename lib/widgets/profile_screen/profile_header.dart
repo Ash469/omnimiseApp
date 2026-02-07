@@ -166,7 +166,7 @@ class ProfileHeader extends ConsumerWidget {
                     if (user.showResume == true)
                       GestureDetector(
                         onTap: () async {
-                          final url = Uri.parse("https://omnimise.com/resume/${user.username}");
+                          final url = Uri.parse("http://10.80.233.52:3000/resume/${user.username}");
 
                           if (await canLaunchUrl(url)) {
                             await launchUrl(url, mode: LaunchMode.externalApplication);

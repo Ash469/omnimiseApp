@@ -32,11 +32,15 @@ class PortfolioRoleSimplified {
   final String id;
   final String title;
   final String slug;
+  final List<String> hiddenSocials;
+  final List<String> activeCustomLinkIds;
 
   PortfolioRoleSimplified({
     required this.id,
     required this.title,
     required this.slug,
+    this.hiddenSocials = const [],
+    this.activeCustomLinkIds = const [],
   });
 
   factory PortfolioRoleSimplified.fromJson(Map<String, dynamic> json) {
@@ -44,6 +48,12 @@ class PortfolioRoleSimplified {
       id: json['_id'] ?? '',
       title: json['title'] ?? '',
       slug: json['slug'] ?? '',
+      hiddenSocials: json['hiddenSocials'] != null
+          ? List<String>.from(json['hiddenSocials'])
+          : [],
+      activeCustomLinkIds: json['activeCustomLinkIds'] != null
+          ? List<String>.from(json['activeCustomLinkIds'])
+          : [],
     );
   }
 }
@@ -86,7 +96,7 @@ class PortfolioDetailedData {
           .map((e) => AchievementModel.fromJson(e))
           .toList(),
       certifications: (json['certifications'] as List? ?? [])
-          .map((e) =>CertificationModel.fromJson(e))
+          .map((e) => CertificationModel.fromJson(e))
           .toList(),
       stats: json['stats'] ?? {},
     );

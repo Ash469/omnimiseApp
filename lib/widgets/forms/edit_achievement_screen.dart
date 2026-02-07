@@ -7,10 +7,7 @@ import '../../../services/upload_service.dart';
 import '../../../utils/colors.dart';
 import '../../../utils/validators.dart';
 import '../../models/achievement_model.dart';
-<<<<<<< HEAD
-=======
 import '../../providers/achievement_provider.dart';
->>>>>>> c664b9c2abcfd0854aeaf8a4cf7a428b56215fd3
 import '../documents_upload.dart';
 import 'form_components.dart';
 

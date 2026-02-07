@@ -61,6 +61,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     super.initState();
     // Initialize from user data after first build
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Trigger a fresh fetch from the server
+      ref.read(authProvider.notifier).refreshUser();
+
       final user = ref.read(currentUserProvider);
       if (user != null) {
         setState(() {
@@ -140,6 +143,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       }
     }
   }
+
   void _showItemDetails(dynamic item) {
     showDialog(
       context: context,
@@ -149,6 +153,32 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Listen to user changes to sync local state with server data
+    ref.listen(currentUserProvider, (previous, next) {
+      if (next != null) {
+        final newLocation = next.location;
+        final newLanguages = next.languages ?? [];
+
+        // Check if data is actually different to avoid unnecessary rebuilds/cursor jumps
+        bool locationChanged = _location != newLocation;
+        // Simple length check + content check for languages could be better, but list equals is expensive.
+        // Since this happens on explicit refresh, overwriting is acceptable behavior as per plan.
+
+        if (locationChanged ||
+            _languages.length != newLanguages.length ||
+            !Set.from(_languages).containsAll(newLanguages)) {
+          setState(() {
+            _location = newLocation;
+            // Only update controller if text is different to prevent cursor jumping if user is typing (though unlikely to happen simultaneously with background refresh)
+            if (_locationController.text != (newLocation ?? '')) {
+              _locationController.text = newLocation ?? '';
+            }
+            _languages = List.from(newLanguages);
+          });
+        }
+      }
+    });
+
     final user = ref.watch(currentUserProvider);
 
     const Color kMidnight = Color(0xFF0A0F1C);
@@ -165,7 +195,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // Automatically select the default role on first load
     if (_isFirstLoad && portfolios.isNotEmpty) {
       final defaultIdx =
-      portfolios.indexWhere((p) => p.id == user.defaultRoleId);
+          portfolios.indexWhere((p) => p.id == user.defaultRoleId);
       if (defaultIdx != -1) {
         selectedIndex = defaultIdx;
       }
@@ -178,19 +208,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final integrations = ref.watch(integrationListProvider);
     final education = ref.watch(educationListProvider);
     final displayExperiences =
-    _showAllExperience ? experiences : experiences.take(2).toList();
+        _showAllExperience ? experiences : experiences.take(2).toList();
     final displayAchievement =
-    _showAllAchievement ? achievement : achievement.take(2).toList();
+        _showAllAchievement ? achievement : achievement.take(2).toList();
     final displayCertification =
-    _showAllCertification ? certification : certification.take(2).toList();
+        _showAllCertification ? certification : certification.take(2).toList();
     final displayEducation =
-    _showAllEducation ? education : education.take(2).toList();
+        _showAllEducation ? education : education.take(2).toList();
 
     // Helper to check if item is in portfolio
     final selectedPortfolio =
-    portfolios.isNotEmpty && selectedIndex < portfolios.length
-        ? portfolios[selectedIndex]
-        : null;
+        portfolios.isNotEmpty && selectedIndex < portfolios.length
+            ? portfolios[selectedIndex]
+            : null;
 
     bool isItemInPortfolio(String id, String type) {
       if (selectedPortfolio == null) return true;
@@ -219,10 +249,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       }
       try {
         await ref.read(portfolioListProvider.notifier).toggleItemInPortfolio(
-          portfolioId: selectedPortfolio.id,
-          itemId: id,
-          type: type,
-        );
+              portfolioId: selectedPortfolio.id,
+              itemId: id,
+              type: type,
+            );
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -266,7 +296,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ref.read(projectListProvider.notifier).fetchProjects(),
               ref.read(educationListProvider.notifier).fetchEducations(),
               ref.read(achievementListProvider.notifier).fetchAchievements(),
-              ref.read(certificationListProvider.notifier).fetchCertifications(),
+              ref
+                  .read(certificationListProvider.notifier)
+                  .fetchCertifications(),
             ],
           );
 
@@ -315,7 +347,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       isDefault: user.defaultRoleId == portfolios[index].id,
                       onSetDefault: () async {
                         final notifier =
-                        ref.read(portfolioListProvider.notifier);
+                            ref.read(portfolioListProvider.notifier);
                         await notifier
                             .setDefaultPortfolio(portfolios[index].id);
                         await ref.read(authProvider.notifier).refreshUser();
@@ -349,19 +381,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               ...displayExperiences.map((exp) => Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: ExperienceCard(
-                  experience: exp,
-                  isInPortfolio: isItemInPortfolio(exp.id, 'experience'),
-                  onVisibilityToggle: () =>
-                      toggleItem(exp.id, 'experience'),
-                  onTap: () => _showItemDetails(exp),
-                ),
-              )),
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: ExperienceCard(
+                      experience: exp,
+                      isInPortfolio: isItemInPortfolio(exp.id, 'experience'),
+                      onVisibilityToggle: () =>
+                          toggleItem(exp.id, 'experience'),
+                      onTap: () => _showItemDetails(exp),
+                    ),
+                  )),
               if (experiences.length > 2)
                 _buildViewMoreButton(
                   label:
-                  _showAllExperience ? "View Less" : "View All Experience",
+                      _showAllExperience ? "View Less" : "View All Experience",
                   onTap: () =>
                       setState(() => _showAllExperience = !_showAllExperience),
                   isExpanded: _showAllExperience,
@@ -402,7 +434,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         project: projects[index],
                         isSelected: false,
                         isInPortfolio:
-                        isItemInPortfolio(projects[index].id, 'project'),
+                            isItemInPortfolio(projects[index].id, 'project'),
                         onVisibilityToggle: () =>
                             toggleItem(projects[index].id, 'project'),
                         onTap: () => _showItemDetails(projects[index]),
@@ -433,14 +465,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               ...displayEducation.map((edu) => Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: EducationCard(
-                  education: edu,
-                  isInPortfolio: isItemInPortfolio(edu.id, 'education'),
-                  onVisibilityToggle: () => toggleItem(edu.id, 'education'),
-                  onTap: () => _showItemDetails(edu),
-                ),
-              )),
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: EducationCard(
+                      education: edu,
+                      isInPortfolio: isItemInPortfolio(edu.id, 'education'),
+                      onVisibilityToggle: () => toggleItem(edu.id, 'education'),
+                      onTap: () => _showItemDetails(edu),
+                    ),
+                  )),
               if (education.length > 2)
                 _buildViewMoreButton(
                   label: _showAllEducation ? "View Less" : "View All Education",
@@ -471,23 +503,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               ...displayAchievement.map((achievement) => Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: AchievementCard(
-                  achievement: achievement,
-                  isInPortfolio:
-                  isItemInPortfolio(achievement.id, 'achievement'),
-                  onVisibilityToggle: () =>
-                      toggleItem(achievement.id, 'achievement'),
-                  onTap: () => _showItemDetails(achievement),
-                ),
-              )),
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: AchievementCard(
+                      achievement: achievement,
+                      isInPortfolio:
+                          isItemInPortfolio(achievement.id, 'achievement'),
+                      onVisibilityToggle: () =>
+                          toggleItem(achievement.id, 'achievement'),
+                      onTap: () => _showItemDetails(achievement),
+                    ),
+                  )),
               if (achievement.length > 2)
                 _buildViewMoreButton(
                   label: _showAllAchievement
                       ? "View Less"
                       : "View All Achievements",
                   onTap: () => setState(
-                          () => _showAllAchievement = !_showAllAchievement),
+                      () => _showAllAchievement = !_showAllAchievement),
                   isExpanded: _showAllAchievement,
                   color: Colors.white70,
                 ),
@@ -513,19 +545,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               ...displayCertification.map((certification) => Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: CertificationCard(
-                  certification: certification,
-                  isInPortfolio: isItemInPortfolio(certification.id, 'certification'),
-                  onVisibilityToggle: () => toggleItem(certification.id, 'certification'),
-                  onTap: () => _showItemDetails(certification),
-                ),
-              )),
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: CertificationCard(
+                      certification: certification,
+                      isInPortfolio:
+                          isItemInPortfolio(certification.id, 'certification'),
+                      onVisibilityToggle: () =>
+                          toggleItem(certification.id, 'certification'),
+                      onTap: () => _showItemDetails(certification),
+                    ),
+                  )),
               if (certification.length > 2)
                 _buildViewMoreButton(
-                  label: _showAllCertification ? "View Less" : "View All Achievements",
-                  onTap: () =>
-                      setState(() => _showAllCertification = !_showAllCertification),
+                  label: _showAllCertification
+                      ? "View Less"
+                      : "View All Achievements",
+                  onTap: () => setState(
+                      () => _showAllCertification = !_showAllCertification),
                   isExpanded: _showAllCertification,
                   color: Colors.white70,
                 ),
@@ -552,7 +588,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         onTap: _updateLocation,
                         borderRadius: BorderRadius.circular(12),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
                           decoration: BoxDecoration(
                             color: const Color(0xFFDFFF00).withOpacity(0.1),
                             borderRadius: BorderRadius.circular(12),
@@ -610,7 +647,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 color: const Color(0xFFDFFF00).withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: const Color(0xFFDFFF00).withOpacity(0.3),
+                                  color:
+                                      const Color(0xFFDFFF00).withOpacity(0.3),
                                   width: 1,
                                 ),
                               ),
@@ -635,41 +673,43 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         runSpacing: 8,
                         children: _languages
                             .map((language) => Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDFFF00).withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: const Color(0xFFDFFF00).withOpacity(0.3),
-                              width: 1,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                language,
-                                style: GoogleFonts.inter(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white.withOpacity(0.9),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              GestureDetector(
-                                onTap: () => _removeLanguage(language),
-                                child: Icon(
-                                  Icons.close_rounded,
-                                  size: 16,
-                                  color: Colors.white.withOpacity(0.6),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ))
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFDFFF00)
+                                        .withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: const Color(0xFFDFFF00)
+                                          .withOpacity(0.3),
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        language,
+                                        style: GoogleFonts.inter(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.white.withOpacity(0.9),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      GestureDetector(
+                                        onTap: () => _removeLanguage(language),
+                                        child: Icon(
+                                          Icons.close_rounded,
+                                          size: 16,
+                                          color: Colors.white.withOpacity(0.6),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ))
                             .toList(),
                       ),
                       const SizedBox(height: 12),
@@ -709,7 +749,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               String? fullUrl;
                               if (currentUser?.socialLinks != null) {
                                 final linksMap =
-                                currentUser!.socialLinks!.toJson();
+                                    currentUser!.socialLinks!.toJson();
                                 fullUrl = linksMap[providerId] as String?;
 
                                 // Clean up the URL if it exists
@@ -720,21 +760,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
                               // Determine if this integration is live
                               final bool isConnected = integration.status ==
-                                  IntegrationStatus.connected ||
+                                      IntegrationStatus.connected ||
                                   (fullUrl != null && fullUrl.isNotEmpty);
 
                               return IntegrationIcon(
                                 name: integration.name,
                                 isLive: isConnected,
                                 displayId:
-                                fullUrl, // Pass full URL as displayId
+                                    fullUrl, // Pass full URL as displayId
                                 customUrl:
-                                null, // Don't use customUrl for regular integrations
+                                    null, // Don't use customUrl for regular integrations
                                 isInPortfolio: isItemInPortfolio(
                                     providerId, 'hiddenSocials'),
                                 onVisibilityToggle: isConnected
                                     ? () =>
-                                    toggleItem(providerId, 'hiddenSocials')
+                                        toggleItem(providerId, 'hiddenSocials')
                                     : null,
                               );
                             }),
@@ -932,7 +972,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final nameController = TextEditingController(text: portfolio?.title ?? '');
     final slugController = TextEditingController(text: portfolio?.slug ?? '');
     final descController =
-    TextEditingController(text: portfolio?.description ?? '');
+        TextEditingController(text: portfolio?.description ?? '');
 
     final currentUser = ref.read(currentUserProvider);
     final isDefault = isEditing && currentUser?.defaultRoleId == portfolio.id;
@@ -1018,8 +1058,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Widget _buildAddButton(BuildContext context,
       {required String label,
-        required VoidCallback onTap,
-        required Color color}) {
+      required VoidCallback onTap,
+      required Color color}) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -1140,5 +1180,3 @@ class _SectionHeader extends StatelessWidget {
     );
   }
 }
-
-

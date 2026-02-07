@@ -108,7 +108,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
               child: PortfolioSkeleton(
                 centerWidget: Container(
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   decoration: BoxDecoration(
                     color: kLime,
                     borderRadius: BorderRadius.circular(12),
@@ -129,11 +129,11 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
     }
     final activePortfolio = _activeRoleSlug != null
         ? portfolios.firstWhere((p) => p.slug == _activeRoleSlug,
-        orElse: () => portfolios.firstWhere(
+            orElse: () => portfolios.firstWhere(
                 (p) => p.id == currentUser.defaultRoleId,
-            orElse: () => portfolios.first))
+                orElse: () => portfolios.first))
         : portfolios.firstWhere((p) => p.id == currentUser.defaultRoleId,
-        orElse: () => portfolios.first);
+            orElse: () => portfolios.first);
     final filteredExperience = allExperiences
         .where((exp) => activePortfolio.experienceIds.contains(exp.id))
         .toList();
@@ -197,7 +197,9 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                           filteredAchievements,
                           filteredCertifications,
                           kMidnight,
-                          kLime),
+                          kLime,
+                          activePortfolio.hiddenSocials,
+                          activePortfolio.activeCustomLinkIds),
                     ),
                   if (isSocialViewSelected)
                     SliverPersistentHeader(
@@ -210,33 +212,38 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
               },
               body: isSocialViewSelected
                   ? _buildTabContent(
-                filteredEducation,
-                filteredExperience,
-                filteredProjects,
-                filteredAchievements,
-                filteredCertifications,
-                kMidnight,
-                kLime,
-                AppColors.accent,
-                activePortfolio.id,
-              )
+                      filteredEducation,
+                      filteredExperience,
+                      filteredProjects,
+                      filteredAchievements,
+                      filteredCertifications,
+                      kMidnight,
+                      kLime,
+                      AppColors.accent,
+                      activePortfolio.id,
+                      activePortfolio.hiddenSocials,
+                      activePortfolio.activeCustomLinkIds,
+                    )
                   : SingleChildScrollView(
-                child: CompanyView(
-                  user: currentUser,
-                  experiences: filteredExperience,
-                  projects: filteredProjects,
-                  educations: filteredEducation,
-                  achievements: filteredAchievements,
-                  certifications: filteredCertifications,
-                  isDarkMode:
-                  true, // Force dark mode for theme consistency
-                  roleTitle: activePortfolio.title,
-                  roleDescription: activePortfolio.description ?? "",
-                  onAddExperience: _addExperience,
-                  onAddProject: _addProject,
-                  onAddEducation: _addEducation,
-                ),
-              ),
+                      child: CompanyView(
+                        user: currentUser,
+                        experiences: filteredExperience,
+                        projects: filteredProjects,
+                        educations: filteredEducation,
+                        achievements: filteredAchievements,
+                        certifications: filteredCertifications,
+                        isDarkMode:
+                            true, // Force dark mode for theme consistency
+                        roleTitle: activePortfolio.title,
+                        roleDescription: activePortfolio.description ?? "",
+                        onAddExperience: _addExperience,
+                        onAddProject: _addProject,
+                        onAddEducation: _addEducation,
+                        hiddenSocials: activePortfolio.hiddenSocials,
+                        activeCustomLinkIds:
+                            activePortfolio.activeCustomLinkIds,
+                      ),
+                    ),
             ),
           ),
         ],
@@ -274,7 +281,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                   style: GoogleFonts.inter(
                     fontSize: 13,
                     fontWeight:
-                    isSocialView ? FontWeight.w600 : FontWeight.w500,
+                        isSocialView ? FontWeight.w600 : FontWeight.w500,
                     color: isSocialView ? Colors.white : Colors.white54,
                   ),
                 ),
@@ -298,7 +305,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                   style: GoogleFonts.inter(
                     fontSize: 13,
                     fontWeight:
-                    !isSocialView ? FontWeight.w600 : FontWeight.w500,
+                        !isSocialView ? FontWeight.w600 : FontWeight.w500,
                     color: !isSocialView ? Colors.white : Colors.white54,
                   ),
                 ),
@@ -312,13 +319,13 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
 
   // A cleaner, Instagram-style profile header
   Widget _buildSocialHeader(
-      BuildContext context,
-      UserModel user,
-      Color kMidnight,
-      Color kLime,
-      String roleTitle,
-      String roleDescription,
-      ) {
+    BuildContext context,
+    UserModel user,
+    Color kMidnight,
+    Color kLime,
+    String roleTitle,
+    String roleDescription,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
@@ -372,7 +379,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                       barrierColor: Colors.black.withOpacity(0.8),
                       builder: (context) => QRModal(
                         profileLink:
-                        'https://omnimise.com/portfolio/${user.username}',
+                            'https://omnimise.com/portfolio/${user.username}',
                         name: user.name,
                         subtitle: '@${user.username}',
                         avatarUrl: user.avatarUrl,
@@ -490,14 +497,16 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
   }
 
   Widget _buildCategoryIcons(
-      List<EducationModel> educations,
-      List<ExperienceModel> experiences,
-      List<ProjectModel> projects,
-      List<AchievementModel> achievements,
-      List<CertificationModel> certifications,
-      Color kMidnight,
-      Color kLime,
-      ) {
+    List<EducationModel> educations,
+    List<ExperienceModel> experiences,
+    List<ProjectModel> projects,
+    List<AchievementModel> achievements,
+    List<CertificationModel> certifications,
+    Color kMidnight,
+    Color kLime,
+    List<String> hiddenSocials,
+    List<String> activeCustomLinkIds,
+  ) {
     return Container(
       margin: const EdgeInsets.only(top: 12, bottom: 22),
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -511,35 +520,35 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                 'Education',
                 kMidnight,
                 kLime,
-                    () => _showHighlights(
+                () => _showHighlights(
                     context, 'Education', educations, Icons.school_rounded)),
             _buildCategoryIcon(
                 Icons.work_outline,
                 'Experience',
                 kMidnight,
                 kLime,
-                    () => _showHighlights(
+                () => _showHighlights(
                     context, 'Experience', experiences, Icons.work_rounded)),
             _buildCategoryIcon(
                 Icons.emoji_events_outlined,
                 'Achievements',
                 kMidnight,
                 kLime,
-                    () => _showHighlights(context, 'Achievements', achievements,
+                () => _showHighlights(context, 'Achievements', achievements,
                     Icons.emoji_events_rounded)),
             _buildCategoryIcon(
                 Icons.workspace_premium_outlined,
                 'Certifications',
                 kMidnight,
                 kLime,
-                    () => _showHighlights(context, 'Certifications', certifications,
+                () => _showHighlights(context, 'Certifications', certifications,
                     Icons.workspace_premium_rounded)),
             _buildCategoryIcon(
                 Icons.rocket_launch_outlined,
                 'Projects',
                 kMidnight,
                 kLime,
-                    () => _showHighlights(context, 'Projects', projects,
+                () => _showHighlights(context, 'Projects', projects,
                     Icons.rocket_launch_rounded)),
             _buildCategoryIcon(
                 Icons.link_rounded, // Changed to Link icon
@@ -567,6 +576,9 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
               ];
 
               for (final platform in platforms) {
+                // Filter out if hidden
+                if (hiddenSocials.contains(platform)) continue;
+
                 final url = links.getFullUrl(platform);
                 if (url != null) {
                   stories.add(ConnectionStoryModel(
@@ -578,10 +590,12 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
 
               if (user.customLinks != null) {
                 for (var cl in user.customLinks!) {
-                  stories.add(ConnectionStoryModel(
-                    platform: cl.name,
-                    url: cl.url,
-                  ));
+                  if (activeCustomLinkIds.contains(cl.name)) {
+                    stories.add(ConnectionStoryModel(
+                      platform: cl.name,
+                      url: cl.url,
+                    ));
+                  }
                 }
               }
 
@@ -601,12 +615,12 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
   }
 
   Widget _buildCategoryIcon(
-      IconData icon,
-      String label,
-      Color kMidnight,
-      Color kLime,
-      VoidCallback onTap,
-      ) {
+    IconData icon,
+    String label,
+    Color kMidnight,
+    Color kLime,
+    VoidCallback onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: Padding(
@@ -691,16 +705,18 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
   }
 
   Widget _buildTabContent(
-      List<EducationModel> educations,
-      List<ExperienceModel> experiences,
-      List<ProjectModel> projects,
-      List<AchievementModel> achievements,
-      List<CertificationModel> certifications,
-      Color kMidnight,
-      Color kLime,
-      Color kPurple,
-      String roleId,
-      ) {
+    List<EducationModel> educations,
+    List<ExperienceModel> experiences,
+    List<ProjectModel> projects,
+    List<AchievementModel> achievements,
+    List<CertificationModel> certifications,
+    Color kMidnight,
+    Color kLime,
+    Color kPurple,
+    String roleId,
+    List<String> hiddenSocials,
+    List<String> activeCustomLinkIds,
+  ) {
     return TabBarView(
       controller: _tabController,
       children: [
@@ -717,7 +733,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
         // CERTIFICATIONS
         _buildCertificationsTab(certifications),
         // CONNECTIONS
-        _buildConnectionsTab(kLime),
+        _buildConnectionsTab(kLime, hiddenSocials, activeCustomLinkIds),
       ],
     );
   }
@@ -726,43 +742,43 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
       String roleId, Color kMidnight, Color kLime, Color kPurple) {
     final currentUser = ref.watch(currentUserProvider);
     final postsAsync = ref.watch(portfolioPostsProvider((
-    identifier: currentUser?.username ?? '',
-    roleId: roleId,
+      identifier: currentUser?.username ?? '',
+      roleId: roleId,
     )));
 
     return postsAsync.when(
       data: (posts) => posts.isEmpty
           ? _buildEmptyTab('No posts for this role yet.')
           : GridView.builder(
-        padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          childAspectRatio: 0.7,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-        ),
-        itemCount: posts.length,
-        itemBuilder: (context, index) {
-          return SocialPostCard(
-            showLikesCount: true,
-            post: posts[index],
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => FullScreenPostViewer(
-                    post: posts[index],
-                  ),
-                ),
-              );
-            },
-          );
-        },
-      ),
+              padding: const EdgeInsets.all(16),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 0.7,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+              ),
+              itemCount: posts.length,
+              itemBuilder: (context, index) {
+                return SocialPostCard(
+                  showLikesCount: true,
+                  post: posts[index],
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => FullScreenPostViewer(
+                          post: posts[index],
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (err, _) => Center(
           child:
-          Text('Error: $err', style: const TextStyle(color: Colors.white))),
+              Text('Error: $err', style: const TextStyle(color: Colors.white))),
     );
   }
 
@@ -770,154 +786,155 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
     return experiences.isEmpty
         ? _buildEmptyTab('No experiences added.')
         : GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.75,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: experiences.length,
-      itemBuilder: (context, index) {
-        final exp = experiences[index];
-        return _buildGridCard(
-          context: context,
-          id: exp.id,
-          title: exp.title,
-          subtitle: exp.company,
-          image: exp.media.isNotEmpty ? exp.media[0] : exp.logo,
-          fallbackIcon: Icons.work_outline,
-          verificationStatus: exp.verificationStatus,
-          start: exp.startYear,
-          end: exp.currentlyWorking ? "Present" : exp.endYear,
-          onTap: () => _showDetailPopup(context, exp, 'Experience'),
-        );
-      },
-    );
+            padding: const EdgeInsets.all(16),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: 0.75,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+            ),
+            itemCount: experiences.length,
+            itemBuilder: (context, index) {
+              final exp = experiences[index];
+              return _buildGridCard(
+                context: context,
+                id: exp.id,
+                title: exp.title,
+                subtitle: exp.company,
+                image: exp.media.isNotEmpty ? exp.media[0] : exp.logo,
+                fallbackIcon: Icons.work_outline,
+                verificationStatus: exp.verificationStatus,
+                start: exp.startYear,
+                end: exp.currentlyWorking ? "Present" : exp.endYear,
+                onTap: () => _showDetailPopup(context, exp, 'Experience'),
+              );
+            },
+          );
   }
 
   Widget _buildProjectsTab(List<ProjectModel> projects) {
     return projects.isEmpty
         ? _buildEmptyTab('No projects added.')
         : GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.75,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: projects.length,
-      itemBuilder: (context, index) {
-        final proj = projects[index];
-        return _buildGridCard(
-          context: context,
-          id: proj.id,
-          title: proj.title,
-          subtitle: proj.description ?? "",
-          image: proj.image ??
-              (proj.media.isNotEmpty ? proj.media[0] : null),
-          fallbackIcon: Icons.rocket_launch_outlined,
-          verificationStatus: proj.verificationStatus,
-          start: proj.startYear,
-          end: proj.currentlyWorking ? "Present" : proj.endYear,
-          onTap: () => _showDetailPopup(context, proj, 'Project'),
-        );
-      },
-    );
+            padding: const EdgeInsets.all(16),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: 0.75,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+            ),
+            itemCount: projects.length,
+            itemBuilder: (context, index) {
+              final proj = projects[index];
+              return _buildGridCard(
+                context: context,
+                id: proj.id,
+                title: proj.title,
+                subtitle: proj.description ?? "",
+                image: proj.image ??
+                    (proj.media.isNotEmpty ? proj.media[0] : null),
+                fallbackIcon: Icons.rocket_launch_outlined,
+                verificationStatus: proj.verificationStatus,
+                start: proj.startYear,
+                end: proj.currentlyWorking ? "Present" : proj.endYear,
+                onTap: () => _showDetailPopup(context, proj, 'Project'),
+              );
+            },
+          );
   }
 
   Widget _buildEducationTab(List<EducationModel> educations) {
     return educations.isEmpty
         ? _buildEmptyTab('No education added.')
         : GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.75,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: educations.length,
-      itemBuilder: (context, index) {
-        final edu = educations[index];
-        return _buildGridCard(
-          context: context,
-          id: edu.id,
-          title: edu.degree ?? 'Degree',
-          subtitle: edu.school,
-          image: edu.media.isNotEmpty ? edu.media[0] : edu.logo,
-          fallbackIcon: Icons.school_outlined,
-          verificationStatus: edu.verificationStatus,
-          start: edu.startYear,
-          end: edu.endYear ?? "N/A",
-          onTap: () => _showDetailPopup(context, edu, 'Education'),
-        );
-      },
-    );
+            padding: const EdgeInsets.all(16),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: 0.75,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+            ),
+            itemCount: educations.length,
+            itemBuilder: (context, index) {
+              final edu = educations[index];
+              return _buildGridCard(
+                context: context,
+                id: edu.id,
+                title: edu.degree ?? 'Degree',
+                subtitle: edu.school,
+                image: edu.media.isNotEmpty ? edu.media[0] : edu.logo,
+                fallbackIcon: Icons.school_outlined,
+                verificationStatus: edu.verificationStatus,
+                start: edu.startYear,
+                end: edu.endYear ?? "N/A",
+                onTap: () => _showDetailPopup(context, edu, 'Education'),
+              );
+            },
+          );
   }
 
   Widget _buildAchievementsTab(List<AchievementModel> achievements) {
     return achievements.isEmpty
         ? _buildEmptyTab('No achievements added.')
         : GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.75,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: achievements.length,
-      itemBuilder: (context, index) {
-        final ach = achievements[index];
-        return _buildGridCard(
-          context: context,
-          id: ach.id,
-          title: ach.title,
-          subtitle: ach.issuer,
-          image: ach.media.isNotEmpty ? ach.media[0] : null,
-          fallbackIcon: Icons.emoji_events_outlined,
-          verificationStatus: ach.verificationStatus,
-          start: ach.issueYear ?? "",
-          end: "",
-          onTap: () => _showDetailPopup(context, ach, 'Achievement'),
-        );
-      },
-    );
+            padding: const EdgeInsets.all(16),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: 0.75,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+            ),
+            itemCount: achievements.length,
+            itemBuilder: (context, index) {
+              final ach = achievements[index];
+              return _buildGridCard(
+                context: context,
+                id: ach.id,
+                title: ach.title,
+                subtitle: ach.issuer,
+                image: ach.media.isNotEmpty ? ach.media[0] : null,
+                fallbackIcon: Icons.emoji_events_outlined,
+                verificationStatus: ach.verificationStatus,
+                start: ach.issueYear ?? "",
+                end: "",
+                onTap: () => _showDetailPopup(context, ach, 'Achievement'),
+              );
+            },
+          );
   }
 
   Widget _buildCertificationsTab(List<CertificationModel> certifications) {
     return certifications.isEmpty
         ? _buildEmptyTab('No certifications added.')
         : GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.75,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: certifications.length,
-      itemBuilder: (context, index) {
-        final cert = certifications[index];
-        return _buildGridCard(
-          context: context,
-          id: cert.id,
-          title: cert.title,
-          subtitle: cert.issuer,
-          image: cert.media.isNotEmpty ? cert.media[0] : null,
-          fallbackIcon: Icons.workspace_premium_outlined,
-          verificationStatus: cert.verificationStatus,
-          start: cert.issueYear ?? "",
-          end: "",
-          onTap: () => _showDetailPopup(context, cert, 'Certifications'),
-        );
-      },
-    );
+            padding: const EdgeInsets.all(16),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: 0.75,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+            ),
+            itemCount: certifications.length,
+            itemBuilder: (context, index) {
+              final cert = certifications[index];
+              return _buildGridCard(
+                context: context,
+                id: cert.id,
+                title: cert.title,
+                subtitle: cert.issuer,
+                image: cert.media.isNotEmpty ? cert.media[0] : null,
+                fallbackIcon: Icons.workspace_premium_outlined,
+                verificationStatus: cert.verificationStatus,
+                start: cert.issueYear ?? "",
+                end: "",
+                onTap: () => _showDetailPopup(context, cert, 'Certifications'),
+              );
+            },
+          );
   }
 
-  Widget _buildConnectionsTab(Color kLime) {
+  Widget _buildConnectionsTab(Color kLime, List<String> hiddenSocials,
+      List<String> activeCustomLinkIds) {
     final user = ref.watch(currentUserProvider);
     if (user == null) return _buildEmptyTab('No connections added yet.');
 
@@ -949,6 +966,9 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
       ];
 
       for (final platform in platforms) {
+        // Filter out if hidden
+        if (hiddenSocials.contains(platform)) continue;
+
         final url = links.getFullUrl(platform);
         if (url != null) {
           IconData icon;
@@ -1001,8 +1021,9 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
       }
     }
 
-    if (hasCustomLinks) {
+    if (user.customLinks != null && user.customLinks!.isNotEmpty) {
       for (var cl in user.customLinks!) {
+        if (!activeCustomLinkIds.contains(cl.name)) continue;
         items.add(
             _buildConnectionItem(cl.name, cl.url, Icons.link_rounded, kLime));
       }
@@ -1082,7 +1103,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                           fontWeight: FontWeight.w600,
                           color: Colors.white)),
                   Text(
-                        () {
+                    () {
                       String display = url;
                       if (display.endsWith('/'))
                         display = display.substring(0, display.length - 1);
@@ -1090,7 +1111,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                       return display;
                     }(),
                     style:
-                    GoogleFonts.inter(fontSize: 12, color: Colors.white54),
+                        GoogleFonts.inter(fontSize: 12, color: Colors.white54),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1217,7 +1238,7 @@ class _MyPortfolioScreenState extends ConsumerState<MyPortfolioScreen>
                 right: 8,
                 child: Container(
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: Colors.black54,
                     borderRadius: BorderRadius.circular(8),
